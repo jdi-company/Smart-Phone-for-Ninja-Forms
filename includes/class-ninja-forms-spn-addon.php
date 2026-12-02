@@ -192,8 +192,9 @@ class Ninja_Forms_Spn_Addon {
 
 		$plugin_public = new Ninja_Forms_Spn_Addon_Public( $this->get_plugin_name(), $this->get_version() );
 
-		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
-		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
+		// Load the assets only on the pages where Ninja Forms displays a form.
+		$this->loader->add_action( 'ninja_forms_enqueue_scripts', $plugin_public, 'enqueue_styles' );
+		$this->loader->add_action( 'ninja_forms_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
 	}
 
 	/**

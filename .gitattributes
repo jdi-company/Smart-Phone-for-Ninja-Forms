@@ -13,5 +13,9 @@ admin/js/ export-ignore
 public/js/ export-ignore
 public/scss/ export-ignore
 
+# Development environment
+.wp-env.json export-ignore
+dev/ export-ignore
+
 # Others
 .wordpress-version-checker.json export-ignore

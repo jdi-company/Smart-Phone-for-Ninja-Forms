@@ -68,7 +68,26 @@ In the dropdown, display all countries except the ones you specify here.
 Format the input value (according to the National Mode option) 
 
 ## Compatibility with Ninja Forms addons
-- Ninja Forms: OK | v3.8.0
+- Ninja Forms: OK | v3.16.2
 - NF Conditional Logic: OK | v3.1
 - NF Multi-Part Forms: OK | v3.0.26
 - NF Layout and Styles: OK | v3.0.29
+
+## Development
+
+Requirements: Node.js 24+ and Docker.
+
+```bash
+npm ci
+npm run build      # build dist/ (npm run watch to rebuild on changes)
+npm run env:start  # start WordPress with Ninja Forms and this plugin, then seed the demo content
+```
+
+The site runs at http://localhost:8891 (admin: `admin` / `password`). The front page lists the demo forms created by [`dev/seed.php`](dev/seed.php): a default field, optional and several fields in one form, dial code options, country restrictions and validation. Add a new case there when you add or change a field option.
+
+| Command | Description |
+| --- | --- |
+| `npm run env:seed` | Create the demo forms and pages again (existing ones are kept) |
+| `npm run env:subs` | Print the latest submissions of the demo forms |
+| `npm run env:stop` | Stop the environment |
+| `npm run env:destroy` | Remove the environment with its database |

@@ -63,7 +63,7 @@ class IntlTelInputInitializer {
     const onlyCountries = this.getOnlyCountries($input)
     const excludeCountries = this.getExcludeCountries($input)
     const allowIpLookUp = this.getIpLookUp($input, onlyCountries.defaultCountry)
-    const countryOrder = $input.data('country-order').split(',')
+    const countryOrder = String($input.data('country-order') ?? '').split(',').filter(Boolean)
     const allowDropdown = Boolean($input.data('allow-dropdown'))
     const nationalMode = Boolean($input.data('national-mode'))
     const autoHideDialCode = Boolean($input.data('auto-hide-dial-code'))
@@ -136,11 +136,7 @@ class IntlTelInputInitializer {
    * @returns {Array} Exclude countries
    */
   getExcludeCountries ($input) {
-    let excludeCountries = $input.data('exclude-countries')
-
-    if (excludeCountries) {
-      excludeCountries = excludeCountries.split(',')
-    }
+    const excludeCountries = String($input.data('exclude-countries') ?? '').split(',').filter(Boolean)
 
     return excludeCountries
   }

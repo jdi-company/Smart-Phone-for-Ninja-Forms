@@ -1,11 +1,20 @@
 {
   "type": "module",
   "scripts": {
-    "gulp": "gulp"
+    "build": "gulp compileAdminJS && gulp compilePublicJS && gulp compileCss",
+    "watch": "gulp",
+    "gulp": "gulp",
+    "lint": "standard admin/js public/js",
+    "env:start": "wp-env start && npm run env:seed",
+    "env:stop": "wp-env stop",
+    "env:destroy": "wp-env destroy",
+    "env:seed": "wp-env run cli -- wp plugin activate ninja-forms smart-phone-addon-for-ninja-forms && wp-env run cli -- wp eval-file wp-content/plugins/smart-phone-addon-for-ninja-forms/dev/seed.php",
+    "env:subs": "wp-env run cli -- wp eval-file wp-content/plugins/smart-phone-addon-for-ninja-forms/dev/submissions.php"
   },
   "devDependencies": {
     "@babel/core": "^7.29.16",
     "@babel/preset-env": "^7.29.14",
+    "@wordpress/env": "^12.2.0",
     "babel-loader": "^10.1.1",
     "gulp": "^5.0.1",
     "gulp-autoprefixer": "^10.0.0",

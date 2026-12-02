@@ -3,7 +3,7 @@ Contributors: yaroslavborodii, max10110
 Donate link: https://jdi.company
 Tags: Smart Phone Addon, Ninja Forms, SPN, intlTelInput, International Telephone Input
 Requires at least: 6.0
-Tested up to: 6.8.1
+Tested up to: 7.1
 Stable tag: 1.4.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -45,7 +45,7 @@ No. This plugin is completely free.
 Please report the issue on our [GitHub](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues) or feel free to reach out directly via email at <a href="mailto:yaroslav.borodii@jdi.company">yaroslav.borodii@jdi.company</a>
 
 = Compatibility with Ninja Forms addons =
-- Ninja Forms:⠀⠀⠀⠀⠀⠀⠀OK | v3.8.0
+- Ninja Forms:⠀⠀⠀⠀⠀⠀⠀OK | v3.16.2
 - NF Conditional Logic:⠀ OK | v3.1
 - NF Multi-Part Forms: ⠀ OK | v3.0.26
 - NF Layout and Styles: ⠀OK | v3.0.29
@@ -66,6 +66,8 @@ Please report the issue on our [GitHub](https://github.com/JDI-company/Smart-Pho
 - fix: Several Smart Phone fields in one form are validated and submitted independently
 - fix: A cleared field does not submit the previously entered number
 - fix: If the phone library fails to initialize, the field stays a regular phone input and the form still can be submitted
+- fix: Country flags were not displayed (wrong path to the images)
+- perf: Scripts and styles are loaded only on the pages with a Ninja Forms form
 - feat: "Exclude country code from the submission" option
 - feat: IP Lookup API key option (ipinfo.io)
 - Bump intl-tel-input from 19.5.6 to 25.15.1 and update the other dependencies
