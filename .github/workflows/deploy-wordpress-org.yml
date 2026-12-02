@@ -1,10 +1,15 @@
 name: "Deploy to WordPress.org"
 
-# Manual release to the WordPress.org plugin directory (SVN).
+# Manual release: WordPress.org plugin directory (SVN) and GitHub in one run.
 #
 # Actions > Deploy to WordPress.org > Run workflow.
 # With "Dry run" checked (the default) nothing is published: the job builds the
-# plugin, shows the SVN changes it would commit and attaches the package zip.
+# plugin, shows the SVN changes it would commit and the release notes, and
+# attaches the package zip.
+#
+# A real run commits to SVN, then creates the tag v<version> on the released
+# commit and a GitHub Release with the changelog entry and the same zip.
+# If the GitHub part fails, run it again: it skips SVN and finishes the rest.
 #
 # Requires the repository secrets SVN_USERNAME and SVN_PASSWORD
 # (a WordPress.org account with commit access to the plugin).
@@ -17,8 +22,9 @@ on:
         type: boolean
         default: true
 
+# contents: write is needed to create the tag and the GitHub Release.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: deploy-wordpress-org
@@ -71,24 +77,74 @@ jobs:
 
           echo "version=$header" >> "$GITHUB_OUTPUT"
 
-      - name: Check that the version is not published yet
+      # The changelog entry of this version from README.txt.
+      - name: Prepare the release notes
         env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="= ${VERSION} =" '$0 == v {f=1; next} /^= .* =$/ {f=0} f' README.txt \
+            | sed -E 's/^#### /## /' > "$RUNNER_TEMP/release-notes.md"
+
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            echo "::error::The changelog entry for ${VERSION} in README.txt is empty."
+            exit 1
+          fi
+
+          printf '\n**WordPress.org**: https://wordpress.org/plugins/%s/\n' "$SLUG" >> "$RUNNER_TEMP/release-notes.md"
+
+      # Where this version already exists: WordPress.org SVN, the git tag, the GitHub Release.
+      - name: Check what is already released
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/${SLUG}/tags/${VERSION}/")
+          tag="v${VERSION}"
 
-          if [[ "$status" == "200" ]]; then
+          fail() {
             if [[ "$DRY_RUN" == "true" ]]; then
-              echo "::warning::Version ${VERSION} is already on WordPress.org: a real run would be refused."
+              echo "::warning::$1 A real run would be refused."
             else
-              echo "::error::Version ${VERSION} is already on WordPress.org. Bump the version first."
+              echo "::error::$1"
               exit 1
             fi
-          elif [[ "$status" != "404" ]]; then
+          }
+
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/${SLUG}/tags/${VERSION}/")
+          if [[ "$status" == "200" ]]; then
+            svn_published=true
+          elif [[ "$status" == "404" ]]; then
+            svn_published=false
+          else
             echo "::error::Could not check WordPress.org SVN (HTTP ${status})."
             exit 1
           fi
+
+          # The last line is the commit of an annotated tag, if the tag is annotated.
+          tag_commit=$(git ls-remote origin "refs/tags/${tag}" "refs/tags/${tag}^{}" | tail -n1 | cut -f1)
+
+          # "false": published, "true": a draft, empty: no release.
+          release_draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2> /dev/null || true)
+
+          echo "WordPress.org SVN: $([[ "$svn_published" == "true" ]] && echo published || echo 'not published')"
+          echo "Git tag ${tag}:    ${tag_commit:-<none>}"
+          echo "GitHub Release:    $(case "$release_draft" in false) echo published ;; true) echo draft ;; *) echo '<none>' ;; esac)"
+
+          if [[ -n "$tag_commit" && "$tag_commit" != "$GITHUB_SHA" ]]; then
+            fail "The tag ${tag} already exists on another commit (${tag_commit}), not on ${GITHUB_SHA}."
+          fi
+
+          if [[ "$svn_published" == "true" && "$release_draft" == "false" ]]; then
+            fail "Version ${VERSION} is already on WordPress.org and on GitHub. Bump the version first."
+          elif [[ "$release_draft" == "false" ]]; then
+            fail "The GitHub Release ${tag} is already published, but the version is not on WordPress.org."
+          elif [[ "$svn_published" == "true" ]]; then
+            echo "::warning::Version ${VERSION} is already on WordPress.org: SVN is skipped, only the GitHub tag and Release are created."
+          fi
+
+          echo "svn_published=$svn_published" >> "$GITHUB_OUTPUT"
+          echo "release_draft=$release_draft" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -114,7 +170,8 @@ jobs:
         id: deploy
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2
         with:
-          dry-run: ${{ inputs.dry_run }}
+          # Nothing is committed if the version is already in SVN (see the step above).
+          dry-run: ${{ inputs.dry_run || steps.state.outputs.svn_published == 'true' }}
           generate-zip: true
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
@@ -130,15 +187,47 @@ jobs:
           archive: false
           if-no-files-found: error
 
+      # Runs only after SVN succeeded, so GitHub never gets a version that is
+      # not on WordPress.org. The tag is created by the release, on this commit.
+      - name: Create the GitHub tag and Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_DRAFT: ${{ steps.state.outputs.release_draft }}
+          ZIP_PATH: ${{ steps.deploy.outputs.zip-path }}
+        run: |
+          tag="v${VERSION}"
+
+          # A leftover draft has no tag yet and may hold outdated notes.
+          if [[ "$RELEASE_DRAFT" == "true" ]]; then
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+
+          gh release create "$tag" "$ZIP_PATH" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$tag" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --latest
+
       - name: Summary
         env:
           VERSION: ${{ steps.version.outputs.version }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [[ "$DRY_RUN" == "true" ]]; then
-            echo "### Dry run of ${VERSION}: nothing was published" >> "$GITHUB_STEP_SUMMARY"
-            echo "The SVN changes are listed in the deploy step log, the package zip is attached to this run." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "### Published ${VERSION} to WordPress.org" >> "$GITHUB_STEP_SUMMARY"
-            echo "https://wordpress.org/plugins/${SLUG}/" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          {
+            if [[ "$DRY_RUN" == "true" ]]; then
+              echo "### Dry run of ${VERSION}: nothing was published"
+              echo "The SVN changes are listed in the deploy step log, the package zip is attached to this run."
+              echo
+              echo "A real run would also create the tag \`v${VERSION}\` and a GitHub Release with these notes:"
+              echo
+              echo "---"
+              cat "$RUNNER_TEMP/release-notes.md"
+            else
+              echo "### Published ${VERSION}"
+              echo "- WordPress.org: https://wordpress.org/plugins/${SLUG}/"
+              echo "- GitHub: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/v${VERSION}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

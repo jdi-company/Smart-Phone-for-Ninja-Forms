@@ -94,12 +94,12 @@ The site runs at http://localhost:8891 (admin: `admin` / `password`). The front 
 
 ## Release
 
-Releases to WordPress.org are published by the **Deploy to WordPress.org** GitHub Action, started by hand.
+Releases are published by the **Deploy to WordPress.org** GitHub Action, started by hand. One run publishes the version to WordPress.org, creates the git tag `v<version>` and the GitHub Release, so they cannot drift apart. Do not create the tag or the release by hand.
 
 1. Bump the version in three places: the `Version` header and `NINJA_FORMS_SPN_ADDON_VERSION` in `ninja-forms-spn-addon.php`, and `Stable tag` in `README.txt`. Add the changelog entry to `README.txt`. Merge to `main`.
-2. Open **Actions > Deploy to WordPress.org > Run workflow** and run it with **Dry run** checked. Nothing is published: the log of the deploy step lists the SVN changes, and the package zip is attached to the run.
-3. Run it again with **Dry run** unchecked to publish.
+2. Open **Actions > Deploy to WordPress.org > Run workflow** and run it with **Dry run** checked. Nothing is published: the log of the deploy step lists the SVN changes, the run summary shows the release notes, and the package zip is attached to the run.
+3. Run it again with **Dry run** unchecked to publish. After the SVN commit the workflow tags the released commit and creates the GitHub Release with the changelog entry from `README.txt` and the same zip.
 
-The workflow builds `dist/` itself, refuses to run if the three versions differ, if the changelog entry is missing or if the version is already on WordPress.org, and publishes only from `main` or a tag. Files listed in `.distignore` are left out of the package.
+The workflow builds `dist/` itself, refuses to run if the three versions differ, if the changelog entry is missing, if the version is already released or if its tag points to another commit, and publishes only from `main` or a tag. If the SVN commit went through but the GitHub part failed, run it again: SVN is skipped and only the tag and the release are created. Files listed in `.distignore` are left out of the package.
 
 It needs two repository secrets: `SVN_USERNAME` and `SVN_PASSWORD` of a WordPress.org account with commit access to the plugin.
