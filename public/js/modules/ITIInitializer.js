@@ -29,10 +29,20 @@ class IntlTelInputInitializer {
     const $inputPath = this.getInputPath()
 
     jQuery($inputPath).each((index, element) => {
-      const $input = jQuery(element)
-      const dataAttributes = this.extractDataAttributes($input)
+      // Already initialized (e.g. another field of the form was shown by conditional logic).
+      if (intlTelInputWithUtils.getInstance(element)) {
+        return
+      }
 
-      this.initializeIntlTelInput($input, dataAttributes)
+      try {
+        const $input = jQuery(element)
+        const dataAttributes = this.extractDataAttributes($input)
+
+        this.initializeIntlTelInput($input, dataAttributes)
+      } catch (error) {
+        // Leave a regular phone input, so the form still can be submitted.
+        console.warn('Smart Phone Addon for Ninja Forms: failed to initialize the phone field.', error)
+      }
     })
   }
 
@@ -53,7 +63,7 @@ class IntlTelInputInitializer {
     const onlyCountries = this.getOnlyCountries($input)
     const excludeCountries = this.getExcludeCountries($input)
     const allowIpLookUp = this.getIpLookUp($input, onlyCountries.defaultCountry)
-    const countryOrder = $input.data('country-order').split(',')
+    const countryOrder = String($input.data('country-order') ?? '').split(',').filter(Boolean)
     const allowDropdown = Boolean($input.data('allow-dropdown'))
     const nationalMode = Boolean($input.data('national-mode'))
     const autoHideDialCode = Boolean($input.data('auto-hide-dial-code'))
@@ -103,16 +113,13 @@ class IntlTelInputInitializer {
    * @returns {Object} Only countries and default country
    */
   getOnlyCountries ($input) {
-    let onlyCountries = $input.data('only-countries').split(',')
+    let onlyCountries = String($input.data('only-countries') ?? '').split(',').filter(Boolean)
     const defaultCountry = $input.data('default-country')
-    const allCountries = [intlTelInputWithUtils.getCountryData()]
-    const codesISO2 = allCountries.map((country) => {
-      return country.iso2
-    })
 
     if (onlyCountries.includes('all')) {
-      onlyCountries = nfspnRemoveValue(onlyCountries, 'all')
-      onlyCountries = onlyCountries.concat(codesISO2)
+      // An empty list means "all countries" for intl-tel-input,
+      // and keeps the "Exclude Countries" option working.
+      onlyCountries = []
     } else if (onlyCountries.includes('european')) {
       onlyCountries = nfspnRemoveValue(onlyCountries, 'european')
       onlyCountries = onlyCountries.concat(codesISO2European)
@@ -129,11 +136,7 @@ class IntlTelInputInitializer {
    * @returns {Array} Exclude countries
    */
   getExcludeCountries ($input) {
-    let excludeCountries = $input.data('exclude-countries')
-
-    if (excludeCountries) {
-      excludeCountries = excludeCountries.split(',')
-    }
+    const excludeCountries = String($input.data('exclude-countries') ?? '').split(',').filter(Boolean)
 
     return excludeCountries
   }

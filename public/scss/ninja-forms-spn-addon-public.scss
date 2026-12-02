@@ -2,13 +2,41 @@
  * All of the CSS for your public-facing functionality should be
  * included in this file.
  */
- $flagsImagePath: "../../assets/images/intltelinput/";
-
 @use "../../node_modules/intl-tel-input/build/css/intlTelInput.min.css";
+
+// The library expects its images next to the CSS file ("../img/"),
+// but the plugin ships them in assets/images/intltelinput/.
+:root {
+    --iti-path-flags-1x: url("../../assets/images/intltelinput/flags.webp");
+    --iti-path-flags-2x: url("../../assets/images/intltelinput/flags@2x.webp");
+    --iti-path-globe-1x: url("../../assets/images/intltelinput/globe.webp");
+    --iti-path-globe-2x: url("../../assets/images/intltelinput/globe@2x.webp");
+}
 
 .nf-form-cont {
     .iti {
-        width: 100%
+        // Flex instead of the library's inline-block: an inline input sits on
+        // the text baseline, which leaves a gap above it in themes with a large
+        // line-height and moves the flag off the center of the input.
+        display: flex;
+        width: 100%;
+    }
+
+    .iti__tel-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    // The country selector is a <button>: keep the Ninja Forms and theme
+    // button styles (dark background, hover colors, transitions) away from it.
+    .iti__selected-country,
+    .iti__selected-country:hover,
+    .iti__selected-country:focus {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        color: inherit;
+        transition: none;
     }
 
     .iti__country-list {

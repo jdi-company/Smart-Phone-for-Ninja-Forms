@@ -43,17 +43,31 @@ class SPNValidation {
       return
     }
 
-    // Get the parent element of the input field
-    const $parentElement = $('#nf-form-' + model.attributes.formID + '-cont')
+    const fieldID = model.get('id')
+    const input = document.getElementById('nf-field-' + fieldID)
+    const ITI = input ? intlTelInputWithUtils.getInstance(input) : null
 
-    // Find the input field within the parent element
-    const $input = $parentElement.find('.spn-container input[type="tel"]')
-    const ITI = intlTelInputWithUtils.getInstance($input[0])
+    function removeError () {
+      Backbone.Radio.channel('fields').request('remove:error', fieldID, 'spn-field-error')
+    }
+
+    // The field is not rendered (hidden by conditional logic or located on another part)
+    // or the library failed to initialize: do not block the submission.
+    if (!ITI) {
+      return
+    }
+
+    // An empty field is valid here: Ninja Forms itself validates the "required" setting.
+    // @see https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues/121
+    if (input.value.trim() === '') {
+      removeError()
+      return
+    }
 
     // Define an error map for different validation errors ['Invalid number', 'Invalid country code', 'Too short', 'Too long', 'Invalid number']
     // TODO: Move error map to Ninja Forms UI Editor
     const errorMap = ['Invalid number', 'Invalid number', 'Invalid number', 'Invalid number', 'Invalid number']
-    const validationType = $input.attr('data-validation-type')
+    const validationType = input.getAttribute('data-validation-type')
     let isError
 
     // Perform validation based on the type of validation
@@ -63,18 +77,13 @@ class SPNValidation {
       isError = !ITI.isValidNumber()
     }
 
-    function removeError () {
-      Backbone.Radio.channel('fields').request('remove:error', model.get('id'), 'spn-field-error')
-    }
-
     if (isError) {
       // Add Error to Model
-      const errorCode = intlTelInputWithUtils.getValidationError()
-      const errorText = errorMap[errorCode]
+      const errorText = errorMap[ITI.getValidationError()] ?? errorMap[0]
 
-      Backbone.Radio.channel('fields').request('add:error', model.get('id'), 'spn-field-error', errorText)
+      Backbone.Radio.channel('fields').request('add:error', fieldID, 'spn-field-error', errorText)
 
-      $input.one('change', removeError)
+      $(input).one('change', removeError)
     } else {
       // Remove Error from Model
       removeError()
