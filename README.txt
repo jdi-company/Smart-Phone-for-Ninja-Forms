@@ -67,6 +67,7 @@ Please report the issue on our [GitHub](https://github.com/JDI-company/Smart-Pho
 - fix: A cleared field does not submit the previously entered number
 - fix: If the phone library fails to initialize, the field stays a regular phone input and the form still can be submitted
 - fix: Country flags were not displayed (wrong path to the images)
+- fix: The country selector got a dark button background and the flag was off-center with the Ninja Forms styles and some themes
 - perf: Scripts and styles are loaded only on the pages with a Ninja Forms form
 - feat: "Exclude country code from the submission" option
 - feat: IP Lookup API key option (ipinfo.io)

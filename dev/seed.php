@@ -216,6 +216,12 @@ foreach ( $spn_dev_forms as $spn_dev_slug => $spn_dev_form ) {
 
 update_option( 'spn_dev_seed', $spn_dev_seeded, false );
 
+// Ninja Forms ships its form styles as an opt-in setting, which is empty on a
+// fresh install: without it the forms are rendered with bare browser styles.
+if ( ! Ninja_Forms()->get_setting( 'opinionated_styles' ) ) {
+	Ninja_Forms()->update_setting( 'opinionated_styles', 'light' );
+}
+
 // Front page with links to all the demo forms.
 $spn_dev_home_id = (int) get_option( 'spn_dev_seed_home' );
 $spn_dev_home    = array(
