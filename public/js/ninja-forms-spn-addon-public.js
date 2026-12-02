@@ -5,6 +5,8 @@
  *
  * @since 1.0.0
  */
+import 'intl-tel-input/build/css/intlTelInput.css'
+import '../scss/ninja-forms-spn-addon-public.scss'
 import { SPNInput } from './modules/SPNInputInitializer.js'
 import { ITICountryCode } from './modules/ITICountryCode.js'
 
