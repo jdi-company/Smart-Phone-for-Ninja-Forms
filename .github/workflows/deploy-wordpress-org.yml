@@ -121,11 +121,13 @@ jobs:
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           VERSION: ${{ steps.version.outputs.version }}
 
+      # archive: false uploads the zip as it is. Otherwise the artifact would
+      # be a zip with this zip inside, which WordPress cannot install.
       - name: Upload the package
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.SLUG }}-${{ steps.version.outputs.version }}
           path: ${{ steps.deploy.outputs.zip-path }}
+          archive: false
           if-no-files-found: error
 
       - name: Summary
