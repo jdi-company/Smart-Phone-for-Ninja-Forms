@@ -91,3 +91,15 @@ The site runs at http://localhost:8891 (admin: `admin` / `password`). The front 
 | `npm run env:subs` | Print the latest submissions of the demo forms |
 | `npm run env:stop` | Stop the environment |
 | `npm run env:destroy` | Remove the environment with its database |
+
+## Release
+
+Releases to WordPress.org are published by the **Deploy to WordPress.org** GitHub Action, started by hand.
+
+1. Bump the version in three places: the `Version` header and `NINJA_FORMS_SPN_ADDON_VERSION` in `ninja-forms-spn-addon.php`, and `Stable tag` in `README.txt`. Add the changelog entry to `README.txt`. Merge to `main`.
+2. Open **Actions > Deploy to WordPress.org > Run workflow** and run it with **Dry run** checked. Nothing is published: the log of the deploy step lists the SVN changes, and the package zip is attached to the run.
+3. Run it again with **Dry run** unchecked to publish.
+
+The workflow builds `dist/` itself, refuses to run if the three versions differ, if the changelog entry is missing or if the version is already on WordPress.org, and publishes only from `main` or a tag. Files listed in `.distignore` are left out of the package.
+
+It needs two repository secrets: `SVN_USERNAME` and `SVN_PASSWORD` of a WordPress.org account with commit access to the plugin.

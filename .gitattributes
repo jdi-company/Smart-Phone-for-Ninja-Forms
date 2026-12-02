@@ -2,6 +2,7 @@
 .github/ export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
+.distignore export-ignore
 
 # Project source
 package.json export-ignore

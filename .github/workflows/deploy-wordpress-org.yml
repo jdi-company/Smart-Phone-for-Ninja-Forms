@@ -1,0 +1,142 @@
+name: "Deploy to WordPress.org"
+
+# Manual release to the WordPress.org plugin directory (SVN).
+#
+# Actions > Deploy to WordPress.org > Run workflow.
+# With "Dry run" checked (the default) nothing is published: the job builds the
+# plugin, shows the SVN changes it would commit and attaches the package zip.
+#
+# Requires the repository secrets SVN_USERNAME and SVN_PASSWORD
+# (a WordPress.org account with commit access to the plugin).
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build and show the changes without publishing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-wordpress-org
+  cancel-in-progress: false
+
+env:
+  SLUG: smart-phone-addon-for-ninja-forms
+  MAIN_FILE: ninja-forms-spn-addon.php
+
+jobs:
+  deploy:
+    name: ${{ inputs.dry_run && 'Dry run' || 'Publish' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Publish only from main or a tag
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          echo "::error::A real deploy must run from the main branch or a tag, not from '${GITHUB_REF_NAME}'."
+          exit 1
+
+      - name: Read and check the version
+        id: version
+        run: |
+          header=$(sed -nE 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*([0-9][0-9A-Za-z.-]*).*/\1/p' "$MAIN_FILE" | head -n1)
+          constant=$(sed -nE "s/.*define\([[:space:]]*'NINJA_FORMS_SPN_ADDON_VERSION',[[:space:]]*'([^']+)'.*/\1/p" "$MAIN_FILE" | head -n1)
+          stable=$(sed -nE 's/^Stable tag:[[:space:]]*([0-9][0-9A-Za-z.-]*).*/\1/p' README.txt | head -n1)
+
+          echo "Plugin header:  ${header:-<not found>}"
+          echo "PHP constant:   ${constant:-<not found>}"
+          echo "Stable tag:     ${stable:-<not found>}"
+
+          if [[ -z "$header" || "$header" != "$constant" || "$header" != "$stable" ]]; then
+            echo "::error::The version must be the same in the plugin header, NINJA_FORMS_SPN_ADDON_VERSION and 'Stable tag' of README.txt."
+            exit 1
+          fi
+
+          if ! grep -qE "^= ${header//./\\.} =" README.txt; then
+            echo "::error::README.txt has no changelog entry for ${header}."
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF" == refs/tags/* && "${GITHUB_REF_NAME#v}" != "$header" ]]; then
+            echo "::error::The tag '${GITHUB_REF_NAME}' does not match the plugin version ${header}."
+            exit 1
+          fi
+
+          echo "version=$header" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the version is not published yet
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/${SLUG}/tags/${VERSION}/")
+
+          if [[ "$status" == "200" ]]; then
+            if [[ "$DRY_RUN" == "true" ]]; then
+              echo "::warning::Version ${VERSION} is already on WordPress.org: a real run would be refused."
+            else
+              echo "::error::Version ${VERSION} is already on WordPress.org. Bump the version first."
+              exit 1
+            fi
+          elif [[ "$status" != "404" ]]; then
+            echo "::error::Could not check WordPress.org SVN (HTTP ${status})."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Subversion
+        run: |
+          if ! command -v svn > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y subversion
+          fi
+
+      # 10up/action-wordpress-plugin-deploy 2.3.0, pinned to its commit.
+      - name: Deploy to WordPress.org
+        id: deploy
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2
+        with:
+          dry-run: ${{ inputs.dry_run }}
+          generate-zip: true
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.SLUG }}-${{ steps.version.outputs.version }}
+          path: ${{ steps.deploy.outputs.zip-path }}
+          if-no-files-found: error
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [[ "$DRY_RUN" == "true" ]]; then
+            echo "### Dry run of ${VERSION}: nothing was published" >> "$GITHUB_STEP_SUMMARY"
+            echo "The SVN changes are listed in the deploy step log, the package zip is attached to this run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Published ${VERSION} to WordPress.org" >> "$GITHUB_STEP_SUMMARY"
+            echo "https://wordpress.org/plugins/${SLUG}/" >> "$GITHUB_STEP_SUMMARY"
+          fi
