@@ -1,0 +1,25 @@
+# Files and folders left out of the WordPress.org package.
+# Used by .github/workflows/deploy-wordpress-org.yml (rsync exclude patterns).
+# Keep in sync with the export-ignore rules in .gitattributes.
+
+# Repository and tooling
+/.git
+/.github
+/.gitignore
+/.gitattributes
+/.distignore
+/.claude
+/.wordpress-org
+/.wordpress-version-checker.json
+/.wp-env.json
+/node_modules
+/dev
+.DS_Store
+
+# Project source: only the built dist/ is shipped
+/package.json
+/package-lock.json
+/gulpfile.js
+/admin/js
+/public/js
+/public/scss
