@@ -4,7 +4,7 @@ Donate link: https://jdi.company
 Tags: Smart Phone Addon, Ninja Forms, SPN, intlTelInput, International Telephone Input
 Requires at least: 6.0
 Tested up to: 6.8.1
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.0
@@ -58,6 +58,18 @@ Please report the issue on our [GitHub](https://github.com/JDI-company/Smart-Pho
 4. Screenshot 4. Some options that exist in the 'Restrictions' section of the field.
 
 == Changelog ==
+= 1.4.0 =
+#### What's Changed
+- fix: The country code is not duplicated in the submitted number anymore (e.g. `+966+966...`), see [#123](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues/123)
+- fix: A field that is not required can be left empty, thanks to @haet, see [#121](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues/121)
+- fix: The field failed to initialize when "Only Countries" was set to "All"
+- fix: Several Smart Phone fields in one form are validated and submitted independently
+- fix: A cleared field does not submit the previously entered number
+- fix: If the phone library fails to initialize, the field stays a regular phone input and the form still can be submitted
+- feat: "Exclude country code from the submission" option
+- feat: IP Lookup API key option (ipinfo.io)
+- Bump intl-tel-input from 19.5.6 to 25.15.1 and update the other dependencies
+
 = 1.3.1 =
 #### What's Changed
 - fix: Separate dial code is renamed by intltelinput by @yaroslav-borodii in [#39](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/pull/39)

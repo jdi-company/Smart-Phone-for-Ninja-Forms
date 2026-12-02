@@ -6,12 +6,16 @@
  * @since 1.2.0
  */
 
+import intlTelInputWithUtils from 'intl-tel-input/build/js/intlTelInputWithUtils.js'
+
 class ITICountryCode {
   /**
    * Constructor method to initialize class
    */
   constructor () {
-    this.$phoneHidden = null
+    // Phone numbers to submit, by field ID. Kept in memory because a field
+    // may not be in the DOM on submit (multi-part forms, conditional logic).
+    this.numbers = new Map()
   }
 
   /**
@@ -25,53 +29,104 @@ class ITICountryCode {
   }
 
   /**
+   * Method to build the phone number to submit from the visible input.
+   *
+   * The number is built by intl-tel-input itself, so a dial code typed by the
+   * user (or put there by browser autofill) is never added a second time.
+   *
+   * @param {HTMLInputElement} input - Visible phone input.
+   * @returns {string|null} Phone number or null if it can't be built now.
+   * @private
+   */
+  _buildNumber (input) {
+    const value = input.value.trim()
+
+    if (value === '') {
+      return ''
+    }
+
+    const iti = intlTelInputWithUtils.getInstance(input)
+
+    if (!iti) {
+      return null
+    }
+
+    const dialCode = iti.getSelectedCountryData()?.dialCode
+    let number = iti.getNumber()
+
+    if (!number) {
+      // Fallback if the utils can't format the number.
+      const digits = value.replace(/[^\d+]/g, '')
+      number = digits.startsWith('+') || !dialCode ? digits : '+' + dialCode + digits
+    }
+
+    const exclude = String(input.getAttribute('data-exclude-country-code-from-submission')) === '1'
+
+    if (!exclude) {
+      return number
+    }
+
+    // Keep the number as the user typed it, only without the dial code.
+    if (!value.startsWith('+')) {
+      return value
+    }
+
+    return dialCode && number.startsWith('+' + dialCode) ? number.slice(dialCode.length + 1) : number
+  }
+
+  /**
    * Method to sync phone number
    * @param {Backbone.Model} model - Backbone Model
    * @private
    */
   _syncHiddenInput (model) {
-    // Check if the model type is 'spn' and the value is not empty and a valid number
-    if (model.get('type') === 'spn' && model.get('value') !== '' && !isNaN(Number(model.get('value')))) {
-      const modelID = model.get('id')
+    if (model.get('type') !== 'spn') {
+      return
+    }
 
-      // Get the phone input element and the wrapper element
-      const $phone = jQuery('#nf-field-' + modelID)
-      const $wrapper = $phone.parents('nf-field')
+    const modelID = model.get('id')
+    const input = document.getElementById('nf-field-' + modelID)
 
-      // Get the hidden input element for the phone number
-      this.$phoneHidden = $wrapper.find('#nf-field-' + modelID + '-hidden')
+    // The field is not rendered now: keep the last known number.
+    if (!input) {
+      return
+    }
 
-      // Extract the country code from the selected flag and update the hidden input value
-      let countryCode = $wrapper.find('.iti__selected-country').attr('title').match(/[+\d]+/g)?.join('');
-      if (!countryCode) {
-        countryCode = $wrapper.find('.iti__selected-dial-code').text().match(/[+\d]+/g)?.join('');
-      }
+    const number = this._buildNumber(input)
 
-      // Extract the "Exclude Country Code..." option
-      const exclude = $wrapper.find('input[type="tel"]#nf-field-' + modelID).data('exclude-country-code-from-submission');
+    if (number === null) {
+      return
+    }
 
-      if(exclude == "1"){
-        this.$phoneHidden.val($phone.val());
-      }
-      else{
-        this.$phoneHidden.val(countryCode + $phone.val());
-      }
+    this.numbers.set(modelID, number)
+
+    const hidden = document.getElementById('nf-field-' + modelID + '-hidden')
+
+    if (hidden) {
+      hidden.value = number
     }
   }
 
   /**
    * Method to submit phone number with country code in the backend
-   * It replaces "view" input value with "hidden" input
+   * It replaces "view" input value with the built phone number
    *
    * @param {Backbone.Model} model - Backbone Model
    * @private
    */
   _submitNewPhoneNumber (model) {
-    // Check if the model type is 'spn' and update its value with the hidden input value
-    if (model.get('type') === 'spn' && this.$phoneHidden) {
-      model.set('value', this.$phoneHidden.val())
+    if (model.get('type') !== 'spn') {
+      return
     }
 
+    // Refresh the number: the country could be changed after the last input.
+    this._syncHiddenInput(model)
+
+    const modelID = model.get('id')
+
+    if (this.numbers.has(modelID)) {
+      model.set('value', this.numbers.get(modelID))
+    }
   }
 
   /**
