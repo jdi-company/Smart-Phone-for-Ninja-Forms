@@ -152,13 +152,13 @@ class IntlTelInputInitializer {
       const ipLookupToken = $input.data('ip-lookup-api-key')
 
       allowIpLookUp = function (success, failure) {
-        let URL = 'https://ipinfo.io';
+        let URL = 'https://ipinfo.io'
 
         const query = {
           token: ipLookupToken ?? ''
         }
 
-        if(query) {
+        if (query) {
           URL += '?' + new URLSearchParams(query).toString()
         }
 

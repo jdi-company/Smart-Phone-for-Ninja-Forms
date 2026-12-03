@@ -89,6 +89,9 @@ npm run env:start  # build dist/, start WordPress with Ninja Forms and this plug
 | `npm run build` | Production build: minified |
 | `npm run dev` | Development build: not minified, with source maps |
 | `npm run watch` | Development build that rebuilds on every change |
+| `npm run lint` | Check the JavaScript code style ([JavaScript Standard Style](https://standardjs.com)); `npm run lint:fix` fixes what it can |
+
+Every pull request is checked by the **CI** GitHub Action: it runs `npm run lint` and the production build.
 
 The site runs at http://localhost:8891 (admin: `admin` / `password`). The front page lists the demo forms created by [`dev/seed.php`](dev/seed.php): a default field, optional and several fields in one form, dial code options, country restrictions and validation. Add a new case there when you add or change a field option.
 

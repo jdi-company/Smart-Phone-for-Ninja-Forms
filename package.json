@@ -3,7 +3,8 @@
     "build": "wp-scripts build",
     "dev": "wp-scripts start --no-watch",
     "watch": "wp-scripts start",
-    "lint": "standard admin/js public/js",
+    "lint": "standard admin/js public/js dev webpack.config.js",
+    "lint:fix": "standard --fix admin/js public/js dev webpack.config.js",
     "env:start": "node dev/env.mjs",
     "env:stop": "wp-env stop",
     "env:destroy": "wp-env destroy",
@@ -21,5 +22,15 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "standard": {
+    "env": [
+      "browser"
+    ],
+    "globals": [
+      "jQuery",
+      "Backbone",
+      "nfRadio"
+    ]
   }
 }

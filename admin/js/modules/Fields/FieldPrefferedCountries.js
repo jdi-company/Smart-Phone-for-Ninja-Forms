@@ -7,8 +7,6 @@
 
 import { AdminField } from '../Abstract/AdminField.js'
 
-const $ = jQuery
-
 export class FieldPrefferedCountries extends AdminField {
   /**
    * Constructor

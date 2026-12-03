@@ -50,13 +50,13 @@ class SPNInput {
 
     let $input = $(model.el).find('.spn-container input[type="tel"]')
 
-    if($input.length <= 0 && model.hasOwnProperty('formModel')) {
+    if ($input.length <= 0 && Object.prototype.hasOwnProperty.call(model, 'formModel')) {
       // For Ninja Forms Multi Parts
-      $input = $('#nf-form-' + model.formModel.id + '-cont').find('.spn-container input[type="tel"]');
+      $input = $('#nf-form-' + model.formModel.id + '-cont').find('.spn-container input[type="tel"]')
     }
 
-    if($input.length <= 0) {
-      return;
+    if ($input.length <= 0) {
+      return
     }
 
     const data = itiInitializer.getIpLookUp($input)
