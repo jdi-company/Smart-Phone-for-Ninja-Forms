@@ -1,6 +1,5 @@
 # Files and folders left out of the WordPress.org package.
 # Used by .github/workflows/deploy-wordpress-org.yml (rsync exclude patterns).
-# Keep in sync with the export-ignore rules in .gitattributes.
 
 # Repository and tooling
 /.git

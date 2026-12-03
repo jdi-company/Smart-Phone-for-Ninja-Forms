@@ -1,18 +1,13 @@
+# Files left out of "git archive" and of the source archives on GitHub.
+# The sources and build files stay in: dist/ is not committed, so an archive
+# must be buildable with "npm ci && npm run build".
+# The WordPress.org package is defined by .distignore, not by this file.
+
 # GitHub
 .github/ export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
 .distignore export-ignore
-
-# Project source
-package.json export-ignore
-package-lock.json export-ignore
-webpack.config.js export-ignore
-## Admin
-admin/js/ export-ignore
-## Public
-public/js/ export-ignore
-public/scss/ export-ignore
 
 # Development environment
 .wp-env.json export-ignore

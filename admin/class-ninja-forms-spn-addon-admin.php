@@ -66,11 +66,17 @@ class Ninja_Forms_Spn_Addon_Admin {
 	}
 
 	/**
-	 * Register the JavaScript for the admin area.
+	 * Register the JavaScript for the Ninja Forms builder.
 	 *
 	 * @since    1.0.0
+	 * @param    string $hook_suffix The current admin page.
 	 */
-	public function enqueue_scripts() {
+	public function enqueue_scripts( $hook_suffix = '' ) {
+
+		// The script only syncs the country settings of the field in the builder.
+		if ( 'toplevel_page_ninja-forms' !== $hook_suffix ) {
+			return;
+		}
 
 		// dist/ is built with "npm run build"; it lists the script dependencies.
 		$asset_file = plugin_dir_path( dirname( __FILE__ ) ) . 'dist/admin.asset.php';
@@ -82,6 +88,31 @@ class Ninja_Forms_Spn_Addon_Admin {
 		$asset = require $asset_file;
 
 		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/admin.js', array_merge( array( 'jquery' ), $asset['dependencies'] ), $asset['version'], true );
+
+	}
+
+	/**
+	 * Tell the administrator that the plugin was installed without its build files.
+	 *
+	 * dist/ is not kept in the repository: a copy taken from git has to be built,
+	 * otherwise the field stays a regular phone input.
+	 *
+	 * @since    2.0.0
+	 */
+	public function missing_build_notice() {
+
+		if ( file_exists( plugin_dir_path( dirname( __FILE__ ) ) . 'dist/public.asset.php' ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-error"><p>%s</p></div>',
+			esc_html__( 'Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run "npm ci && npm run build" in the plugin folder.', 'ninja-forms-spn-addon' )
+		);
 
 	}
 

@@ -1,7 +1,7 @@
 {
   "scripts": {
     "build": "wp-scripts build",
-    "dev": "wp-scripts build --mode=development",
+    "dev": "wp-scripts start --no-watch",
     "watch": "wp-scripts start",
     "lint": "standard admin/js public/js",
     "env:start": "node dev/env.mjs",
