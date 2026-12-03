@@ -55,17 +55,6 @@ class Ninja_Forms_Spn_Addon_Admin {
 	}
 
 	/**
-	 * Register the stylesheets for the admin area.
-	 *
-	 * @since    1.0.0
-	 */
-	public function enqueue_styles() {
-
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/ninja-forms-spn-addon-admin.css', array(), $this->version, 'all' );
-
-	}
-
-	/**
 	 * Register the JavaScript for the Ninja Forms builder.
 	 *
 	 * @since    1.0.0

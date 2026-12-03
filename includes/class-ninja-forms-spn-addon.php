@@ -170,7 +170,6 @@ class Ninja_Forms_Spn_Addon {
 		$plugin_builder_templates = new SPN_Builder_Templates();
 
 		// Styles and scripts
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
 		$this->loader->add_action( 'admin_notices', $plugin_admin, 'missing_build_notice' );
 
