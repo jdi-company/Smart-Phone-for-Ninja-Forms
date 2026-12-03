@@ -65,14 +65,7 @@ for (const [slug, form] of Object.entries(forms)) {
       const field = phoneField(page)
 
       await expect(field.container.locator('.iti')).toBeVisible()
-
-      if (state.country) {
-        await expect.poll(() => field.country()).toBe(state.country)
-      } else {
-        // The default country is not allowed: any allowed one is fine.
-        await expect.poll(async () => state.allowed.includes(await field.country())).toBe(true)
-      }
-
+      await expect.poll(() => field.country()).toBe(state.country)
       expect(problems).toEqual([])
     })
 
@@ -98,7 +91,7 @@ for (const [slug, form] of Object.entries(forms)) {
       const field = phoneField(page)
 
       if (Number(settings.show_selected_dial_code)) {
-        await expect(field.dialCode).toHaveText(state.country ? '+' + SAMPLES[state.country].dialCode : /^\+\d+$/)
+        await expect(field.dialCode).toHaveText(state.country ? '+' + SAMPLES[state.country].dialCode : '')
       } else {
         await expect(field.dialCode).toHaveCount(0)
       }

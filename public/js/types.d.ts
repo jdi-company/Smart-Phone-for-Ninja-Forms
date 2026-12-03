@@ -1,0 +1,45 @@
+/**
+ * The part of the Ninja Forms front-end API the plugin uses.
+ *
+ * Ninja Forms is built on Backbone and Marionette and talks through
+ * Backbone.Radio channels. Only what we call is described here.
+ */
+
+/** A field of a form: a Backbone model. */
+export interface FieldModel {
+  /** Unique for every model object: a form that is cleared gets new models. */
+  cid: string
+  get(name: 'id'): number | string
+  get(name: 'type'): string
+  get(name: 'value'): unknown
+  get(name: string): unknown
+  set(name: string, value: unknown): void
+}
+
+/** A Backbone collection. */
+export interface Collection<Model> {
+  models: Model[]
+}
+
+/** A form: a Backbone model with the collection of its fields. */
+export interface FormModel {
+  get(name: 'fields'): Collection<FieldModel>
+}
+
+/** The rendered element of a field: a Marionette view. */
+export interface FieldView {
+  el: HTMLElement
+  model: FieldModel
+}
+
+/** A Backbone.Radio channel. */
+export interface RadioChannel {
+  on(event: string, callback: (...args: never[]) => void): void
+  request(name: string, ...args: unknown[]): unknown
+}
+
+declare global {
+  const nfRadio: {
+    channel(name: string): RadioChannel
+  }
+}

@@ -4,9 +4,6 @@
  * Scenarios: what a combination of settings can't express. Other field types
  * next to ours, several fields and forms on one page, hidden containers,
  * conflicting settings, the IP lookup, a form that stays after the submission.
- *
- * `test.fail()` marks a known bug of the current code: see known-bugs.js for
- * how it works.
  */
 
 const { test, expect } = require('@playwright/test')
@@ -42,22 +39,18 @@ async function hiddenValue (field) {
 }
 
 /**
- * Left padding of the input: the room the library leaves for the flag and
- * the separate dial code.
- *
- * The library measures the dial code once, when the field is initialized.
- * Styles that arrive later (the form styles of Ninja Forms, a web font) can
- * make the dial code wider than the measured room, by up to 17px here, and
- * the typed number then covers a part of it. This depends on the loading
- * order, so the tests only catch a dial code that was not measured at all
- * (the field has the padding of a field without the dial code then) and the
- * bug itself is tracked in the task of the front-end rewrite.
+ * How many pixels of the separate dial code the typed number covers
+ * (zero or less: the number starts after the dial code).
  *
  * @param {import('./helpers.js').PhoneField} field
  * @returns {Promise<number>}
  */
-async function inputPadding (field) {
-  return field.input.evaluate(element => parseFloat(window.getComputedStyle(element).paddingLeft))
+async function dialCodeOverlap (field) {
+  const input = await field.input.boundingBox()
+  const dialCode = await field.dialCode.boundingBox()
+  const padding = await field.input.evaluate(element => parseFloat(window.getComputedStyle(element).paddingLeft))
+
+  return Math.round(dialCode.x + dialCode.width - (input.x + padding))
 }
 
 test.describe('default field', () => {
@@ -116,8 +109,6 @@ test.describe('default field', () => {
 
   test('keeps the number and the country when the field is hidden and shown again', async ({ page }) => {
     // What the Conditional Logic add-on does: it changes "visible" of the field model.
-    test.fail(true, 'A field that is rendered again (Conditional Logic, Multi-Part Forms) goes back to the default country, so a national number gets the wrong country code.')
-
     const { problems } = await openPage(page, 'spn-default')
     const field = phoneField(page)
     const id = await field.id()
@@ -140,6 +131,39 @@ test.describe('default field', () => {
 
     expect(values[id]).toBe(SAMPLES.ua.e164)
     expect(problems).toEqual([])
+  })
+})
+
+test.describe('script that is loaded late', () => {
+  test('picks up the fields that are already rendered', async ({ page }) => {
+    // What an optimization plugin does when it delays the scripts.
+    let script
+
+    await page.route(/smart-phone-addon-for-ninja-forms\/dist\/public\.js/, route => {
+      script = route.request().url()
+
+      return route.abort()
+    })
+
+    await page.goto('/spn-default/')
+
+    const field = phoneField(page)
+
+    await expect(field.input).toBeVisible()
+    await expect(page.locator('.iti')).toHaveCount(0)
+
+    await page.unroute(/smart-phone-addon-for-ninja-forms\/dist\/public\.js/)
+    await page.addScriptTag({ url: script })
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+    await expect.poll(() => field.country()).toBe('gb')
+
+    await page.locator('.textbox-container input').first().fill('John')
+    await field.type(SAMPLES.gb.national)
+
+    const { values } = await submitForm(page)
+
+    expect(values[await field.id()]).toBe(SAMPLES.gb.e164)
   })
 })
 
@@ -298,28 +322,25 @@ test.describe('display settings of Ninja Forms', () => {
   })
 
   test('the element CSS class is added', async ({ page }) => {
-    test.fail(true, 'The "Element" CSS class is ignored: the field template does not render the classes of the element.')
-
     await openPage(page, 'spn-display-settings')
 
     await expect(phoneField(page, 5).input).toHaveClass(/spn-test-element/)
   })
 
   test('the disabled input is disabled', async ({ page }) => {
-    test.fail(true, '"Disable Input" is ignored: the field template does not render the "disabled" attribute.')
-
     await openPage(page, 'spn-display-settings')
 
     await expect(phoneField(page, 7).input).toBeDisabled()
   })
 
-  test('the separate dial code gets its room with the label on the left', async ({ page }) => {
+  test('the number does not cover the separate dial code', async ({ page }) => {
     await openPage(page, 'spn-display-settings')
 
     const field = phoneField(page, 8)
 
     await expect(field.dialCode).toHaveText('+1')
-    expect(await inputPadding(field)).toBeGreaterThan(await inputPadding(phoneField(page, 0)))
+    // The styles of the form can arrive after the field is initialized.
+    await expect.poll(() => dialCodeOverlap(field)).toBeLessThanOrEqual(0)
   })
 })
 
@@ -331,41 +352,35 @@ test.describe('conflicting settings', () => {
    * at first (null: any of `allowed`), `first` is the first country of the list.
    */
   const cases = [
-    { name: 'default country is excluded', allowed: withoutUs, country: null, bug: 'The field is dead when "Default Country" is one of the "Exclude Countries".' },
-    { name: 'default country is not in the only countries', allowed: ['ua', 'pl'], country: null, bug: 'The field is dead when "Default Country" is not one of the "Only Countries".' },
+    // No good guess among all the other countries: nothing is selected.
+    { name: 'default country is excluded', allowed: withoutUs, country: null },
+    { name: 'default country is not in the only countries', allowed: ['ua', 'pl'], country: 'ua' },
     { name: 'preferred country is excluded', allowed: ALL_COUNTRIES.filter(code => code !== 'us'), country: 'ua', first: 'ua' },
     { name: 'preferred country is not in the only countries', allowed: ['ua', 'pl'], country: 'ua', first: 'ua' },
-    // Nothing is left to choose from: the field must at least stay usable.
-    { name: 'all the only countries are excluded', allowed: null, country: 'ua' },
+    // Nothing is left to choose from: the exclusion is ignored.
+    { name: 'all the only countries are excluded', allowed: ['ua', 'pl'], country: 'ua' },
     { name: '"All" together with single countries', allowed: ALL_COUNTRIES, country: 'ua' },
     { name: '"European" together with the US', allowed: [...EUROPEAN_COUNTRIES, 'us'], country: 'us' },
-    { name: 'no dropdown and the default country is excluded', allowed: null, country: null, noDropdown: true, bug: 'The field is dead when "Default Country" is one of the "Exclude Countries".' },
-    { name: 'default value of another country', allowed: ALL_COUNTRIES, country: 'ua', value: SAMPLES.ua.e164, bug: 'Ninja Forms removes the leading "+" of the "Default Value", so the number loses its country.' },
+    // Nothing is selected and nothing can be: an international number still works.
+    { name: 'no dropdown and the default country is excluded', allowed: null, country: null },
+    { name: 'default value of another country', allowed: ALL_COUNTRIES, country: 'ua', value: SAMPLES.ua.e164 },
     { name: 'default value of a country that is not allowed', allowed: ['pl', 'de'], country: 'pl' },
     { name: 'countries saved as a string', allowed: ['ua', 'pl'], country: 'ua', first: 'pl' }
   ]
 
   for (const [index, item] of cases.entries()) {
     test(`field stays usable: ${item.name}`, async ({ page }) => {
-      test.fail(Boolean(item.bug), item.bug)
-
       await openPage(page, 'spn-conflicts')
 
       const field = phoneField(page, index)
 
       await expect(field.container.locator('.iti')).toBeVisible()
-
-      if (item.country) {
-        await expect.poll(() => field.country()).toBe(item.country)
-      } else {
-        await expect.poll(() => field.country()).not.toBeNull()
-      }
+      await expect.poll(() => field.country()).toBe(item.country)
 
       if (item.allowed) {
         const countries = await field.countries()
 
         expect([...countries].sort()).toEqual([...item.allowed].sort())
-        expect(item.allowed).toContain(await field.country())
 
         if (item.first) {
           expect(countries[0]).toBe(item.first)
@@ -377,23 +392,20 @@ test.describe('conflicting settings', () => {
         return
       }
 
-      // The field takes a number of the selected country and builds the value to submit.
-      const country = await field.country()
-      const sample = SAMPLES[country] ?? SAMPLES.ua
-
-      if (!SAMPLES[country] && !item.noDropdown) {
-        await field.selectCountry('ua')
+      if (item.country) {
+        await field.type(SAMPLES[item.country].national)
+        await expect.poll(() => hiddenValue(field)).toBe(SAMPLES[item.country].e164)
+        return
       }
 
-      await field.type(sample.national)
-
-      await expect.poll(() => hiddenValue(field)).toBe(sample.e164)
+      // Without a country an international number sets it.
+      await field.type(SAMPLES.ua.e164)
+      await expect.poll(() => field.country()).toBe('ua')
+      await expect.poll(() => hiddenValue(field)).toBe(SAMPLES.ua.e164)
     })
   }
 
   test('the page has no errors', async ({ page }) => {
-    test.fail(true, 'A default country that is not allowed breaks the initialization of the field.')
-
     const { problems } = await openPage(page, 'spn-conflicts')
 
     await expect(page.locator('.iti')).toHaveCount(cases.length)
@@ -462,15 +474,27 @@ test.describe('form that is cleared after the submission', () => {
 
 test.describe('IP lookup', () => {
   test('sets the country only in the fields with the lookup', async ({ page }) => {
-    test.fail(true, 'The IP lookup runs only when the first Smart Phone field of the form has it, and its result goes to the first phone field of the page.')
-
     const { problems, lookups } = await openPage(page, 'spn-ip-lookup', { ipCountry: 'pl' })
 
     await expect.poll(() => phoneField(page, 1).country()).toBe('pl')
     await expect.poll(() => phoneField(page, 2).country()).toBe('pl')
     await expect.poll(() => phoneField(page, 0).country()).toBe('de')
-    expect(lookups.some(query => query.includes('token=test-token'))).toBe(true)
+    // One request for the fields without an API key and one for the field with it.
+    expect([...lookups].sort()).toEqual(['', '?token=test-token'])
     expect(problems).toEqual([])
+  })
+
+  test('does not override the country the visitor has selected', async ({ page }) => {
+    await openPage(page, 'spn-ip-lookup', { ipCountry: 'pl', ipDelay: 1500 })
+
+    const chosen = phoneField(page, 1)
+    const untouched = phoneField(page, 2)
+
+    await chosen.selectCountry('fr')
+
+    // The lookup comes back: only the field the visitor did not touch follows it.
+    await expect.poll(() => untouched.country()).toBe('pl')
+    expect(await chosen.country()).toBe('fr')
   })
 
   test('keeps the default country when the lookup fails', async ({ page }) => {
@@ -480,8 +504,6 @@ test.describe('IP lookup', () => {
       return forms[key].group === 'matrix' && settings.allow_ip_lookup && settings.only_countries === 'all' && !settings.exclude_countries
     })
     const settings = forms[slug].fields[0]
-
-    test.fail(true, 'A failed IP lookup throws "Invalid country code" instead of keeping the default country.')
 
     const { problems, lookups } = await openPage(page, slug, { ipCountry: null })
     const field = phoneField(page)
@@ -515,7 +537,7 @@ test.describe('several forms and hidden containers', () => {
     await expect(field.dialCode).toHaveText('+380')
 
     // The dial code was measured while the block was hidden.
-    expect(await inputPadding(field)).toBeGreaterThan(await inputPadding(phoneField(page.locator('.spn-test-visible'))))
+    await expect.poll(() => dialCodeOverlap(field)).toBeLessThanOrEqual(0)
 
     await field.type(SAMPLES.ua.national)
 
@@ -563,5 +585,37 @@ test.describe('several forms and hidden containers', () => {
     expect(values[await field.id()]).toBe(SAMPLES.de.e164)
     // The other forms are still on the page and untouched.
     await expect(page.locator('.spn-test-details .nf-form-cont .iti')).toHaveCount(1)
+  })
+})
+
+test.describe('library that fails to start', () => {
+  test('leaves a regular phone input that still can be submitted', async ({ page }) => {
+    // The first thing the library does with the input is this class.
+    await page.addInitScript(() => {
+      const add = DOMTokenList.prototype.add
+
+      DOMTokenList.prototype.add = function (...tokens) {
+        if (tokens.includes('iti__tel-input')) {
+          throw new Error('The library is broken')
+        }
+
+        return add.apply(this, tokens)
+      }
+    })
+
+    const { problems } = await openPage(page, 'spn-default')
+    const field = phoneField(page)
+
+    await expect(field.input).toBeVisible()
+    await expect(page.locator('.iti')).toHaveCount(0)
+
+    await page.locator('.textbox-container input').first().fill('John')
+    await field.type(SAMPLES.gb.e164)
+
+    const { values } = await submitForm(page)
+
+    expect(values[await field.id()]).toBe(SAMPLES.gb.e164)
+    expect(problems.length).toBeGreaterThan(0)
+    expect(problems.every(problem => problem.includes('failed to initialize the phone field'))).toBe(true)
   })
 })

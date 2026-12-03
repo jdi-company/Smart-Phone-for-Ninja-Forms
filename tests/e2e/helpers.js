@@ -63,33 +63,34 @@ function toList (value) {
  * @param {Object} settings  Field settings.
  * @param {string} ipCountry Country the IP lookup returns.
  * @returns {{allowed: string[], preferred: string[], country: string|null}}
- *   `country` is the country selected at first; null means "any allowed
- *   country": the default one is not allowed, so there is no single answer.
+ *   `country` is the country selected at first, null when none is.
  */
 function expectedState (settings, ipCountry = IP_COUNTRY) {
   const only = toList(settings.only_countries)
   const exclude = toList(settings.exclude_countries)
+  const listed = only.length > 0 && !only.includes('all')
   let allowed = ALL_COUNTRIES
 
-  if (only.length && !only.includes('all')) {
+  if (listed) {
     allowed = [...new Set(only.flatMap(code => code === 'european' ? EUROPEAN_COUNTRIES : [code]))]
   }
 
   allowed = allowed.filter(code => !exclude.includes(code))
 
-  let country = allowed.includes(settings.default_country) ? settings.default_country : null
+  const preferred = toList(settings.preffered_countries).filter(code => allowed.includes(code))
+  let country = settings.default_country
 
-  if (allowed.length === 1) {
-    country = allowed[0]
-  } else if (Number(settings.allow_ip_lookup) && ipCountry && allowed.includes(ipCountry)) {
+  if (!allowed.includes(country)) {
+    // The first preferred country, then the first of the "Only Countries".
+    // Among all the countries there is no good guess: none is selected.
+    country = preferred[0] ?? (listed ? allowed[0] : null)
+  }
+
+  if (Number(settings.allow_ip_lookup) && ipCountry && allowed.includes(ipCountry)) {
     country = ipCountry
   }
 
-  return {
-    allowed,
-    preferred: toList(settings.preffered_countries).filter(code => allowed.includes(code)),
-    country
-  }
+  return { allowed, preferred, country }
 }
 
 /**
@@ -101,10 +102,10 @@ function expectedState (settings, ipCountry = IP_COUNTRY) {
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} slug Page slug.
- * @param {{ipCountry?: string|null}} options
+ * @param {{ipCountry?: string|null, ipDelay?: number}} options `ipDelay`: milliseconds the lookup takes.
  * @returns {Promise<{problems: string[], lookups: string[], submits: string[]}>}
  */
-async function openPage (page, slug, { ipCountry = IP_COUNTRY } = {}) {
+async function openPage (page, slug, { ipCountry = IP_COUNTRY, ipDelay = 0 } = {}) {
   const problems = []
   const lookups = []
   const submits = []
@@ -124,18 +125,23 @@ async function openPage (page, slug, { ipCountry = IP_COUNTRY } = {}) {
     }
   })
 
-  await page.route(/^https?:\/\/ipinfo\.io/, route => {
+  await page.route(/^https?:\/\/ipinfo\.io/, async route => {
     const url = new URL(route.request().url())
 
     lookups.push(url.search)
+
+    if (ipDelay) {
+      await new Promise(resolve => setTimeout(resolve, ipDelay))
+    }
 
     if (!ipCountry) {
       return route.abort()
     }
 
     return route.fulfill({
-      contentType: 'application/javascript',
-      body: `${url.searchParams.get('callback')}(${JSON.stringify({ country: ipCountry.toUpperCase() })})`
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ country: ipCountry.toUpperCase() })
     })
   })
 

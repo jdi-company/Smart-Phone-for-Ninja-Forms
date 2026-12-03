@@ -89,7 +89,7 @@ npm run env:start  # build dist/, start WordPress with Ninja Forms and this plug
 | `npm run build` | Production build: minified |
 | `npm run dev` | Development build: not minified, with source maps |
 | `npm run watch` | Development build that rebuilds on every change |
-| `npm run lint` | Check the JavaScript code style ([JavaScript Standard Style](https://standardjs.com)); `npm run lint:fix` fixes what it can |
+| `npm run lint` | Check the JavaScript code style ([JavaScript Standard Style](https://standardjs.com)) and the TypeScript types (`tsc`); `npm run lint:fix` fixes the style where it can |
 
 Every pull request is checked by the **CI** GitHub Action: it runs `npm run lint`, the production build and the end-to-end tests on the latest and on the oldest supported WordPress.
 
@@ -115,6 +115,20 @@ npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
 | `npm run env:stop` | Stop the environment |
 | `npm run env:destroy` | Remove the environment with its database |
 
+### Front-end code
+
+The script of the form is written in TypeScript, in [`public/js`](public/js), without jQuery:
+
+| File | What it does |
+| --- | --- |
+| `index.ts` | Listens to Ninja Forms: a field is rendered, changed, validated, submitted |
+| `phone-field.ts` | One Smart Phone field: creates the [intl-tel-input](https://github.com/jackocnr/intl-tel-input) instance from the data attributes of the input, validates and builds the number to submit |
+| `countries.ts` | Which countries a field offers and which one is selected at first |
+| `ip-lookup.ts` | The country of the visitor from ipinfo.io |
+| `types.d.ts` | The part of the Ninja Forms API the plugin uses |
+
+Ninja Forms renders a field again when Conditional Logic shows it or a part of a Multi-Part form is opened. `index.ts` creates a new `PhoneField` on every render and keeps what the visitor has chosen (the country, the number) by the field model.
+
 ### End-to-end tests
 
 [Playwright](https://playwright.dev) tests in [`tests/e2e`](tests/e2e) open the demo forms in a browser and use the field the way a visitor does. They need the running environment:
@@ -131,7 +145,7 @@ npm run test:e2e
 | `scenarios.spec.js` | The scenario forms |
 | `builder.spec.js` | The field settings in the form builder, and that what is saved there works on the front end |
 
-The tests describe how the field **must** work. A test that hits a known bug of the current code is marked with `test.fail()` and a reason (see [`tests/e2e/known-bugs.js`](tests/e2e/known-bugs.js)): the suite stays green, the bug stays visible, and when the bug is fixed the test reports that the mark has to be removed.
+The tests describe how the field **must** work. A bug that is not fixed yet is marked with `test.fail()` and a reason (for the settings matrix: in [`tests/e2e/known-bugs.js`](tests/e2e/known-bugs.js)): the suite stays green, the bug stays visible, and when the bug is fixed the test reports that the mark has to be removed. There are no such marks now.
 
 `npx playwright test --ui` opens the interactive runner, `npx playwright test -g "spn-matrix-07"` runs the tests of one form.
 

@@ -4,25 +4,21 @@
         value="{{{ _.escape( data.value ) }}}"
         id="nf-field-{{{ data.id }}}-hidden"
 
-        <# if( ! data.disable_browser_autocompletes ){ #>
-            name="{{ data.custom_name_attribute + '-hidden' || 'nf-field-' + data.id + '-' + data.type + '-hidden'}}"
-        <# } else { #>
-            name="{{ data.custom_name_attribute + '-hidden' || 'nf-field-' + data.id + '-hidden'}}"
-        <# } #>
+        name="{{ ( data.custom_name_attribute || 'nf-field-' + data.id + '-' + data.type ) + '-hidden' }}"
     >
 
     <input
         type="tel"
         value="{{{ _.escape( data.value ) }}}"
-        class="ninja-forms-field nf-element"
+        class="{{{ data.renderClasses() }}} nf-element"
+        {{{ data.maybeDisabled() }}}
         id="nf-field-{{{ data.id }}}"
+        name="{{ data.custom_name_attribute || 'nf-field-' + data.id + '-' + data.type }}"
 
-        <# if( ! data.disable_browser_autocompletes ){ #>
-            name="{{ data.custom_name_attribute || 'nf-field-' + data.id + '-' + data.type }}"
-            autocomplete="tel"
+        <# if( 1 == data.disable_browser_autocomplete ){ #>
+            autocomplete="off"
         <# } else { #>
-            name="{{ data.custom_name_attribute || 'nf-field-' + data.id }}"
-            {{{ data.maybeDisableAutocomplete() }}}
+            autocomplete="tel"
         <# } #>
 
         aria-invalid="false"

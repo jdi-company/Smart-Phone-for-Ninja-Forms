@@ -1,0 +1,209 @@
+/**
+ * Smart Phone field of Ninja Forms: the front end.
+ *
+ * Ninja Forms tells when a field is rendered, changed, validated and
+ * submitted; every Smart Phone field on the page gets its own PhoneField.
+ */
+
+import 'intl-tel-input/build/css/intlTelInput.css'
+import '../scss/ninja-forms-spn-addon-public.scss'
+import { PhoneField } from './phone-field'
+import type { FieldState } from './phone-field'
+import type { Collection, FieldModel, FieldView, FormModel } from './types'
+
+const FIELD_TYPE = 'spn'
+const ERROR_ID = 'spn-field-error'
+// TODO: make the message editable in the form builder.
+const ERROR_MESSAGE = 'Invalid number'
+
+/** The rendered field of every model, while it is on the page. */
+const fields = new WeakMap<FieldModel, PhoneField>()
+/**
+ * What the fields keep between their renders. By the model object: a form
+ * that is cleared after the submission gets new models and starts clean.
+ */
+const states = new WeakMap<FieldModel, FieldState>()
+
+/**
+ * Every field that is not destroyed yet. The library keeps its instances
+ * until they are destroyed, and Ninja Forms does not tell when it removes a
+ * field, so the removed ones are looked for from time to time.
+ */
+const live = new Set<PhoneField>()
+
+function destroyGone (): void {
+  for (const field of live) {
+    if (field.isGone()) {
+      field.destroy()
+      live.delete(field)
+    }
+  }
+}
+
+function stateOf (model: FieldModel): FieldState {
+  let state = states.get(model)
+
+  if (!state) {
+    state = {}
+    states.set(model, state)
+  }
+
+  return state
+}
+
+/**
+ * Create the phone field of a model inside the rendered element.
+ */
+function create (model: FieldModel, element: ParentNode): void {
+  const input = element.querySelector<HTMLInputElement>('input[type="tel"]')
+
+  const previous = fields.get(model)
+
+  if (previous) {
+    previous.destroy()
+    live.delete(previous)
+    fields.delete(model)
+  }
+
+  destroyGone()
+
+  if (!input) {
+    return
+  }
+
+  const hidden = element.querySelector<HTMLInputElement>('input[type="hidden"]')
+  const field = new PhoneField(model, input, hidden, stateOf(model))
+
+  fields.set(model, field)
+  live.add(field)
+  field.init()
+
+  // A field can be rendered with a value: a default one or what was typed
+  // before. The element may be not on the page yet at this moment.
+  remember(model, field)
+}
+
+/** Ninja Forms has rendered a Smart Phone field (for the first time or again). */
+function onRender (view: FieldView): void {
+  create(view.model, view.el)
+}
+
+/**
+ * The forms can be rendered before this script runs, for example when an
+ * optimization plugin delays it: pick up the fields that are already there.
+ */
+function createRendered (): void {
+  const forms = nfRadio.channel('app').request('get:forms') as Collection<FormModel> | undefined
+
+  for (const form of forms?.models ?? []) {
+    for (const model of form.get('fields')?.models ?? []) {
+      const element = document.getElementById(`nf-field-${model.get('id')}`)?.closest('.nf-field-element')
+
+      if (model.get('type') === FIELD_TYPE && element && !fields.has(model)) {
+        create(model, element)
+      }
+    }
+  }
+}
+
+/**
+ * Remember the number to submit and mirror it in the hidden input of the field.
+ */
+function remember (model: FieldModel, field: PhoneField): void {
+  const number = field.number()
+
+  if (number === null) {
+    // The library does not work for this field: Ninja Forms submits what is
+    // typed, and a number remembered earlier must not replace it.
+    delete stateOf(model).number
+
+    return
+  }
+
+  stateOf(model).number = number
+
+  if (field.hidden) {
+    field.hidden.value = number
+  }
+}
+
+/**
+ * The field of a model. A script of a theme can take a form out of the page
+ * and put the same elements back later (a popup): a field that was destroyed
+ * meanwhile is created again.
+ */
+function fieldOf (model: FieldModel): PhoneField | undefined {
+  const field = fields.get(model)
+  const element = field?.isDestroyed() && field.input.isConnected ? field.input.closest('.nf-field-element') : null
+
+  if (element) {
+    create(model, element)
+  }
+
+  return fields.get(model)
+}
+
+/** The value of a field was changed. */
+function syncNumber (model: FieldModel): void {
+  if (model.get('type') !== FIELD_TYPE) {
+    return
+  }
+
+  const field = fieldOf(model)
+
+  // The field is not on the page now: keep the last known number.
+  if (field && field.input.isConnected) {
+    remember(model, field)
+  }
+}
+
+/** Give Ninja Forms the full number instead of what is typed in the input. */
+function onBeforeSubmit (model: FieldModel): void {
+  if (model.get('type') !== FIELD_TYPE) {
+    return
+  }
+
+  destroyGone()
+
+  // The country could be changed after the last input.
+  syncNumber(model)
+
+  const number = stateOf(model).number
+
+  if (number !== undefined) {
+    model.set('value', number)
+  }
+}
+
+/** Ninja Forms validates the fields before the submission. */
+function onValidate (model: FieldModel): void {
+  if (model.get('type') !== FIELD_TYPE) {
+    return
+  }
+
+  const field = fieldOf(model)
+  const id = model.get('id')
+  const removeError = (): void => {
+    nfRadio.channel('fields').request('remove:error', id, ERROR_ID)
+  }
+
+  // A field that is not on the page (hidden by Conditional Logic, another
+  // part of the form) or was not initialized does not block the submission.
+  if (field?.validity() === 'invalid') {
+    nfRadio.channel('fields').request('add:error', id, ERROR_ID, ERROR_MESSAGE)
+    field.input.addEventListener('change', removeError, { once: true })
+  } else {
+    // Also an error of the field that was hidden after it was shown.
+    removeError()
+  }
+}
+
+// Without Ninja Forms on the page there is nothing to do.
+if (typeof nfRadio !== 'undefined') {
+  nfRadio.channel(FIELD_TYPE).on('render:view', onRender)
+  nfRadio.channel('fields').on('change:modelValue', syncNumber)
+  nfRadio.channel('fields').on('before:submit', onBeforeSubmit)
+  nfRadio.channel('submit').on('validate:field', onValidate)
+
+  createRendered()
+}
