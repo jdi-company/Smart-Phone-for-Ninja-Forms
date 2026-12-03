@@ -14,7 +14,7 @@ const defaultConfig = require('@wordpress/scripts/config/webpack.config')
 module.exports = {
   ...defaultConfig,
   entry: {
-    public: path.resolve(__dirname, 'public/js/ninja-forms-spn-addon-public.js'),
+    public: path.resolve(__dirname, 'public/js/index.ts'),
     admin: path.resolve(__dirname, 'admin/js/ninja-forms-spn-addon-admin.js')
   },
   output: {
