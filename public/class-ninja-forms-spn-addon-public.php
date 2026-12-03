@@ -88,7 +88,14 @@ class Ninja_Forms_Spn_Addon_Public {
 
 		$asset = require $asset_file;
 
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/public.js', array_merge( array( 'nf-front-end' ), $asset['dependencies'] ), $asset['version'], true );
+		$dist_url = plugin_dir_url( dirname( __FILE__ ) ) . 'dist/';
+
+		wp_enqueue_script( $this->plugin_name, $dist_url . 'public.js', array_merge( array( 'nf-front-end' ), $asset['dependencies'] ), $asset['version'], true );
+
+		// The script loads dist/utils.js later, when a field needs it. It finds
+		// the folder by its own address, which is wrong when an optimization
+		// plugin combines the scripts into one file.
+		wp_add_inline_script( $this->plugin_name, 'window.nfSpnAddonDistUrl = ' . wp_json_encode( $dist_url ) . ';', 'before' );
 
 	}
 

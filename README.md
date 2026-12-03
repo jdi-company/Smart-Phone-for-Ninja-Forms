@@ -120,10 +120,13 @@ The script of the form is written in TypeScript, in [`public/js`](public/js), wi
 | `phone-field.ts` | One Smart Phone field: creates the [intl-tel-input](https://github.com/jackocnr/intl-tel-input) instance from the data attributes of the input, validates and builds the number to submit |
 | `countries.ts` | Which countries a field offers and which one is selected at first |
 | `ip-lookup.ts` | The country of the visitor from ipinfo.io |
+| `utils-loader.ts` | Loads the utilities of intl-tel-input (formatting, validation, placeholders) when a field needs them |
 | `european-countries.ts` | The "European countries" choice of "Only Countries", shared with the builder |
 | `types.d.ts` | The part of the Ninja Forms API the plugin uses |
 
 Ninja Forms renders a field again when Conditional Logic shows it or a part of a Multi-Part form is opened. `index.ts` creates a new `PhoneField` on every render and keeps what the visitor has chosen (the country, the number) by the field model.
+
+The utilities of intl-tel-input (libphonenumber) are most of its weight, so they are a separate file, `dist/utils.js`. It is loaded after the page, when a field has a value, comes close to the visible part of the page or is touched by the visitor. Until then, and if the file fails to load, the field is a plain input with a list of countries: the number is submitted as it is typed and is not validated.
 
 ### Form builder code
 
