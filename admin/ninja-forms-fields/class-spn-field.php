@@ -1,13 +1,17 @@
 <?php
 /**
- * The admin-field functionality of the plugin.
+ * The Smart Phone field of Ninja Forms and its settings in the form builder.
  *
- * @link       https://jdi.company
- * @since      1.0.0
+ * The type of the field ("spn") and the keys of its settings are saved in the
+ * forms: they must not be renamed without a migration, typos included.
  *
- * @package    Ninja_Forms_Spn_Addon
- * @subpackage Ninja_Forms_Spn_Addon/admin
+ * @since   1.0.0
+ * @package Ninja_Forms_Spn_Addon
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class SPN_Field extends NF_Fields_Phone {
 
@@ -30,26 +34,13 @@ class SPN_Field extends NF_Fields_Phone {
 	}
 
 	/**
-	 * Add new fields
+	 * Add the settings of the field.
 	 *
 	 * @since    1.0.0
 	 */
 	protected function add_options() {
 
-		$countries = new Ninja_Forms_Spn_Addon_Countries_Handler();
-		$countries = $countries->get_countries( true, array( 'dialCode', 'priority', 'areaCodes' ) );
-
-		$country_selection_options = array();
-
-		foreach ( $countries as $country ) {
-			$country_selection_options[] = Ninja_Forms_Spn_Addon_Utils::array_replace_keys(
-				$country,
-				array(
-					'name' => 'label',
-					'iso2' => 'value',
-				)
-			);
-		}
+		$country_selection_options = Ninja_Forms_Spn_Addon_Countries::options();
 
 		/**
 		 * Add toggle Allow IP Lookup
@@ -261,8 +252,8 @@ class SPN_Field extends NF_Fields_Phone {
 			'help'    => wp_kses_post( $validation_help ),
 		);
 
-				/**
-		 * Add Exclude country code from the submission 
+		/**
+		 * Add Exclude country code from the submission
 		 *
 		 * @since    1.3.1
 		 */

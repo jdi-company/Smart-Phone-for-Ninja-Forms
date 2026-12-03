@@ -104,6 +104,17 @@ test('the builder script is loaded only in the builder', async ({ page }) => {
   }
 })
 
+test('the list of the forms works with the plugin', async ({ page }) => {
+  const errors = await openBuilder(page)
+
+  await page.goto('/wp-admin/admin.php?page=ninja-forms')
+  // The demo forms are in the list.
+  await expect(page.getByText('SPN: Default field').first()).toBeVisible({ timeout: 15000 })
+  // No PHP notices of the plugin on the page and no script errors.
+  await expect(page.locator('body')).not.toContainText(/(Warning|Notice|Fatal error|Deprecated): /)
+  expect(errors).toEqual([])
+})
+
 /** Values of the selected options of a select. */
 function selectedIn (select) {
   return select.evaluate(element => [...element.selectedOptions].map(option => option.value))

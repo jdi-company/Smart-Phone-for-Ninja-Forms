@@ -1,249 +1,199 @@
 <?php
-
 /**
- * The file that defines the core plugin class
+ * The plugin: what it adds to Ninja Forms.
  *
- * A class definition that includes attributes and functions used across both the
- * public-facing side of the site and the admin area.
- *
- * @link       https://jdi.company
- * @since      1.0.0
- *
- * @package    Ninja_Forms_Spn_Addon
- * @subpackage Ninja_Forms_Spn_Addon/includes
+ * @package Ninja_Forms_Spn_Addon
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
- * The core plugin class.
+ * Registers the Smart Phone field in Ninja Forms and loads its scripts.
  *
- * This is used to define internationalization, admin-specific hooks, and
- * public-facing site hooks.
- *
- * Also maintains the unique identifier of this plugin as well as the current
- * version of the plugin.
- *
- * @since      1.0.0
- * @package    Ninja_Forms_Spn_Addon
- * @subpackage Ninja_Forms_Spn_Addon/includes
- * @author     JDI <yaroslav.borodii@jdi.company>
+ * @since 1.0.0
  */
 class Ninja_Forms_Spn_Addon {
 
 	/**
-	 * The loader that's responsible for maintaining and registering all hooks that power
-	 * the plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   protected
-	 * @var      Ninja_Forms_Spn_Addon_Loader    $loader    Maintains and registers all hooks for the plugin.
+	 * Handle of the scripts and the styles of the plugin.
 	 */
-	protected $loader;
+	const HANDLE = 'ninja-forms-spn-addon';
 
 	/**
-	 * The unique identifier of this plugin.
+	 * Main file of the plugin.
 	 *
-	 * @since    1.0.0
-	 * @access   protected
-	 * @var      string    $plugin_name    The string used to uniquely identify this plugin.
+	 * @var string
 	 */
-	protected $plugin_name;
+	private $file;
 
 	/**
-	 * The current version of the plugin.
+	 * Set up the plugin.
 	 *
-	 * @since    1.0.0
-	 * @access   protected
-	 * @var      string    $version    The current version of the plugin.
+	 * @param string $file Main file of the plugin.
 	 */
-	protected $version;
+	public function __construct( $file ) {
+		$this->file = $file;
+	}
 
 	/**
-	 * Define the core functionality of the plugin.
+	 * Add the hooks. Everything the plugin does starts from Ninja Forms.
 	 *
-	 * Set the plugin name and the plugin version that can be used throughout the plugin.
-	 * Load the dependencies, define the locale, and set the hooks for the admin area and
-	 * the public-facing side of the site.
-	 *
-	 * @since    1.0.0
+	 * @since 2.0.0
 	 */
-	public function __construct() {
-		if ( defined( 'NINJA_FORMS_SPN_ADDON_VERSION' ) ) {
-			$this->version = NINJA_FORMS_SPN_ADDON_VERSION;
-		} else {
-			$this->version = '1.0.0';
+	public function register() {
+		// Before Ninja Forms creates the fields (init, priority 5): their labels are translated.
+		add_action( 'init', array( $this, 'load_textdomain' ), 0 );
+
+		// The field and its templates.
+		add_filter( 'ninja_forms_register_fields', array( $this, 'register_fields' ) );
+		add_filter( 'ninja_forms_field_template_file_paths', array( $this, 'register_template_path' ) );
+		add_action( 'ninja_forms_builder_templates', array( $this, 'print_builder_templates' ) );
+
+		// The form: Ninja Forms runs this action only on the pages with a form,
+		// after it has registered its own scripts.
+		add_action( 'ninja_forms_enqueue_scripts', array( $this, 'enqueue_form_assets' ), 11 );
+
+		// The form builder.
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_builder_script' ) );
+		add_action( 'admin_notices', array( $this, 'missing_build_notice' ) );
+	}
+
+	/**
+	 * Load the translations kept in the languages folder of the plugin.
+	 *
+	 * @since 2.0.0
+	 */
+	public function load_textdomain() {
+		load_plugin_textdomain( 'ninja-forms-spn-addon', false, dirname( plugin_basename( $this->file ) ) . '/languages/' );
+	}
+
+	/**
+	 * Register the Smart Phone field.
+	 *
+	 * @since 1.0.0
+	 * @param array $fields Fields of Ninja Forms by their type.
+	 * @return array
+	 */
+	public function register_fields( $fields ) {
+		// The field extends the phone field of Ninja Forms, which exists only now.
+		require_once $this->path( 'includes/class-ninja-forms-spn-addon-countries.php' );
+		require_once $this->path( 'admin/ninja-forms-fields/class-spn-field.php' );
+
+		$fields['spn'] = new SPN_Field();
+
+		return $fields;
+	}
+
+	/**
+	 * Tell Ninja Forms where the template of the field is.
+	 *
+	 * @since 1.1.0
+	 * @param array $paths Folders with field templates.
+	 * @return array
+	 */
+	public function register_template_path( $paths ) {
+		$paths[] = $this->path( 'public/ninja-forms-fields/templates/' );
+
+		return $paths;
+	}
+
+	/**
+	 * Print the template of the "select-multiple" setting in the form builder:
+	 * Ninja Forms has no setting to select several options.
+	 *
+	 * @since 1.0.0
+	 */
+	public function print_builder_templates() {
+		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/select-multiple.html.php' );
+	}
+
+	/**
+	 * Load the script and the styles of the field on a page with a form.
+	 *
+	 * @since 2.0.0
+	 */
+	public function enqueue_form_assets() {
+		$asset = $this->asset( 'public' );
+
+		if ( ! $asset ) {
+			return;
 		}
-		$this->plugin_name = 'ninja-forms-spn-addon';
 
-		$this->load_dependencies();
-		$this->set_locale();
-		$this->define_admin_hooks();
-		$this->define_public_hooks();
-		$this->check_ninja_form_deactivation();
+		$dist_url = plugin_dir_url( $this->file ) . 'dist/';
+
+		wp_enqueue_style( self::HANDLE, $dist_url . 'public.css', array(), $asset['version'] );
+		wp_enqueue_script( self::HANDLE, $dist_url . 'public.js', array_merge( array( 'nf-front-end' ), $asset['dependencies'] ), $asset['version'], true );
+
+		// The script loads dist/utils.js later, when a field needs it. It finds
+		// the folder by its own address, which is wrong when an optimization
+		// plugin combines the scripts into one file.
+		wp_add_inline_script( self::HANDLE, 'window.nfSpnAddonDistUrl = ' . wp_json_encode( $dist_url ) . ';', 'before' );
 	}
 
 	/**
-	 * Load the required dependencies for this plugin.
+	 * Load the script of the form builder.
 	 *
-	 * Include the following files that make up the plugin:
-	 *
-	 * - Ninja_Forms_Spn_Addon_Loader. Orchestrates the hooks of the plugin.
-	 * - Ninja_Forms_Spn_Addon_i18n. Defines internationalization functionality.
-	 * - Ninja_Forms_Spn_Addon_Admin. Defines all hooks for the admin area.
-	 * - Ninja_Forms_Spn_Addon_Public. Defines all hooks for the public side of the site.
-	 *
-	 * Create an instance of the loader which will be used to register the hooks
-	 * with WordPress.
-	 *
-	 * @since    1.0.0
-	 * @access   private
+	 * @since 2.0.0
+	 * @param string $hook_suffix The current admin page.
 	 */
-	private function load_dependencies() {
-
-		/**
-		 * The class responsible for orchestrating the actions and filters of the
-		 * core plugin.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/class-ninja-forms-spn-addon-loader.php';
-
-		/**
-		 * TODO
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/class-ninja-forms-spn-addon-utils.php';
-
-		/**
-		 * The class responsible for defining internationalization functionality
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/class-ninja-forms-spn-addon-i18n.php';
-
-		/**
-		 * TODO
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/class-ninja-forms-spn-addon-countries-handler.php';
-
-		/**
-		 * The class responsible for defining all actions that occur in the admin area.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'admin/class-ninja-forms-spn-addon-admin.php';
-
-		/**
-		 * TODO
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'admin/ninja-forms-builder-templates/class-spn-builder-templates.php';
-
-		/**
-		 * The class responsible for defining all actions that occur in the public-facing
-		 * side of the site.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'public/class-ninja-forms-spn-addon-public.php';
-
-		$this->loader = new Ninja_Forms_Spn_Addon_Loader();
-	}
-
-	/**
-	 * Define the locale for this plugin for internationalization.
-	 *
-	 * Uses the Ninja_Forms_Spn_Addon_i18n class in order to set the domain and to register the hook
-	 * with WordPress.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function set_locale() {
-
-		$plugin_i18n = new Ninja_Forms_Spn_Addon_i18n();
-
-		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'load_plugin_textdomain' );
-	}
-
-	/**
-	 * Register all of the hooks related to the admin area functionality
-	 * of the plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function define_admin_hooks() {
-
-		$plugin_admin             = new Ninja_Forms_Spn_Addon_Admin( $this->get_plugin_name(), $this->get_version() );
-		$plugin_public            = new Ninja_Forms_Spn_Addon_Public( $this->get_plugin_name(), $this->get_version() );
-		$plugin_builder_templates = new SPN_Builder_Templates();
-
-		// Styles and scripts
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
-		$this->loader->add_action( 'admin_notices', $plugin_admin, 'missing_build_notice' );
-
-		// Ninja Forms Actions
-		$this->loader->add_action( 'ninja_forms_builder_templates', $plugin_builder_templates, 'add_templates' );
-
-		// Ninja Forms Filters
-		$this->loader->add_filter( 'ninja_forms_register_fields', $plugin_admin, 'register_fields' );
-		$this->loader->add_filter( 'ninja_forms_field_template_file_paths', $plugin_public, 'register_template_path' );
-	}
-
-	/**
-	 * Register all of the hooks related to the public-facing functionality
-	 * of the plugin.
-	 *
-	 * @since    1.0.0
-	 * @access   private
-	 */
-	private function define_public_hooks() {
-
-		$plugin_public = new Ninja_Forms_Spn_Addon_Public( $this->get_plugin_name(), $this->get_version() );
-
-		// Load the assets only on the pages where Ninja Forms displays a form.
-		$this->loader->add_action( 'ninja_forms_enqueue_scripts', $plugin_public, 'enqueue_styles' );
-		$this->loader->add_action( 'ninja_forms_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
-	}
-
-	/**
-	 * Run the loader to execute all of the hooks with WordPress.
-	 *
-	 * @since    1.0.0
-	 */
-	public function run() {
-		$this->loader->run();
-	}
-
-	/**
-	 * The name of the plugin used to uniquely identify it within the context of
-	 * WordPress and to define internationalization functionality.
-	 *
-	 * @since     1.0.0
-	 * @return    string    The name of the plugin.
-	 */
-	public function get_plugin_name() {
-		return $this->plugin_name;
-	}
-
-	/**
-	 * The reference to the class that orchestrates the hooks with the plugin.
-	 *
-	 * @since     1.0.0
-	 * @return    Ninja_Forms_Spn_Addon_Loader    Orchestrates the hooks of the plugin.
-	 */
-	public function get_loader() {
-		return $this->loader;
-	}
-
-	/**
-	 * Retrieve the version number of the plugin.
-	 *
-	 * @since     1.0.0
-	 * @return    string    The version number of the plugin.
-	 */
-	public function get_version() {
-		return $this->version;
-	}
-
-	public function check_ninja_form_deactivation() {
-		if ( strpos( $_SERVER['REQUEST_URI'], '/wp-admin/plugins.php?action=deactivate&plugin=ninja-forms%2Fninja-forms.php' ) !== false ) {
-			$this->loader->add_action( 'admin_init', $this, 'deactivate_itself' );
+	public function enqueue_builder_script( $hook_suffix = '' ) {
+		// The script only keeps the country settings of the field consistent in
+		// the builder. The list of the forms has the same page hook, the builder
+		// is opened with a form.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only checks which page is opened.
+		if ( 'toplevel_page_ninja-forms' !== $hook_suffix || ! isset( $_GET['form_id'] ) ) {
+			return;
 		}
+
+		$asset = $this->asset( 'admin' );
+
+		if ( ! $asset ) {
+			return;
+		}
+
+		wp_enqueue_script( self::HANDLE, plugin_dir_url( $this->file ) . 'dist/admin.js', $asset['dependencies'], $asset['version'], true );
 	}
 
-	public function deactivate_itself() {
-		deactivate_plugins( plugin_dir_path( __DIR__ ) . $this->plugin_name . '.php' );
+	/**
+	 * Tell the administrator that the plugin was installed without its build files.
+	 *
+	 * dist/ is not kept in the repository: a copy taken from git has to be built,
+	 * otherwise the field stays a regular phone input.
+	 *
+	 * @since 2.0.0
+	 */
+	public function missing_build_notice() {
+		if ( $this->asset( 'public' ) || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-error"><p>%s</p></div>',
+			esc_html__( 'Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run "npm ci && npm run build" in the plugin folder.', 'ninja-forms-spn-addon' )
+		);
+	}
+
+	/**
+	 * What the build says about a script: its dependencies and version.
+	 *
+	 * @param string $name Name of the script in dist/.
+	 * @return array{dependencies: string[], version: string}|null Null when the plugin is not built.
+	 */
+	private function asset( $name ) {
+		$file = $this->path( 'dist/' . $name . '.asset.php' );
+
+		return file_exists( $file ) ? require $file : null;
+	}
+
+	/**
+	 * Full path of a file of the plugin.
+	 *
+	 * @param string $relative Path inside the plugin folder.
+	 * @return string
+	 */
+	private function path( $relative ) {
+		return plugin_dir_path( $this->file ) . $relative;
 	}
 }
