@@ -127,7 +127,7 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['preffered_countries'] = array(
 			'name'    => 'preffered_countries',
 			'type'    => 'select-multiple',
-			'label'   => esc_html__( 'Preffered Countries', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Preferred Countries', 'ninja-forms-spn-addon' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $country_selection_options,
@@ -173,7 +173,6 @@ class SPN_Field extends NF_Fields_Phone {
 			'label'   => esc_html__( 'Allow Dropdown', 'ninja-forms-spn-addon' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
-			'options' => $country_selection_options,
 			'help'    => esc_html__( 'Whether or not to allow the dropdown', 'ninja-forms-spn-addon' ),
 			'value'   => true,
 		);
@@ -189,25 +188,13 @@ class SPN_Field extends NF_Fields_Phone {
 			'label'   => esc_html__( 'National Mode', 'ninja-forms-spn-addon' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
-			'options' => $country_selection_options,
 			'help'    => esc_html__( 'Allow users to enter national numbers (and not have to think about international dial codes).', 'ninja-forms-spn-addon' ),
 			'value'   => true,
 		);
 
-		/**
-		 * Add autoHideDialCode
-		 *
-		 * @since    1.0.0
-		 */
-		$this->_settings['auto_hide_dial_code'] = array(
-			'name'  => 'auto_hide_dial_code',
-			'type'  => 'toggle',
-			'label' => esc_html__( 'Auto Hide Dial Code', 'ninja-forms-spn-addon' ),
-			'width' => 'full',
-			'group' => 'restrictions',
-			'help'  => esc_html__( 'If there is just a dial code in the input: remove it on blur or submit. Requires nationalMode to be set to false', 'ninja-forms-spn-addon' ),
-			'value' => true,
-		);
+		// "Auto Hide Dial Code" was here until 2.0.0. The phone library has no
+		// such option any more, so the setting did nothing and was removed from
+		// the builder. Forms keep the saved value, it is not used.
 
 		/**
 		 * Add excludeCountries
@@ -236,7 +223,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'label' => esc_html__( 'Format On Display', 'ninja-forms-spn-addon' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => esc_html__( 'In the dropdown, display all countries except the ones you specify here', 'ninja-forms-spn-addon' ),
+			'help'  => esc_html__( 'Format the number as the visitor types it and when the form is opened with a value.', 'ninja-forms-spn-addon' ),
 			'value' => true,
 		);
 

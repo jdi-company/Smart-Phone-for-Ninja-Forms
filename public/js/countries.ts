@@ -4,20 +4,12 @@
 
 import intlTelInput from 'intl-tel-input/intlTelInputWithUtils'
 import type { Iso2 } from 'intl-tel-input/data'
+import { EUROPEAN_COUNTRIES } from './european-countries'
 
 /** Every country the library knows. */
 export function knownCountries (): Iso2[] {
   return intlTelInput.getCountryData().map(country => country.iso2)
 }
-
-/** The "European countries" choice of the "Only Countries" setting. */
-export const EUROPEAN_COUNTRIES: readonly Iso2[] = [
-  'al', 'ad', 'at', 'by', 'be', 'ba', 'bg', 'hr', 'cz', 'dk',
-  'ee', 'fo', 'fi', 'fr', 'de', 'gi', 'gr', 'va', 'hu', 'is',
-  'ie', 'it', 'lv', 'li', 'lt', 'lu', 'mk', 'mt', 'md', 'mc',
-  'me', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sm', 'rs', 'sk',
-  'si', 'es', 'se', 'ch', 'ua', 'gb'
-]
 
 /**
  * A setting with a list of countries reaches the input as a comma separated

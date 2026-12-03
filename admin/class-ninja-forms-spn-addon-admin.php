@@ -62,8 +62,11 @@ class Ninja_Forms_Spn_Addon_Admin {
 	 */
 	public function enqueue_scripts( $hook_suffix = '' ) {
 
-		// The script only syncs the country settings of the field in the builder.
-		if ( 'toplevel_page_ninja-forms' !== $hook_suffix ) {
+		// The script only keeps the country settings of the field consistent in
+		// the builder. The list of the forms has the same page hook, the builder
+		// is opened with a form.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only checks which page is opened.
+		if ( 'toplevel_page_ninja-forms' !== $hook_suffix || ! isset( $_GET['form_id'] ) ) {
 			return;
 		}
 
@@ -76,7 +79,7 @@ class Ninja_Forms_Spn_Addon_Admin {
 
 		$asset = require $asset_file;
 
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/admin.js', array_merge( array( 'jquery' ), $asset['dependencies'] ), $asset['version'], true );
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/admin.js', $asset['dependencies'], $asset['version'], true );
 
 	}
 
