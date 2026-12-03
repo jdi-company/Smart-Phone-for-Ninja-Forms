@@ -52,8 +52,8 @@ class Ninja_Forms_Spn_Addon {
 		add_action( 'ninja_forms_builder_templates', array( $this, 'print_builder_templates' ) );
 
 		// The form: Ninja Forms runs this action only on the pages with a form,
-		// after it has registered its own scripts.
-		add_action( 'ninja_forms_enqueue_scripts', array( $this, 'enqueue_form_assets' ), 11 );
+		// after it has loaded its own scripts.
+		add_action( 'ninja_forms_enqueue_scripts', array( $this, 'enqueue_form_assets' ) );
 
 		// The form builder.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_builder_script' ) );
@@ -115,6 +115,11 @@ class Ninja_Forms_Spn_Addon {
 	 * @since 2.0.0
 	 */
 	public function enqueue_form_assets() {
+		// Ninja Forms runs the action for every form of the page.
+		if ( wp_script_is( self::HANDLE, 'enqueued' ) ) {
+			return;
+		}
+
 		$asset = $this->asset( 'public' );
 
 		if ( ! $asset ) {

@@ -133,11 +133,11 @@ class SPN_Field extends NF_Fields_Phone {
 		 */
 		$custom_options = array(
 			array(
-				'label' => 'All',
+				'label' => esc_html__( 'All', 'ninja-forms-spn-addon' ),
 				'value' => 'all',
 			),
 			array(
-				'label' => 'European countries',
+				'label' => esc_html__( 'European countries', 'ninja-forms-spn-addon' ),
 				'value' => 'european',
 			),
 		);
@@ -225,11 +225,11 @@ class SPN_Field extends NF_Fields_Phone {
 		 */
 		$validation_options = array(
 			array(
-				'label' => 'Practical (default)',
+				'label' => esc_html__( 'Practical (default)', 'ninja-forms-spn-addon' ),
 				'value' => 'practical',
 			),
 			array(
-				'label' => 'Precise (updates every month)',
+				'label' => esc_html__( 'Precise (updates every month)', 'ninja-forms-spn-addon' ),
 				'value' => 'precise',
 			),
 		);

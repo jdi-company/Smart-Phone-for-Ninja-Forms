@@ -55,8 +55,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The latest release and the oldest supported one.
-        wp: ['latest', '6.5']
+        # The latest release, and the oldest supported WordPress on the
+        # oldest supported PHP.
+        include:
+          - wp: 'latest'
+          - wp: '6.5'
+            php: '7.4'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -76,7 +80,7 @@ jobs:
       # Builds the plugin, starts WordPress with Ninja Forms in Docker
       # and creates the demo forms the tests use.
       - name: Start WordPress
-        run: npm run env:start -- --wp=${{ matrix.wp }}
+        run: npm run env:start -- --wp=${{ matrix.wp }} ${{ matrix.php && format('--php={0}', matrix.php) || '' }}
 
       - name: Run the tests
         run: npm run test:e2e

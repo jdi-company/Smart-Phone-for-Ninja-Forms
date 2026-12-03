@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The countries the settings of the field offer in the form builder.
  *
- * The codes are the same as in intl-tel-input (tests/e2e compares the lists
- * through the builder). The names are shown only in the builder.
+ * The codes are the same as in intl-tel-input (tests/e2e/builder.spec.js
+ * compares the lists). The names are shown only in the builder.
  *
  * @since 2.0.0
  */
