@@ -3,3 +3,6 @@
 /.vscode/
 /dist/
 /.wp-env.override.json
+/dev/matrix.json
+/test-results/
+/playwright-report/

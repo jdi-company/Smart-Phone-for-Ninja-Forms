@@ -12,6 +12,11 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 }
 
 foreach ( get_option( 'spn_dev_seed', array() ) as $spn_dev_slug => $spn_dev_ids ) {
+	// Pages with their own content have no form of their own.
+	if ( empty( $spn_dev_ids['form'] ) ) {
+		continue;
+	}
+
 	$spn_dev_subs = Ninja_Forms()->form( $spn_dev_ids['form'] )->get_subs();
 
 	WP_CLI::log( "{$spn_dev_slug} (form #{$spn_dev_ids['form']}): " . count( $spn_dev_subs ) . ' submission(s)' );

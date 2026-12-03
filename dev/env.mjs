@@ -110,5 +110,9 @@ run('npx', ['wp-env', 'start', ...(args.update ? ['--update'] : [])])
 
 wp('core', 'update-db')
 wp('plugin', 'activate', 'ninja-forms', 'smart-phone-addon-for-ninja-forms')
+// WordPress 6.8 changed how passwords are hashed: after a switch to an older
+// version the administrator could not log in. Set the wp-env default again.
+wp('user', 'update', 'admin', '--user_pass=password', '--skip-email')
+run('node', ['dev/matrix.js'])
 wp('eval-file', `${PLUGIN_DIR}/dev/seed.php`)
 wp('core', 'version')
