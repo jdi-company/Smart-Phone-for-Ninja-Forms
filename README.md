@@ -79,11 +79,29 @@ Requirements: Node.js 24+ and Docker.
 
 ```bash
 npm ci
-npm run build      # build dist/ (npm run watch to rebuild on changes)
-npm run env:start  # start WordPress with Ninja Forms and this plugin, then seed the demo content
+npm run env:start  # build dist/, start WordPress with Ninja Forms and this plugin, then seed the demo content
 ```
 
+`dist/` is not committed: without `npm run build` the plugin loads no scripts, the field stays a plain phone input and the admin area shows a notice about it. The build uses [`@wordpress/scripts`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/) (see [`webpack.config.js`](webpack.config.js)).
+
+| Command | Description |
+| --- | --- |
+| `npm run build` | Production build: minified |
+| `npm run dev` | Development build: not minified, with source maps |
+| `npm run watch` | Development build that rebuilds on every change |
+| `npm run lint` | Check the JavaScript code style ([JavaScript Standard Style](https://standardjs.com)); `npm run lint:fix` fixes what it can |
+
+Every pull request is checked by the **CI** GitHub Action: it runs `npm run lint` and the production build.
+
 The site runs at http://localhost:8891 (admin: `admin` / `password`). The front page lists the demo forms created by [`dev/seed.php`](dev/seed.php): a default field, optional and several fields in one form, dial code options, country restrictions and validation. Add a new case there when you add or change a field option.
+
+To test on other versions, pass them to `env:start`. Any of the three can be left out:
+
+```bash
+npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
+```
+
+`--wp` takes a branch (`6.5`, `7.2`), an exact release (`6.5.2`), `trunk` or `latest`. Add `--update` to download the sources again, for example to get the new commits of a branch. The choice is saved in `.wp-env.override.json` (not committed) and stays until the next `env:start`; run it without arguments to return to the latest versions. The database is kept between starts, so run `npm run env:destroy` first when you need a clean site.
 
 | Command | Description |
 | --- | --- |

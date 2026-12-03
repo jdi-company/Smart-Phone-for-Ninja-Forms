@@ -55,49 +55,53 @@ class Ninja_Forms_Spn_Addon_Admin {
 	}
 
 	/**
-	 * Register the stylesheets for the admin area.
+	 * Register the JavaScript for the Ninja Forms builder.
 	 *
 	 * @since    1.0.0
+	 * @param    string $hook_suffix The current admin page.
 	 */
-	public function enqueue_styles() {
+	public function enqueue_scripts( $hook_suffix = '' ) {
 
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in Ninja_Forms_Spn_Addon_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The Ninja_Forms_Spn_Addon_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
+		// The script only syncs the country settings of the field in the builder.
+		if ( 'toplevel_page_ninja-forms' !== $hook_suffix ) {
+			return;
+		}
 
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/ninja-forms-spn-addon-admin.css', array(), $this->version, 'all' );
+		// dist/ is built with "npm run build"; it lists the script dependencies.
+		$asset_file = plugin_dir_path( dirname( __FILE__ ) ) . 'dist/admin.asset.php';
+
+		if ( ! file_exists( $asset_file ) ) {
+			return;
+		}
+
+		$asset = require $asset_file;
+
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/admin.js', array_merge( array( 'jquery' ), $asset['dependencies'] ), $asset['version'], true );
 
 	}
 
 	/**
-	 * Register the JavaScript for the admin area.
+	 * Tell the administrator that the plugin was installed without its build files.
 	 *
-	 * @since    1.0.0
+	 * dist/ is not kept in the repository: a copy taken from git has to be built,
+	 * otherwise the field stays a regular phone input.
+	 *
+	 * @since    2.0.0
 	 */
-	public function enqueue_scripts() {
+	public function missing_build_notice() {
 
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in Ninja_Forms_Spn_Addon_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The Ninja_Forms_Spn_Addon_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
+		if ( file_exists( plugin_dir_path( dirname( __FILE__ ) ) . 'dist/public.asset.php' ) ) {
+			return;
+		}
 
-		wp_enqueue_script( $this->plugin_name . '-vendors', plugin_dir_url( dirname( __FILE__ ) ) . 'dist/admin/spn-back-vendors.min.js', array(), $this->version, true );
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/admin/spn-back-main.min.js', array( $this->plugin_name . '-vendors' ), $this->version, true );
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-error"><p>%s</p></div>',
+			esc_html__( 'Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run "npm ci && npm run build" in the plugin folder.', 'ninja-forms-spn-addon' )
+		);
 
 	}
 

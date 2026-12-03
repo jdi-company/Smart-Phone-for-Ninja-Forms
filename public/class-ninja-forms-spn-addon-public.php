@@ -61,19 +61,15 @@ class Ninja_Forms_Spn_Addon_Public {
 	 */
 	public function enqueue_styles() {
 
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in Ninja_Forms_Spn_Addon_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The Ninja_Forms_Spn_Addon_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
+		$asset_file = plugin_dir_path( dirname( __FILE__ ) ) . 'dist/public.asset.php';
 
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/public/addon-public.min.css', array(), $this->version, 'all' );
+		if ( ! file_exists( $asset_file ) ) {
+			return;
+		}
+
+		$asset = require $asset_file;
+
+		wp_enqueue_style( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/public.css', array(), $asset['version'], 'all' );
 	}
 
 	/**
@@ -83,20 +79,16 @@ class Ninja_Forms_Spn_Addon_Public {
 	 */
 	public function enqueue_scripts() {
 
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in Ninja_Forms_Spn_Addon_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The Ninja_Forms_Spn_Addon_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
+		// dist/ is built with "npm run build"; it lists the script dependencies.
+		$asset_file = plugin_dir_path( dirname( __FILE__ ) ) . 'dist/public.asset.php';
 
-		wp_enqueue_script( $this->plugin_name . '-vendors', plugin_dir_url( dirname( __FILE__ ) ) . 'dist/public/spn-front-vendors.min.js', array(), $this->version, true );
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/public/spn-front-main.min.js', array( 'nf-front-end', $this->plugin_name . '-vendors' ), $this->version, true );
+		if ( ! file_exists( $asset_file ) ) {
+			return;
+		}
+
+		$asset = require $asset_file;
+
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( dirname( __FILE__ ) ) . 'dist/public.js', array_merge( array( 'nf-front-end' ), $asset['dependencies'] ), $asset['version'], true );
 
 	}
 

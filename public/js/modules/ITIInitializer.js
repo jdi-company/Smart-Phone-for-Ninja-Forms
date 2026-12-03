@@ -8,7 +8,6 @@
 import { codesISO2European, nfspnRemoveValue } from '../utils.js'
 import $ from 'jquery'
 import intlTelInputWithUtils from 'intl-tel-input/build/js/intlTelInputWithUtils.js'
-import intlTelInputUtils from 'intl-tel-input/build/js/utils.js'
 
 /**
  * Class to initialize International Telephone Input
@@ -102,8 +101,7 @@ class IntlTelInputInitializer {
       excludeCountries: dataAttributes.excludeCountries,
       geoIpLookup: dataAttributes.allowIpLookUp,
       separateDialCode: dataAttributes.separateDialCode,
-      formatOnDisplay: dataAttributes.formatOnDisplay,
-      utilsScript: intlTelInputUtils
+      formatOnDisplay: dataAttributes.formatOnDisplay
     })
   }
 
@@ -154,13 +152,13 @@ class IntlTelInputInitializer {
       const ipLookupToken = $input.data('ip-lookup-api-key')
 
       allowIpLookUp = function (success, failure) {
-        let URL = 'https://ipinfo.io';
+        let URL = 'https://ipinfo.io'
 
         const query = {
           token: ipLookupToken ?? ''
         }
 
-        if(query) {
+        if (query) {
           URL += '?' + new URLSearchParams(query).toString()
         }
 
