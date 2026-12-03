@@ -247,7 +247,11 @@ test.describe('next to other field types', () => {
     await input('firstname_1').fill('John')
     await input('email_2').fill('john@example.com')
     await input('phone_3').fill('555 0100')
-    await input('phone_4').pressSequentially('2015550123')
+    // The mask of Ninja Forms places the caret itself, a moment after the
+    // focus and after every key: typed too early or too fast, the digits get mixed.
+    await input('phone_4').focus()
+    await page.waitForTimeout(200)
+    await input('phone_4').pressSequentially('2015550123', { delay: 40 })
     await phoneField(page).type(SAMPLES.ua.national)
     await input('textbox_6').pressSequentially('12ab')
     await input('number_7').fill('5')

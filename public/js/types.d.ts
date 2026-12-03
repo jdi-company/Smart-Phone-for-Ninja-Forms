@@ -38,8 +38,14 @@ export interface RadioChannel {
   request(name: string, ...args: unknown[]): unknown
 }
 
+/** Backbone.Radio. */
+export interface Radio {
+  channel(name: string): RadioChannel
+}
+
 declare global {
-  const nfRadio: {
-    channel(name: string): RadioChannel
-  }
+  /** Backbone.Radio on the front end. */
+  const nfRadio: Radio
+  /** The form builder has no `nfRadio`, only Backbone itself. */
+  const Backbone: { Radio?: Radio }
 }

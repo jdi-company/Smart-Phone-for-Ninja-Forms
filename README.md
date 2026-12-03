@@ -51,11 +51,6 @@ Whether or not to allow the dropdown. If disabled, there is no dropdown arrow, a
 <img width="600" alt="National Mode" src="https://user-images.githubusercontent.com/46939084/204010304-f3e80ac5-d6ec-4e6f-b405-6e99758e4937.png">
 
 Allow users to enter national numbers (and not have to think about international dial codes).
-* **Auto Hide Dial Code**
-
-<img width="600" alt="Auto Hide Dial Code" src="https://user-images.githubusercontent.com/46939084/204010466-368185d0-ece6-477c-8176-a0e2a9356829.png">
-
-If there is just a dial code in the input: remove it on blur or submit. This is to prevent just a dial code getting submitted with the form. Requires nationalMode to be set to false.
 * **Exclude Countries**
 
 <img width="600" alt="Exclude Countries" src="https://user-images.githubusercontent.com/46939084/204010658-4e66abcb-453a-4382-9ded-70bb950e332d.png">
@@ -125,9 +120,19 @@ The script of the form is written in TypeScript, in [`public/js`](public/js), wi
 | `phone-field.ts` | One Smart Phone field: creates the [intl-tel-input](https://github.com/jackocnr/intl-tel-input) instance from the data attributes of the input, validates and builds the number to submit |
 | `countries.ts` | Which countries a field offers and which one is selected at first |
 | `ip-lookup.ts` | The country of the visitor from ipinfo.io |
+| `european-countries.ts` | The "European countries" choice of "Only Countries", shared with the builder |
 | `types.d.ts` | The part of the Ninja Forms API the plugin uses |
 
 Ninja Forms renders a field again when Conditional Logic shows it or a part of a Multi-Part form is opened. `index.ts` creates a new `PhoneField` on every render and keeps what the visitor has chosen (the country, the number) by the field model.
+
+### Form builder code
+
+The script of the form builder is in [`admin/js`](admin/js). It is loaded only when a form is opened in the builder and keeps the country settings of the field consistent:
+
+| File | What it does |
+| --- | --- |
+| `index.ts` | Listens to the builder: a setting is rendered or changed. Disables the options that are pointless now and removes the choices that stopped making sense |
+| `country-rules.ts` | The rules themselves: only the countries of "Only Countries" can be excluded, preferred or set as the default one; an excluded country can't be preferred; "All" and a list of countries replace each other |
 
 ### End-to-end tests
 

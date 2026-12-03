@@ -70,6 +70,7 @@ const FACTORS = {
   only_countries: ['all', 'european', ['ua', 'pl', 'de'], ['ua']],
   allow_dropdown: [1, 0],
   national_mode: [1, 0],
+  // Removed from the builder in 2.0.0; forms made before keep the saved value.
   auto_hide_dial_code: [1, 0],
   exclude_countries: ['', ['us', 'ca'], ['pl']],
   format_on_display: [1, 0],

@@ -15,7 +15,7 @@ module.exports = {
   ...defaultConfig,
   entry: {
     public: path.resolve(__dirname, 'public/js/index.ts'),
-    admin: path.resolve(__dirname, 'admin/js/ninja-forms-spn-addon-admin.js')
+    admin: path.resolve(__dirname, 'admin/js/index.ts')
   },
   output: {
     ...defaultConfig.output,
