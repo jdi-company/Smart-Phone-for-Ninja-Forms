@@ -2,13 +2,13 @@
  * Which countries a field offers and which one is selected at first.
  */
 
-import intlTelInput from 'intl-tel-input/intlTelInputWithUtils'
+import intlTelInput from 'intl-tel-input'
 import type { Iso2 } from 'intl-tel-input/data'
 import { EUROPEAN_COUNTRIES } from './european-countries'
 
 /** Every country the library knows. */
 export function knownCountries (): Iso2[] {
-  return intlTelInput.getCountryData().map(country => country.iso2)
+  return intlTelInput.getAllCountries().map(country => country.iso2)
 }
 
 /**

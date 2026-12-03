@@ -6,7 +6,7 @@
  */
 
 const { expect } = require('@playwright/test')
-const countryData = require('intl-tel-input/build/js/data.js')
+const { default: countryData } = require('intl-tel-input/dist/js/data.mjs')
 
 /** ISO2 codes of all the countries the library knows. */
 const ALL_COUNTRIES = countryData.map(country => country.iso2)
@@ -196,7 +196,7 @@ class PhoneField {
 
   /** ISO2 codes of the countries in the dropdown, in their order. */
   async countries () {
-    return this.container.locator('.iti__country').evaluateAll(items => items.map(item => item.dataset.countryCode))
+    return this.container.locator('.iti__country').evaluateAll(items => items.map(item => item.dataset.iso2))
   }
 
   /** Select a country in the dropdown. */
@@ -206,7 +206,7 @@ class PhoneField {
     }
 
     await this.selected.click()
-    await this.container.locator(`.iti__country[data-country-code="${iso2}"]`).click()
+    await this.container.locator(`.iti__country[data-iso2="${iso2}"]`).click()
     await expect.poll(() => this.country()).toBe(iso2)
   }
 

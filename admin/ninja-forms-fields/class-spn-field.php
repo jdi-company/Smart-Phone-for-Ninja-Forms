@@ -223,7 +223,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'label' => esc_html__( 'Format On Display', 'ninja-forms-spn-addon' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => esc_html__( 'Format the number as the visitor types it and when the form is opened with a value.', 'ninja-forms-spn-addon' ),
+			'help'  => esc_html__( 'Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it.', 'ninja-forms-spn-addon' ),
 			'value' => true,
 		);
 

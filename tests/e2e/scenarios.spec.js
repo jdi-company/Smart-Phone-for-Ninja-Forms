@@ -368,7 +368,9 @@ test.describe('conflicting settings', () => {
     // Nothing is selected and nothing can be: an international number still works.
     { name: 'no dropdown and the default country is excluded', allowed: null, country: null },
     { name: 'default value of another country', allowed: ALL_COUNTRIES, country: 'ua', value: SAMPLES.ua.e164 },
-    { name: 'default value of a country that is not allowed', allowed: ['pl', 'de'], country: 'pl' },
+    // The number belongs to none of the allowed countries: none is selected,
+    // the visitor picks one or types another number.
+    { name: 'default value of a country that is not allowed', allowed: ['pl', 'de'], country: null, pick: 'pl' },
     { name: 'countries saved as a string', allowed: ['ua', 'pl'], country: 'ua', first: 'pl' }
   ]
 
@@ -399,6 +401,13 @@ test.describe('conflicting settings', () => {
       if (item.country) {
         await field.type(SAMPLES[item.country].national)
         await expect.poll(() => hiddenValue(field)).toBe(SAMPLES[item.country].e164)
+        return
+      }
+
+      if (item.pick) {
+        await field.selectCountry(item.pick)
+        await field.type(SAMPLES[item.pick].national)
+        await expect.poll(() => hiddenValue(field)).toBe(SAMPLES[item.pick].e164)
         return
       }
 
@@ -621,5 +630,104 @@ test.describe('library that fails to start', () => {
     expect(values[await field.id()]).toBe(SAMPLES.gb.e164)
     expect(problems.length).toBeGreaterThan(0)
     expect(problems.every(problem => problem.includes('failed to initialize the phone field'))).toBe(true)
+  })
+})
+
+test.describe('phone utilities (formatting and validation)', () => {
+  const UTILS = /smart-phone-addon-for-ninja-forms\/dist\/utils\.js/
+
+  test('are loaded only when a field comes into view', async ({ page }) => {
+    const requests = []
+
+    page.on('request', request => {
+      if (UTILS.test(request.url())) {
+        requests.push(request.url())
+      }
+    })
+
+    // The field is far below the visible part of the page.
+    await page.setViewportSize({ width: 1280, height: 300 })
+    await openPage(page, 'spn-default')
+    await page.waitForLoadState('load')
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeAttached()
+    await page.waitForTimeout(700)
+    expect(requests).toEqual([])
+    await expect(field.input).not.toHaveAttribute('placeholder', /\d/)
+
+    await field.input.scrollIntoViewIfNeeded()
+    await expect.poll(() => requests.length).toBe(1)
+    // An example number of the country is the placeholder.
+    await expect(field.input).toHaveAttribute('placeholder', /\d/)
+
+    await page.locator('.textbox-container input').first().fill('John')
+    await field.type(SAMPLES.gb.national)
+
+    const { values } = await submitForm(page)
+
+    expect(values[await field.id()]).toBe(SAMPLES.gb.e164)
+    expect(requests.length).toBe(1)
+  })
+
+  test('a form submitted before they arrive sends the number as it is typed', async ({ page }) => {
+    await page.route(UTILS, async route => {
+      await new Promise(resolve => setTimeout(resolve, 4000))
+      await route.continue()
+    })
+
+    const { problems } = await openPage(page, 'spn-default')
+    const field = phoneField(page)
+
+    await page.locator('.textbox-container input').first().fill('John')
+    await field.type(SAMPLES.gb.national)
+
+    const { values, response } = await submitForm(page)
+
+    expect(values[await field.id()]).toBe(SAMPLES.gb.national)
+    expect(response.errors ?? []).toEqual([])
+    expect(problems).toEqual([])
+  })
+
+  test('a separate dial code is still submitted without them', async ({ page }) => {
+    await page.route(UTILS, route => route.abort())
+    await openPage(page, 'spn-display-settings')
+
+    // The last field of the form shows the dial code of the US next to the input.
+    const field = phoneField(page, 8)
+
+    await expect(field.dialCode).toHaveText('+1')
+    await field.type(SAMPLES.us.national)
+
+    const { values } = await submitForm(page)
+
+    expect(values[await field.id()]).toBe(SAMPLES.us.e164)
+  })
+
+  test('the address of the plugin files comes from WordPress', async ({ page }) => {
+    await openPage(page, 'spn-default')
+
+    const url = await page.evaluate(() => window.nfSpnAddonDistUrl)
+
+    expect(url).toMatch(/\/smart-phone-addon-for-ninja-forms\/dist\/$/)
+  })
+
+  test('a field works as a plain input with countries when they fail to load', async ({ page }) => {
+    await page.route(UTILS, route => route.abort())
+
+    const { problems } = await openPage(page, 'spn-default')
+    const field = phoneField(page)
+
+    await expect.poll(() => field.country()).toBe('gb')
+    await page.locator('.textbox-container input').first().fill('John')
+    await field.type(SAMPLES.gb.national)
+
+    const { values } = await submitForm(page)
+
+    expect(values[await field.id()]).toBe(SAMPLES.gb.national)
+    // The failed request and our warning about it, nothing else.
+    expect(problems.filter(problem => !/utilities|Failed to load resource|ChunkLoadError|Loading chunk/.test(problem))).toEqual([])
+    expect(problems.some(problem => problem.includes('failed to load the phone number utilities'))).toBe(true)
   })
 })

@@ -5,11 +5,12 @@
  * visitor has chosen and builds the phone number to submit.
  */
 
-import intlTelInput from 'intl-tel-input/intlTelInputWithUtils'
+import intlTelInput from 'intl-tel-input'
 import type { Iti } from 'intl-tel-input'
 import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
+import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
 
 /**
@@ -27,9 +28,6 @@ export interface FieldState {
 /** Result of the validation of a field. */
 export type Validity = 'valid' | 'invalid' | 'unknown'
 
-/** The room the library leaves between the selected country and the number. */
-const DIAL_CODE_GAP = 6
-
 /** A setting rendered into a data attribute: "1", "true", "0", "false" or nothing. */
 function isOn (value: string | undefined): boolean {
   return value !== undefined && !['', '0', 'false'].includes(value)
@@ -37,7 +35,8 @@ function isOn (value: string | undefined): boolean {
 
 export class PhoneField {
   private iti: Iti | null = null
-  private observer: ResizeObserver | null = null
+  /** Stops waiting for the moment the phone utilities are needed. */
+  private stopWaiting: (() => void) | null = null
   /** The visitor has typed or selected a country: the IP lookup must not override it. */
   private touched = false
   private destroyed = false
@@ -48,7 +47,9 @@ export class PhoneField {
     readonly input: HTMLInputElement,
     /** Mirrors the number to submit, for scripts that read it from the page. */
     readonly hidden: HTMLInputElement | null,
-    private readonly state: FieldState
+    private readonly state: FieldState,
+    /** Called when the phone utilities are loaded: the number can be built now. */
+    private readonly onReady: () => void = () => {}
   ) {}
 
   /**
@@ -64,17 +65,16 @@ export class PhoneField {
     const country = initialCountry(this.state.country ?? data.defaultCountry, allowed, preferred)
 
     try {
-      this.restoreDefaultValue(country)
-
       this.iti = intlTelInput(this.input, {
         initialCountry: country,
         countryOrder: preferred,
         // "Exclude Countries" is already applied to the list.
         onlyCountries: allowed.codes.length < knownCountries().length ? allowed.codes : [],
-        allowDropdown: isOn(data.allowDropdown),
-        nationalMode: isOn(data.nationalMode),
+        countrySelectorMode: isOn(data.allowDropdown) ? 'AUTO' : 'OFF',
+        // A number that is already in the field: national, international
+        // with spaces, or international as it is ("Format On Display" is off).
+        numberDisplayFormat: isOn(data.nationalMode) ? 'NATIONAL' : isOn(data.formatOnDisplay) ? 'INTERNATIONAL' : 'E164',
         separateDialCode: isOn(data.separateDialCode),
-        formatOnDisplay: isOn(data.formatOnDisplay),
         // Only digits and a leading plus can be typed, up to the longest number of the country.
         strictMode: true
       })
@@ -95,7 +95,7 @@ export class PhoneField {
       this.touched = true
     })
 
-    this.keepDialCodeRoom()
+    this.useUtils()
 
     if (isOn(data.allowIpLookup) && !this.state.country && this.input.value.trim() === '') {
       this.applyIpLookup(data.ipLookupApiKey ?? '', allowed.codes)
@@ -104,7 +104,7 @@ export class PhoneField {
 
   /** ISO2 code of the selected country. */
   country (): string | undefined {
-    return this.iti?.getSelectedCountryData()?.iso2 || undefined
+    return this.iti?.getSelectedCountry()?.iso2
   }
 
   /**
@@ -136,7 +136,9 @@ export class PhoneField {
    * It is built by the library itself, so a dial code typed by the visitor
    * (or put there by the browser autofill) is never added a second time.
    *
-   * @returns The number, or null when it can't be built (the library is not initialized).
+   * @returns The number, or null when it can't be built: the library is not
+   *   initialized or its utilities are not loaded. Ninja Forms then submits
+   *   what is typed.
    */
   number (): string | null {
     const value = this.input.value.trim()
@@ -149,7 +151,17 @@ export class PhoneField {
       return null
     }
 
-    const dialCode = this.iti.getSelectedCountryData()?.dialCode
+    const dialCode = this.iti.getSelectedCountry()?.dialCode
+    const withoutCode = isOn(this.input.dataset.excludeCountryCodeFromSubmission)
+
+    if (!utilsReady()) {
+      // The dial code is shown next to the input, not typed: without it the
+      // submitted number would lose its country.
+      const separate = isOn(this.input.dataset.separateDialCode) && !withoutCode && !value.startsWith('+')
+
+      return separate && dialCode ? '+' + dialCode + value.replace(/\D/g, '') : null
+    }
+
     let number = this.iti.getNumber()
 
     if (!number) {
@@ -159,7 +171,7 @@ export class PhoneField {
       number = digits.startsWith('+') || !dialCode ? digits : '+' + dialCode + digits
     }
 
-    if (!isOn(this.input.dataset.excludeCountryCodeFromSubmission)) {
+    if (!withoutCode) {
       return number
     }
 
@@ -177,7 +189,8 @@ export class PhoneField {
    * An empty field is valid here: Ninja Forms itself checks "required".
    */
   validity (): Validity {
-    if (!this.isActive() || !this.iti) {
+    // Without the utilities a number can't be checked: it does not block the form.
+    if (!this.isActive() || !this.iti || !utilsReady()) {
       return 'unknown'
     }
 
@@ -195,7 +208,8 @@ export class PhoneField {
   /** Forget the input: it was removed from the page or rendered again. */
   destroy (): void {
     this.destroyed = true
-    this.observer?.disconnect()
+    this.stopWaiting?.()
+    this.stopWaiting = null
 
     try {
       this.iti?.destroy()
@@ -207,44 +221,56 @@ export class PhoneField {
   }
 
   /**
-   * Ninja Forms turns a "Default Value" that looks like a number into a
-   * number, so "+380501234567" arrives as "380501234567". Put the plus back
-   * when this is the only way to read the value as a phone number.
+   * Load the phone utilities when the field needs them: at once when it has
+   * a value, otherwise when it comes into view or the visitor touches it.
    */
-  private restoreDefaultValue (country: Iso2 | ''): void {
-    const value = this.input.value.trim()
-    const utils = intlTelInput.utils
+  private useUtils (): void {
+    const ready = (): void => {
+      if (this.destroyed) {
+        return
+      }
 
-    if (!utils || !/^\d{7,15}$/.test(value) || value !== String(this.model.get('default') ?? '')) {
-      return
+      this.restoreDefaultValue()
+      this.onReady()
+    }
+    const load = (): void => {
+      void loadUtils().then(loaded => {
+        if (loaded) {
+          ready()
+        }
+      })
     }
 
-    if (!utils.isValidNumber(value, country || undefined) && utils.isValidNumber('+' + value, country || undefined)) {
-      this.input.value = '+' + value
+    if (utilsReady()) {
+      ready()
+    } else if (this.input.value.trim() !== '') {
+      load()
+    } else {
+      this.stopWaiting = whenNeeded(this.input, this.input.closest<HTMLElement>('.iti') ?? this.input, load)
     }
   }
 
   /**
-   * The library measures the selected country (flag and separate dial code)
-   * once, when it is created, and leaves that much room in the input. The
-   * styles of the form can arrive later and a hidden block can be opened
-   * later: follow the real width, so the number never covers the dial code.
+   * Ninja Forms turns a "Default Value" that looks like a number into a
+   * number, so "+380501234567" arrives as "380501234567". Put the plus back
+   * when this is the only way to read the value as a phone number.
    */
-  private keepDialCodeRoom (): void {
-    const selected = this.input.closest('.iti')?.querySelector<HTMLElement>('.iti__selected-country')
+  private restoreDefaultValue (): void {
+    const utils = intlTelInput.utils
+    const digits = this.input.value.replace(/\D/g, '')
+    const country = this.country()
 
-    if (!selected || typeof ResizeObserver === 'undefined') {
+    if (!utils || !this.iti || this.touched || this.input.value.includes('+')) {
       return
     }
 
-    this.observer = new ResizeObserver(() => {
-      const width = selected.offsetWidth
+    if (!/^\d{7,15}$/.test(digits) || digits !== String(this.model.get('default') ?? '')) {
+      return
+    }
 
-      if (width > 0) {
-        this.input.style.paddingLeft = `${width + DIAL_CODE_GAP}px`
-      }
-    })
-    this.observer.observe(selected)
+    if (!utils.isValidNumber(digits, country) && utils.isValidNumber('+' + digits, country)) {
+      this.iti.setNumber('+' + digits)
+    }
   }
 
   /**
@@ -258,7 +284,7 @@ export class PhoneField {
         return
       }
 
-      this.iti?.setCountry(iso2)
+      this.iti?.setSelectedCountry(iso2)
     })
   }
 }

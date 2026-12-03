@@ -5,7 +5,8 @@
  * submitted; every Smart Phone field on the page gets its own PhoneField.
  */
 
-import 'intl-tel-input/build/css/intlTelInput.css'
+import './public-path'
+import 'intl-tel-input/styles'
 import '../scss/ninja-forms-spn-addon-public.scss'
 import { PhoneField } from './phone-field'
 import type { FieldState } from './phone-field'
@@ -72,7 +73,8 @@ function create (model: FieldModel, element: ParentNode): void {
   }
 
   const hidden = element.querySelector<HTMLInputElement>('input[type="hidden"]')
-  const field = new PhoneField(model, input, hidden, stateOf(model))
+  // The number can be built only when the phone utilities are loaded.
+  const field: PhoneField = new PhoneField(model, input, hidden, stateOf(model), () => remember(model, field))
 
   fields.set(model, field)
   live.add(field)
