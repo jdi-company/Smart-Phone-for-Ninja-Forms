@@ -14,6 +14,10 @@
 /.wp-env.override.json
 /node_modules
 /dev
+/tests
+/test-results
+/playwright-report
+/playwright.config.js
 .DS_Store
 
 # Project source: only the built dist/ is shipped

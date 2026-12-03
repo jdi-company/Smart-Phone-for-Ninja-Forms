@@ -91,9 +91,14 @@ npm run env:start  # build dist/, start WordPress with Ninja Forms and this plug
 | `npm run watch` | Development build that rebuilds on every change |
 | `npm run lint` | Check the JavaScript code style ([JavaScript Standard Style](https://standardjs.com)); `npm run lint:fix` fixes what it can |
 
-Every pull request is checked by the **CI** GitHub Action: it runs `npm run lint` and the production build.
+Every pull request is checked by the **CI** GitHub Action: it runs `npm run lint`, the production build and the end-to-end tests on the latest and on the oldest supported WordPress.
 
-The site runs at http://localhost:8891 (admin: `admin` / `password`). The front page lists the demo forms created by [`dev/seed.php`](dev/seed.php): a default field, optional and several fields in one form, dial code options, country restrictions and validation. Add a new case there when you add or change a field option.
+The site runs at http://localhost:8891 (admin: `admin` / `password`). The front page lists the demo forms created by [`dev/seed.php`](dev/seed.php) from [`dev/matrix.js`](dev/matrix.js):
+
+- **Settings matrix**: forms with one Smart Phone field each. Their settings are a pairwise combination of every setting of the field: every value of every setting meets every value of every other setting in at least one form. This shows that one setting does not break another one.
+- **Scenarios**: what a combination of settings can't express: other field types of Ninja Forms next to ours, several fields and forms on one page, hidden containers, conflicting settings, the IP lookup, a form that stays after the submission, the form builder.
+
+Add a value to `FACTORS` in `dev/matrix.js` when you add or change a field setting, or a scenario when the case needs its own form. `npm run env:seed` creates the changed forms again.
 
 To test on other versions, pass them to `env:start`. Any of the three can be left out:
 
@@ -105,10 +110,30 @@ npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
 
 | Command | Description |
 | --- | --- |
-| `npm run env:seed` | Create the demo forms and pages again (existing ones are kept) |
+| `npm run env:seed` | Create the demo forms and pages again (only the changed ones) |
 | `npm run env:subs` | Print the latest submissions of the demo forms |
 | `npm run env:stop` | Stop the environment |
 | `npm run env:destroy` | Remove the environment with its database |
+
+### End-to-end tests
+
+[Playwright](https://playwright.dev) tests in [`tests/e2e`](tests/e2e) open the demo forms in a browser and use the field the way a visitor does. They need the running environment:
+
+```bash
+npx playwright install chromium   # once
+npm run env:start
+npm run test:e2e
+```
+
+| File | What it checks |
+| --- | --- |
+| `matrix.spec.js` | The same eight checks for every form of the settings matrix: initialization, the list of countries, the dial code, the input attributes, a valid, an invalid, an empty and a non-existent number |
+| `scenarios.spec.js` | The scenario forms |
+| `builder.spec.js` | The field settings in the form builder, and that what is saved there works on the front end |
+
+The tests describe how the field **must** work. A test that hits a known bug of the current code is marked with `test.fail()` and a reason (see [`tests/e2e/known-bugs.js`](tests/e2e/known-bugs.js)): the suite stays green, the bug stays visible, and when the bug is fixed the test reports that the mark has to be removed.
+
+`npx playwright test --ui` opens the interactive runner, `npx playwright test -g "spn-matrix-07"` runs the tests of one form.
 
 ## Release
 

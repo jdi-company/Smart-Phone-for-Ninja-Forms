@@ -1,7 +1,8 @@
 name: "CI"
 
 # Checks every pull request and every push to main:
-# the code style (npm run lint) and the production build.
+# the code style (npm run lint), the production build and the end-to-end tests
+# on the latest and on the oldest supported WordPress.
 
 on:
   pull_request:
@@ -46,3 +47,46 @@ jobs:
               exit 1
             fi
           done
+
+  e2e:
+    name: End-to-end tests (WordPress ${{ matrix.wp }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The latest release and the oldest supported one.
+        wp: ['latest', '6.5']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      # Builds the plugin, starts WordPress with Ninja Forms in Docker
+      # and creates the demo forms the tests use.
+      - name: Start WordPress
+        run: npm run env:start -- --wp=${{ matrix.wp }}
+
+      - name: Run the tests
+        run: npm run test:e2e
+
+      - name: Upload the report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-wordpress-${{ matrix.wp }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
