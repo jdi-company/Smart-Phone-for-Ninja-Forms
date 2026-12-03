@@ -136,7 +136,7 @@ foreach ( $spn_dev_matrix['forms'] as $spn_dev_slug => $spn_dev_form ) {
 			continue;
 		}
 
-		WP_CLI::log( "Created the form \"{$spn_dev_form['title']}\" (#{$spn_dev_form_id})." );
+		WP_CLI::log( ( $spn_dev_exists ? 'Created again (its definition was changed, old submissions are removed)' : 'Created' ) . " the form \"{$spn_dev_form['title']}\" (#{$spn_dev_form_id})." );
 	}
 
 	// A form with "page: false" is only used on the pages with their own content.

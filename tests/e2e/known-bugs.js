@@ -36,9 +36,10 @@ function knownBugs (settings) {
     })
   }
 
-  if (passed && passed.length > 1 && !isPassed(settings.default_country)) {
+  // With a single allowed country the library selects it by itself.
+  if (!(passed && passed.length === 1) && !isPassed(settings.default_country)) {
     bugs.push({
-      reason: 'The field is dead when "Default Country" is not one of the "Only Countries": no country is selected and none can be selected. The plugin default (United Kingdom) is enough for that.',
+      reason: 'The field is dead when "Default Country" is not one of the "Only Countries" or is one of the "Exclude Countries": no country is selected and none can be selected. The plugin default (United Kingdom) is enough for that.',
       tests: [...dead, ...(separateDialCode ? ['shows the dial code'] : []), ...(settings.placeholder ? [] : ['renders the input attributes'])]
     })
   }

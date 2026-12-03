@@ -39,6 +39,9 @@ const SAMPLES = {
   fr: { dialCode: '33', national: '0612345678', e164: '+33612345678', possibleNational: '0112345678', possibleE164: '+33112345678' }
 }
 
+/** How the plugin signs its console messages. */
+const PLUGIN_NAME = 'Smart Phone Addon for Ninja Forms'
+
 /** Country the mocked IP lookup returns unless a test asks for another one. */
 const IP_COUNTRY = 'pl'
 
@@ -92,8 +95,8 @@ function expectedState (settings, ipCountry = IP_COUNTRY) {
 /**
  * Open a demo page and wait until its forms are rendered.
  *
- * Collects everything that went wrong in the browser: uncaught errors and
- * console errors and warnings. ipinfo.io is never called for real: the
+ * Collects everything that went wrong in the browser: uncaught errors,
+ * console errors and the warnings of this plugin. ipinfo.io is never called for real: the
  * request is answered with `ipCountry`, or fails when it is null.
  *
  * @param {import('@playwright/test').Page} page
@@ -108,7 +111,10 @@ async function openPage (page, slug, { ipCountry = IP_COUNTRY } = {}) {
 
   page.on('pageerror', error => problems.push(`uncaught: ${error.message}`))
   page.on('console', message => {
-    if (['error', 'warning'].includes(message.type())) {
+    // Warnings of WordPress, the theme or other plugins are not our problems.
+    const ours = message.type() === 'warning' && message.text().includes(PLUGIN_NAME)
+
+    if (message.type() === 'error' || ours) {
       problems.push(`console ${message.type()}: ${message.text()}`)
     }
   })
