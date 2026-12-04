@@ -23,7 +23,7 @@
     "eslint": "^8.57.1",
     "sass": "^1.108.2",
     "standard": "^17.1.2",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "intl-tel-input": "^29.5.12"
