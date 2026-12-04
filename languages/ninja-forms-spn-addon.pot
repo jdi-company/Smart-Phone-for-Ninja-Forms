@@ -1,0 +1,164 @@
+# Copyright (C) 2026 JDI
+# This file is distributed under the GPL-2.0+.
+msgid ""
+msgstr ""
+"Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-03T14:24:43+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: ninja-forms-spn-addon\n"
+
+#. Plugin Name of the plugin
+#: ninja-forms-spn-addon.php
+msgid "Smart Phone Addon for Ninja Forms"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: ninja-forms-spn-addon.php
+msgid "https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms"
+msgstr ""
+
+#. Description of the plugin
+#: ninja-forms-spn-addon.php
+msgid "Smart Phone Addon for Ninja Forms is a plugin to add country flag to the Phone Number field."
+msgstr ""
+
+#. Author of the plugin
+#: ninja-forms-spn-addon.php
+msgid "JDI"
+msgstr ""
+
+#. Author URI of the plugin
+#: ninja-forms-spn-addon.php
+msgid "https://jdi.company"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:29
+msgid "Smart Phone"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:54
+msgid "Allow IP Lookup"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:57
+msgid "Automatically select the user's current country using an IP lookup."
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:70
+msgid "IP Lookup API Key"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:73
+msgid "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Increase limit of the IP Lookup</a>"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:90
+msgid "Show Selected Dial Code"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:93
+msgid "Display the country dial code next to the selected flag. Play with this option on <a href=\"https://intl-tel-input.com/storybook/?path=/docs/intltelinput--separateDialCode\" target=\"_blank\" rel=\"noopener\">Storybook</a> (using the React component)."
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:105
+msgid "Default Country"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:109
+msgid "Set the initial country selection by specifying its country code."
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:121
+msgid "Preferred Countries"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:125
+msgid "Specify the countries to appear at the top of the list."
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:136
+msgid "All"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:140
+msgid "European countries"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:148
+msgid "Only Countries"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:152
+msgid "In the dropdown, display only the countries you specify"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:164
+msgid "Allow Dropdown"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:167
+msgid "Whether or not to allow the dropdown"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:179
+msgid "National Mode"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:182
+msgid "Allow users to enter national numbers (and not have to think about international dial codes)."
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:198
+msgid "Exclude Countries"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:202
+msgid "In the dropdown, display all countries except the ones you specify here"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:214
+msgid "Format On Display"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:217
+msgid "Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it."
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:228
+msgid "Practical (default)"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:232
+msgid "Precise (updates every month)"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:237
+msgid ""
+"- Practical: Check if the current number is valid based on its length<br>\n"
+"            - Precise: Check if the current number is valid using precise matching rules for each country/area code.\n"
+"            Note that these rules change each month for various countries around the world, so you need to be careful to keep the plugin up-to-date else you will start rejecting valid numbers.<br><br>\n"
+"            <a href=\"https://intl-tel-input.com/examples/validation.html\" target=\"_blank\" rel=\"noopener\">Click to open example</a>"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:248
+msgid "Validation Type"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:263
+msgid "Exclude country code from the submission"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:266
+msgid "Enable if you want the country code to be removed from the submission"
+msgstr ""
+
+#: includes/class-ninja-forms-spn-addon.php:179
+msgid "Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run \"npm ci && npm run build\" in the plugin folder."
+msgstr ""

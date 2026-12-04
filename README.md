@@ -110,6 +110,21 @@ npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
 | `npm run env:stop` | Stop the environment |
 | `npm run env:destroy` | Remove the environment with its database |
 
+### PHP code
+
+| File | What it does |
+| --- | --- |
+| `ninja-forms-spn-addon.php` | Plugin header (versions, the required Ninja Forms) and the start of the plugin |
+| `includes/class-ninja-forms-spn-addon.php` | All the hooks: registers the field and its templates, loads the scripts of the form and of the builder |
+| `includes/class-ninja-forms-spn-addon-countries.php` | The countries the settings of the field offer |
+| `admin/ninja-forms-fields/class-spn-field.php` | The field and its settings in the builder |
+| `public/ninja-forms-fields/templates/fields-spn.html` | Template of the field on the front end |
+| `admin/ninja-forms-builder-templates/templates/select-multiple.html.php` | Template of a setting with several choices in the builder |
+
+The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`).
+
+`npm run make-pot` updates `languages/ninja-forms-spn-addon.pot` (the local site has to be running).
+
 ### Front-end code
 
 The script of the form is written in TypeScript, in [`public/js`](public/js), without jQuery:

@@ -6,7 +6,7 @@
  */
 
 const { test, expect } = require('@playwright/test')
-const { openPage, phoneField } = require('./helpers.js')
+const { ALL_COUNTRIES, openPage, phoneField } = require('./helpers.js')
 
 // Both tests edit the same form.
 test.describe.configure({ mode: 'serial' })
@@ -78,6 +78,12 @@ test('the field settings are in the builder', async ({ page }) => {
   for (const setting of SETTINGS) {
     await expect(page.locator(`#nf-drawer #${setting}`), setting).toBeAttached()
   }
+
+  // The builder offers the countries the phone library knows: the list is
+  // kept in PHP and has to follow the library.
+  const offered = await page.locator('#nf-drawer #default_country option').evaluateAll(options => options.map(option => option.value))
+
+  expect([...offered].sort()).toEqual([...ALL_COUNTRIES].sort())
 
   // Removed in 2.0.0: the phone library has no such option.
   await expect(page.locator('#nf-drawer #auto_hide_dial_code')).toHaveCount(0)
@@ -214,4 +220,17 @@ test('settings saved in the builder work on the front end', async ({ page }) => 
   await expect.poll(() => field.country()).toBe(country)
   expect(await field.countries()).toEqual(['de', country])
   expect(problems).toEqual([])
+})
+
+// The last one: the tests run one after another, and a failure here must not
+// stop the tests of the builder itself.
+test('the list of the forms works with the plugin', async ({ page }) => {
+  const errors = await openBuilder(page)
+
+  await page.goto('/wp-admin/admin.php?page=ninja-forms')
+  // The demo forms are in the list.
+  await expect(page.getByText('SPN: Default field').first()).toBeVisible({ timeout: 15000 })
+  // No PHP messages that name a file of the plugin and no script errors.
+  await expect(page.locator('body')).not.toContainText(/(Warning|Notice|Fatal error|Deprecated): .*smart-phone-addon-for-ninja-forms/)
+  expect(errors).toEqual([])
 })
