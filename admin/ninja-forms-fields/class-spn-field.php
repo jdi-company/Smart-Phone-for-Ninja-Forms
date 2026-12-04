@@ -13,16 +13,62 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * The Smart Phone field: the phone field of Ninja Forms with a country selector.
+ *
+ * The names of the properties are the ones Ninja Forms reads.
+ *
+ * @since 1.0.0
+ */
 class SPN_Field extends NF_Fields_Phone {
 
-	protected $_name      = 'spn';
-	protected $_section   = 'userinfo'; // section in backend
-	protected $_type      = 'phone'; // field type
-	protected $_templates = 'spn'; // template; it's possible to create custom field templates
-	protected $_icon      = 'phone';
+	/**
+	 * Type of the field, as it is saved in the forms.
+	 *
+	 * @var string
+	 */
+	protected $_name = 'spn';
 
+	/**
+	 * Section of the form builder the field is listed in.
+	 *
+	 * @var string
+	 */
+	protected $_section = 'userinfo';
+
+	/**
+	 * Type of the field for Ninja Forms: it is handled as a phone field.
+	 *
+	 * @var string
+	 */
+	protected $_type = 'phone';
+
+	/**
+	 * Template of the field: public/ninja-forms-fields/templates/fields-spn.html.
+	 *
+	 * @var string
+	 */
+	protected $_templates = 'spn';
+
+	/**
+	 * Icon of the field in the form builder.
+	 *
+	 * @var string
+	 */
+	protected $_icon = 'phone';
+
+	/**
+	 * Settings of the phone field this field does not have.
+	 *
+	 * @var string[]
+	 */
 	protected $_settings_exclude = array( 'mask' );
 
+	/**
+	 * Set up the field and its settings.
+	 *
+	 * @since 1.0.0
+	 */
 	public function __construct() {
 		parent::__construct();
 
@@ -42,9 +88,9 @@ class SPN_Field extends NF_Fields_Phone {
 	 *
 	 * @since 2.0.0
 	 *
-	 * @param array $field Settings of the field with the submitted value.
-	 * @param array $data  Data of the submitted form.
-	 * @return array Empty, or the error of the field.
+	 * @param array<string, mixed> $field Settings of the field with the submitted value.
+	 * @param array<string, mixed> $data  Data of the submitted form.
+	 * @return array<string, string> Empty, or the error of the field.
 	 */
 	public function validate( $field, $data ) {
 		// The "required" check of Ninja Forms.
@@ -70,7 +116,7 @@ class SPN_Field extends NF_Fields_Phone {
 		 *
 		 * @param bool  $valid Whether the value looks like a phone number.
 		 * @param mixed $value The submitted value.
-		 * @param array $field Settings of the field.
+		 * @param array<string, mixed> $field Settings of the field.
 		 */
 		if ( ! apply_filters( 'ninja_forms_spn_addon_is_valid_number', $valid, $value, $field ) ) {
 			return array(
@@ -119,7 +165,8 @@ class SPN_Field extends NF_Fields_Phone {
 	/**
 	 * Add the settings of the field.
 	 *
-	 * @since    1.0.0
+	 * @since 1.0.0
+	 * @return void
 	 */
 	protected function add_options() {
 
@@ -155,7 +202,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'group' => 'restrictions',
 			'help'  => wp_kses_post( __( '<a href="https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup" target="_blank" rel="noopener">Increase limit of the IP Lookup</a>', 'ninja-forms-spn-addon' ) ),
 			'value' => '',
-			'deps' => array(
+			'deps'  => array(
 				'allow_ip_lookup' => 1,
 			),
 		);
@@ -242,13 +289,13 @@ class SPN_Field extends NF_Fields_Phone {
 		 * @since    1.0.0
 		 */
 		$this->_settings['allow_dropdown'] = array(
-			'name'    => 'allow_dropdown',
-			'type'    => 'toggle',
-			'label'   => esc_html__( 'Allow Dropdown', 'ninja-forms-spn-addon' ),
-			'width'   => 'full',
-			'group'   => 'restrictions',
-			'help'    => esc_html__( 'Whether or not to allow the dropdown', 'ninja-forms-spn-addon' ),
-			'value'   => true,
+			'name'  => 'allow_dropdown',
+			'type'  => 'toggle',
+			'label' => esc_html__( 'Allow Dropdown', 'ninja-forms-spn-addon' ),
+			'width' => 'full',
+			'group' => 'restrictions',
+			'help'  => esc_html__( 'Whether or not to allow the dropdown', 'ninja-forms-spn-addon' ),
+			'value' => true,
 		);
 
 		/**
@@ -257,13 +304,13 @@ class SPN_Field extends NF_Fields_Phone {
 		 * @since    1.0.0
 		 */
 		$this->_settings['national_mode'] = array(
-			'name'    => 'national_mode',
-			'type'    => 'toggle',
-			'label'   => esc_html__( 'National Mode', 'ninja-forms-spn-addon' ),
-			'width'   => 'full',
-			'group'   => 'restrictions',
-			'help'    => esc_html__( 'Allow users to enter national numbers (and not have to think about international dial codes).', 'ninja-forms-spn-addon' ),
-			'value'   => true,
+			'name'  => 'national_mode',
+			'type'  => 'toggle',
+			'label' => esc_html__( 'National Mode', 'ninja-forms-spn-addon' ),
+			'width' => 'full',
+			'group' => 'restrictions',
+			'help'  => esc_html__( 'Allow users to enter national numbers (and not have to think about international dial codes).', 'ninja-forms-spn-addon' ),
+			'value' => true,
 		);
 
 		// "Auto Hide Dial Code" was here until 2.0.0. The phone library has no
@@ -341,13 +388,13 @@ class SPN_Field extends NF_Fields_Phone {
 		 * @since    1.3.1
 		 */
 		$this->_settings['exclude_country_code_from_submission'] = array(
-			'name'    => 'exclude_country_code_from_submission',
-			'type'    => 'toggle',
-			'label'   => esc_html__( 'Exclude country code from the submission', 'ninja-forms-spn-addon' ),
-			'width'   => 'full',
-			'group'   => 'advanced',
-			'help'    => esc_html__( 'Enable if you want the country code to be removed from the submission', 'ninja-forms-spn-addon' ),
-			'value'   => false,
+			'name'  => 'exclude_country_code_from_submission',
+			'type'  => 'toggle',
+			'label' => esc_html__( 'Exclude country code from the submission', 'ninja-forms-spn-addon' ),
+			'width' => 'full',
+			'group' => 'advanced',
+			'help'  => esc_html__( 'Enable if you want the country code to be removed from the submission', 'ninja-forms-spn-addon' ),
+			'value' => false,
 		);
 	}
 }

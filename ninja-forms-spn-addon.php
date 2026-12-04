@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Smart Phone Addon for Ninja Forms
  *

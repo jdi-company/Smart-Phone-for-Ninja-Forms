@@ -11,8 +11,27 @@
 const path = require('path')
 const defaultConfig = require('@wordpress/scripts/config/webpack.config')
 
+/**
+ * Images keep their names with a hash, as in the default config, but only with
+ * the characters WordPress.org accepts in a file name: the phone library has
+ * "flags@2x.webp".
+ */
+function imageName (pathData) {
+  const name = path.parse(pathData.filename).name.replace(/[^A-Za-z0-9._-]+/g, '-')
+
+  return `images/${name}.[hash:8][ext]`
+}
+
+const rules = defaultConfig.module.rules.map(rule =>
+  typeof rule.generator?.filename === 'string' && rule.generator.filename.startsWith('images/') ? { ...rule, generator: { ...rule.generator, filename: imageName } } : rule
+)
+
 module.exports = {
   ...defaultConfig,
+  module: {
+    ...defaultConfig.module,
+    rules
+  },
   entry: {
     public: path.resolve(__dirname, 'public/js/index.ts'),
     admin: path.resolve(__dirname, 'admin/js/index.ts')

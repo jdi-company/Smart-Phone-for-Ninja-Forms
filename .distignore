@@ -13,11 +13,18 @@
 /.wp-env.json
 /.wp-env.override.json
 /node_modules
+/vendor
+/build
 /dev
 /tests
 /test-results
 /playwright-report
 /playwright.config.js
+/composer.json
+/composer.lock
+/phpcs.xml.dist
+/phpstan.neon.dist
+/.eslintrc.json
 .DS_Store
 
 # Project source: only the built dist/ is shipped

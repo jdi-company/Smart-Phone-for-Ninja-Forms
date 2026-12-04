@@ -1,0 +1,61 @@
+name: "CodeQL"
+
+# Security analysis of the TypeScript and JavaScript of the plugin and of the
+# GitHub Actions workflows. The results are in Security > Code scanning.
+# A pull request gets a "CodeQL" check that fails on a new alert.
+#
+# PHP is not analysed: CodeQL does not support it. PHPCS and PHPStan in ci.yml
+# check it.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    # Every Monday: new queries find problems in the code that did not change.
+    - cron: '30 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # To upload the results.
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - javascript-typescript
+          - actions
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The sources are analysed as they are: nothing has to be built.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths-ignore:
+              - node_modules
+              - vendor
+              - dist
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

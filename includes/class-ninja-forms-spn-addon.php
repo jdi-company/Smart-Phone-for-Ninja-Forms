@@ -41,6 +41,7 @@ class Ninja_Forms_Spn_Addon {
 	 * Add the hooks. Everything the plugin does starts from Ninja Forms.
 	 *
 	 * @since 2.0.0
+	 * @return void
 	 */
 	public function register() {
 		// Before Ninja Forms creates the fields (init, priority 5): their labels are translated.
@@ -64,6 +65,7 @@ class Ninja_Forms_Spn_Addon {
 	 * Load the translations kept in the languages folder of the plugin.
 	 *
 	 * @since 2.0.0
+	 * @return void
 	 */
 	public function load_textdomain() {
 		load_plugin_textdomain( 'ninja-forms-spn-addon', false, dirname( plugin_basename( $this->file ) ) . '/languages/' );
@@ -73,8 +75,8 @@ class Ninja_Forms_Spn_Addon {
 	 * Register the Smart Phone field.
 	 *
 	 * @since 1.0.0
-	 * @param array $fields Fields of Ninja Forms by their type.
-	 * @return array
+	 * @param array<string, object> $fields Fields of Ninja Forms by their type.
+	 * @return array<string, object>
 	 */
 	public function register_fields( $fields ) {
 		// The field extends the phone field of Ninja Forms, which exists only now.
@@ -90,8 +92,8 @@ class Ninja_Forms_Spn_Addon {
 	 * Tell Ninja Forms where the template of the field is.
 	 *
 	 * @since 1.1.0
-	 * @param array $paths Folders with field templates.
-	 * @return array
+	 * @param string[] $paths Folders with field templates.
+	 * @return string[]
 	 */
 	public function register_template_path( $paths ) {
 		$paths[] = $this->path( 'public/ninja-forms-fields/templates/' );
@@ -104,6 +106,7 @@ class Ninja_Forms_Spn_Addon {
 	 * Ninja Forms has no setting to select several options.
 	 *
 	 * @since 1.0.0
+	 * @return void
 	 */
 	public function print_builder_templates() {
 		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/select-multiple.html.php' );
@@ -113,6 +116,7 @@ class Ninja_Forms_Spn_Addon {
 	 * Load the script and the styles of the field on a page with a form.
 	 *
 	 * @since 2.0.0
+	 * @return void
 	 */
 	public function enqueue_form_assets() {
 		// Ninja Forms runs the action for every form of the page.
@@ -142,6 +146,7 @@ class Ninja_Forms_Spn_Addon {
 	 *
 	 * @since 2.0.0
 	 * @param string $hook_suffix The current admin page.
+	 * @return void
 	 */
 	public function enqueue_builder_script( $hook_suffix = '' ) {
 		// The script only keeps the country settings of the field consistent in
@@ -164,10 +169,11 @@ class Ninja_Forms_Spn_Addon {
 	/**
 	 * Tell the administrator that the plugin was installed without its build files.
 	 *
-	 * dist/ is not kept in the repository: a copy taken from git has to be built,
+	 * The dist/ folder is not kept in the repository: a copy taken from git has to be built,
 	 * otherwise the field stays a regular phone input.
 	 *
 	 * @since 2.0.0
+	 * @return void
 	 */
 	public function missing_build_notice() {
 		if ( $this->asset( 'public' ) || ! current_user_can( 'activate_plugins' ) ) {
@@ -184,7 +190,7 @@ class Ninja_Forms_Spn_Addon {
 	 * What the build says about a script: its dependencies and version.
 	 *
 	 * @param string $name Name of the script in dist/.
-	 * @return array{dependencies: string[], version: string}|null Null when the plugin is not built.
+	 * @return array{dependencies: array<non-empty-string>, version: string}|null Null when the plugin is not built.
 	 */
 	private function asset( $name ) {
 		$file = $this->path( 'dist/' . $name . '.asset.php' );

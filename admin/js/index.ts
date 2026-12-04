@@ -24,7 +24,7 @@ interface SettingView {
 }
 
 /** Which rule disables the options of which setting. */
-const RULES: Record<string, (settings: CountrySettings, code: string) => boolean> = {
+const RULES: Partial<Record<string, (settings: CountrySettings, code: string) => boolean>> = {
   [ONLY]: isDisabled.only,
   [EXCLUDE]: isDisabled.exclude,
   [PREFERRED]: isDisabled.preferred,
