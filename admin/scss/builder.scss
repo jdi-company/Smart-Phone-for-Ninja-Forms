@@ -1,0 +1,71 @@
+/**
+ * The settings of the Smart Phone field in the form builder of Ninja Forms.
+ */
+
+.spn-country-order {
+    &__list {
+        // The items are flex containers, which have no list marker: the
+        // place of a country in the order is shown by a counter.
+        counter-reset: spn-country-order;
+        list-style: none;
+        margin: 6px 0;
+        padding: 0;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__item {
+        align-items: center;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        counter-increment: spn-country-order;
+        display: flex;
+        gap: 4px;
+        margin: 0;
+        padding: 4px 0;
+
+        &::before {
+            color: #646970;
+            content: counter(spn-country-order) ".";
+            flex: 0 0 auto;
+            min-width: 1.5em;
+        }
+    }
+
+    &__name {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__button {
+        background: #fff;
+        border: 1px solid #8c8f94;
+        border-radius: 3px;
+        color: #1d2327;
+        cursor: pointer;
+        flex: 0 0 auto;
+        font-size: 14px;
+        height: 28px;
+        line-height: 1;
+        padding: 0;
+        width: 28px;
+
+        &:disabled {
+            cursor: default;
+            opacity: 0.4;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #2271b1;
+            outline-offset: 1px;
+        }
+    }
+
+    &__add {
+        width: 100%;
+    }
+}

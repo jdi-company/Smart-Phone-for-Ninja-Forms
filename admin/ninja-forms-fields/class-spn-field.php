@@ -123,7 +123,7 @@ class SPN_Field extends NF_Fields_Phone {
 				// The script of the field removes the error with this slug when the number is changed.
 				'slug'    => 'spn-field-error',
 				// The same text as the error of the browser validation.
-				'message' => esc_html__( 'Invalid number', 'ninja-forms-spn-addon' ),
+				'message' => self::messages( $field )['error_invalid'],
 			);
 		}
 
@@ -133,11 +133,12 @@ class SPN_Field extends NF_Fields_Phone {
 	/**
 	 * Does the value look like a phone number?
 	 *
-	 * The field submits "+380501234567". It is a national number ("0501234567")
-	 * with "Exclude country code from the submission", and what the visitor has
-	 * typed ("050 123-45-67") when the phone library did not load. So digits
-	 * are counted and the usual separators are allowed, nothing more precise:
-	 * the rules of the countries are known only to the library in the browser.
+	 * The field submits what its "Number Format" says: "+380501234567",
+	 * "+380 50 123 4567", a national number ("050 123 4567", "(201) 555-0123")
+	 * or its digits ("0501234567"). When the phone library did not load, it is
+	 * what the visitor has typed ("050 123-45-67"). So digits are counted and
+	 * the usual separators are allowed, nothing more precise: the rules of the
+	 * countries are known only to the library in the browser.
 	 *
 	 * @since 2.0.0
 	 *
@@ -160,6 +161,159 @@ class SPN_Field extends NF_Fields_Phone {
 		$shortest = '+' === $value[0] ? 7 : 4;
 
 		return $digits >= $shortest && $digits <= 15;
+	}
+
+	/**
+	 * The texts of the validation errors when the form does not set its own.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return array<string, string> Texts by the key of their setting.
+	 */
+	public static function default_messages() {
+		return array(
+			'error_invalid'      => __( 'Invalid number', 'ninja-forms-spn-addon' ),
+			'error_too_short'    => __( 'The number is too short', 'ninja-forms-spn-addon' ),
+			'error_too_long'     => __( 'The number is too long', 'ninja-forms-spn-addon' ),
+			'error_country_code' => __( 'Invalid country code', 'ninja-forms-spn-addon' ),
+		);
+	}
+
+	/**
+	 * The texts of the validation errors of a field, ready to be printed.
+	 *
+	 * Ninja Forms prints an error as HTML, so the texts are escaped here.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array<string, mixed> $settings Settings of the field.
+	 * @return array<string, string> Texts by the key of their setting.
+	 */
+	public static function messages( $settings ) {
+		$messages = array();
+
+		foreach ( self::default_messages() as $key => $text ) {
+			$own              = isset( $settings[ $key ] ) && is_scalar( $settings[ $key ] ) ? trim( (string) $settings[ $key ] ) : '';
+			$messages[ $key ] = esc_html( '' !== $own ? $own : $text );
+		}
+
+		return $messages;
+	}
+
+	/**
+	 * Read the settings of a field that was saved by an older version.
+	 *
+	 * "Preferred Countries" became "Country Order" and "Exclude country code
+	 * from the submission" became a choice of "Number Format". The old keys
+	 * stay in the saved forms until a form is saved in the builder, which moves
+	 * their values to the new settings and empties them (admin/js/index.ts).
+	 * Until then they are read here by the same rules: the old countries are
+	 * used while "Country Order" is empty, and the old toggle, while it is on,
+	 * decides the format. The settings a saved field does not have yet get the
+	 * value that keeps the field working as before.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array<string, mixed> $settings Settings of the field.
+	 * @return array<string, mixed>
+	 */
+	public static function with_current_settings( $settings ) {
+		$order = isset( $settings['country_order'] ) ? $settings['country_order'] : '';
+
+		if ( empty( $order ) && ! empty( $settings['preffered_countries'] ) ) {
+			$order = $settings['preffered_countries'];
+		}
+
+		$settings['country_order'] = is_array( $order ) ? implode( ',', array_filter( $order, 'is_scalar' ) ) : $order;
+
+		if ( ! empty( $settings['exclude_country_code_from_submission'] ) ) {
+			$settings['number_format'] = 'digits';
+		}
+
+		$defaults = array(
+			'number_format'      => 'e164',
+			'strict_mode'        => 1,
+			'placeholder_type'   => 'example',
+			'valid_number_types' => 'mobile,fixed_line',
+		);
+
+		foreach ( $defaults as $key => $value ) {
+			if ( ! isset( $settings[ $key ] ) ) {
+				$settings[ $key ] = $value;
+			}
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Prepare the settings of a field for the form on the site.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array<string, mixed> $settings Settings of the field.
+	 * @return array<string, mixed>
+	 */
+	public static function settings_for_display( $settings ) {
+		$settings = self::with_current_settings( $settings );
+		$settings = array_merge( $settings, self::messages( $settings ) );
+
+		/**
+		 * Filters the locale of the names of the countries and of the texts
+		 * of the country list, as a BCP 47 tag ("uk", "pt-BR").
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param string               $locale   The locale of the page.
+		 * @param array<string, mixed> $settings Settings of the field.
+		 */
+		$locale = apply_filters( 'ninja_forms_spn_addon_locale', str_replace( '_', '-', determine_locale() ), $settings );
+
+		$settings['spn_locale'] = $locale;
+
+		// The template of the field prints its settings into attributes as they
+		// are, so only what a value of theirs can have is left: codes and keys.
+		$keys = array(
+			'spn_locale',
+			'default_country',
+			'country_order',
+			'only_countries',
+			'exclude_countries',
+			'validation_type',
+			'number_format',
+			'placeholder_type',
+			'valid_number_types',
+			'allow_ip_lookup',
+			'show_selected_dial_code',
+			'allow_dropdown',
+			'national_mode',
+			'format_on_display',
+			'strict_mode',
+		);
+
+		foreach ( $keys as $key ) {
+			// A field saved by an old version does not have every setting.
+			if ( ! isset( $settings[ $key ] ) ) {
+				continue;
+			}
+
+			$value = $settings[ $key ];
+
+			// A setting with several choices is saved as a list.
+			if ( is_array( $value ) ) {
+				$value = implode( ',', array_filter( $value, 'is_scalar' ) );
+			}
+
+			$value            = is_scalar( $value ) ? (string) $value : '';
+			$settings[ $key ] = (string) preg_replace( '/[^A-Za-z0-9_,-]/', '', $value );
+		}
+
+		// The key of the IP lookup is a text: its quotes must not end the attribute.
+		if ( isset( $settings['ip_lookup_api_key'] ) ) {
+			$settings['ip_lookup_api_key'] = is_scalar( $settings['ip_lookup_api_key'] ) ? esc_attr( (string) $settings['ip_lookup_api_key'] ) : '';
+		}
+
+		return $settings;
 	}
 
 	/**
@@ -220,7 +374,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'label' => esc_html__( 'Show Selected Dial Code', 'ninja-forms-spn-addon' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => wp_kses_post( __( 'Display the country dial code next to the selected flag. Play with this option on <a href="https://intl-tel-input.com/storybook/?path=/docs/intltelinput--separateDialCode" target="_blank" rel="noopener">Storybook</a> (using the React component).', 'ninja-forms-spn-addon' ) ),
+			'help'  => wp_kses_post( __( 'Display the country dial code next to the selected flag. Try this option in the <a href="https://intl-tel-input.com/playground" target="_blank" rel="noopener">playground of intl-tel-input</a> (separateDialCode).', 'ninja-forms-spn-addon' ) ),
 			'value' => false,
 		);
 
@@ -241,18 +395,20 @@ class SPN_Field extends NF_Fields_Phone {
 		);
 
 		/**
-		 * Add multiple select Preferred Countries
+		 * Add Country Order: the countries at the top of the list, in the
+		 * given order. Until 2.0.0 it was the unordered "Preferred Countries"
+		 * ("preffered_countries"): see with_current_settings().
 		 *
-		 * @since    1.0.0
+		 * @since    2.0.0
 		 */
-		$this->_settings['preffered_countries'] = array(
-			'name'    => 'preffered_countries',
-			'type'    => 'select-multiple',
-			'label'   => esc_html__( 'Preferred Countries', 'ninja-forms-spn-addon' ),
+		$this->_settings['country_order'] = array(
+			'name'    => 'country_order',
+			'type'    => 'spn-country-order',
+			'label'   => esc_html__( 'Country Order', 'ninja-forms-spn-addon' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $country_selection_options,
-			'help'    => esc_html__( 'Specify the countries to appear at the top of the list.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'The countries at the top of the list, in this order. The other ones follow alphabetically.', 'ninja-forms-spn-addon' ),
 			'value'   => '',
 		);
 
@@ -368,7 +524,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'- Practical: Check if the current number is valid based on its length<br>
             - Precise: Check if the current number is valid using precise matching rules for each country/area code.
             Note that these rules change each month for various countries around the world, so you need to be careful to keep the plugin up-to-date else you will start rejecting valid numbers.<br><br>
-            <a href="https://intl-tel-input.com/examples/validation.html" target="_blank" rel="noopener">Click to open example</a>',
+            <a href="https://intl-tel-input.com/examples/vanilla-javascript/validation" target="_blank" rel="noopener">Click to open example</a>',
 			'ninja-forms-spn-addon'
 		);
 
@@ -383,18 +539,165 @@ class SPN_Field extends NF_Fields_Phone {
 		);
 
 		/**
-		 * Add Exclude country code from the submission
+		 * Add Strict Mode
 		 *
-		 * @since    1.3.1
+		 * @since    2.0.0
 		 */
-		$this->_settings['exclude_country_code_from_submission'] = array(
-			'name'  => 'exclude_country_code_from_submission',
+		$this->_settings['strict_mode'] = array(
+			'name'  => 'strict_mode',
 			'type'  => 'toggle',
-			'label' => esc_html__( 'Exclude country code from the submission', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'Strict Mode', 'ninja-forms-spn-addon' ),
 			'width' => 'full',
-			'group' => 'advanced',
-			'help'  => esc_html__( 'Enable if you want the country code to be removed from the submission', 'ninja-forms-spn-addon' ),
-			'value' => false,
+			'group' => 'restrictions',
+			'help'  => esc_html__( 'Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has.', 'ninja-forms-spn-addon' ),
+			'value' => true,
 		);
+
+		/**
+		 * Add Placeholder
+		 *
+		 * @since    2.0.0
+		 */
+		$this->_settings['placeholder_type'] = array(
+			'name'    => 'placeholder_type',
+			'type'    => 'select',
+			'label'   => esc_html__( 'Placeholder', 'ninja-forms-spn-addon' ),
+			'width'   => 'full',
+			'group'   => 'restrictions',
+			'options' => array(
+				array(
+					'label' => esc_html__( 'Example number (default)', 'ninja-forms-spn-addon' ),
+					'value' => 'example',
+				),
+				array(
+					'label' => esc_html__( 'Custom text', 'ninja-forms-spn-addon' ),
+					'value' => 'custom',
+				),
+				array(
+					'label' => esc_html__( 'No placeholder', 'ninja-forms-spn-addon' ),
+					'value' => 'none',
+				),
+			),
+			'help'    => wp_kses_post( __( '- Example number: a number of the selected country. The "Placeholder" text of the field, when it is filled in, is shown instead.<br>- Custom text: only the "Placeholder" text of the field.<br>- No placeholder: the field is empty.', 'ninja-forms-spn-addon' ) ),
+			'value'   => 'example',
+		);
+
+		/**
+		 * Add Valid Number Types
+		 *
+		 * @since    2.0.0
+		 */
+		$this->_settings['valid_number_types'] = array(
+			'name'    => 'valid_number_types',
+			'type'    => 'select-multiple',
+			'label'   => esc_html__( 'Valid Number Types', 'ninja-forms-spn-addon' ),
+			'width'   => 'full',
+			'group'   => 'restrictions',
+			'options' => array(
+				array(
+					'label' => esc_html__( 'Mobile', 'ninja-forms-spn-addon' ),
+					'value' => 'mobile',
+				),
+				array(
+					'label' => esc_html__( 'Fixed line', 'ninja-forms-spn-addon' ),
+					'value' => 'fixed_line',
+				),
+				array(
+					'label' => esc_html__( 'Toll free', 'ninja-forms-spn-addon' ),
+					'value' => 'toll_free',
+				),
+				array(
+					'label' => esc_html__( 'Premium rate', 'ninja-forms-spn-addon' ),
+					'value' => 'premium_rate',
+				),
+				array(
+					'label' => esc_html__( 'Shared cost', 'ninja-forms-spn-addon' ),
+					'value' => 'shared_cost',
+				),
+				array(
+					'label' => esc_html__( 'VoIP', 'ninja-forms-spn-addon' ),
+					'value' => 'voip',
+				),
+				array(
+					'label' => esc_html__( 'Personal number', 'ninja-forms-spn-addon' ),
+					'value' => 'personal_number',
+				),
+				array(
+					'label' => esc_html__( 'Pager', 'ninja-forms-spn-addon' ),
+					'value' => 'pager',
+				),
+				array(
+					'label' => esc_html__( 'Universal access number (UAN)', 'ninja-forms-spn-addon' ),
+					'value' => 'uan',
+				),
+				array(
+					'label' => esc_html__( 'Voicemail', 'ninja-forms-spn-addon' ),
+					'value' => 'voicemail',
+				),
+			),
+			'help'    => esc_html__( 'Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted.', 'ninja-forms-spn-addon' ),
+			'value'   => 'mobile,fixed_line',
+		);
+
+		/**
+		 * Add Number Format: how the number is submitted and saved. Until
+		 * 2.0.0 there was only the toggle "Exclude country code from the
+		 * submission" ("exclude_country_code_from_submission"), which is the
+		 * "digits" format now: see with_current_settings().
+		 *
+		 * @since    2.0.0
+		 */
+		$this->_settings['number_format'] = array(
+			'name'    => 'number_format',
+			'type'    => 'select',
+			'label'   => esc_html__( 'Number Format', 'ninja-forms-spn-addon' ),
+			'width'   => 'full',
+			'group'   => 'advanced',
+			'options' => array(
+				array(
+					'label' => esc_html__( 'E.164: +380501234567 (default)', 'ninja-forms-spn-addon' ),
+					'value' => 'e164',
+				),
+				array(
+					'label' => esc_html__( 'International: +380 50 123 4567', 'ninja-forms-spn-addon' ),
+					'value' => 'international',
+				),
+				array(
+					'label' => esc_html__( 'National: 050 123 4567', 'ninja-forms-spn-addon' ),
+					'value' => 'national',
+				),
+				array(
+					'label' => esc_html__( 'Without the country code, digits only: 0501234567', 'ninja-forms-spn-addon' ),
+					'value' => 'digits',
+				),
+			),
+			'help'    => esc_html__( 'How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect.', 'ninja-forms-spn-addon' ),
+			'value'   => 'e164',
+		);
+
+		/**
+		 * Add the texts of the validation errors
+		 *
+		 * @since    2.0.0
+		 */
+		$error_labels = array(
+			'error_invalid'      => __( 'Error: invalid number', 'ninja-forms-spn-addon' ),
+			'error_too_short'    => __( 'Error: the number is too short', 'ninja-forms-spn-addon' ),
+			'error_too_long'     => __( 'Error: the number is too long', 'ninja-forms-spn-addon' ),
+			'error_country_code' => __( 'Error: invalid country code', 'ninja-forms-spn-addon' ),
+		);
+
+		foreach ( self::default_messages() as $key => $text ) {
+			$this->_settings[ $key ] = array(
+				'name'        => $key,
+				'type'        => 'textbox',
+				'label'       => esc_html( $error_labels[ $key ] ),
+				'width'       => 'full',
+				'group'       => 'advanced',
+				'placeholder' => esc_attr( $text ),
+				'help'        => esc_html__( 'The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site.', 'ninja-forms-spn-addon' ),
+				'value'       => '',
+			);
+		}
 	}
 }

@@ -1,0 +1,151 @@
+/**
+ * The "Country Order" setting in the form builder: a list of countries the
+ * administrator puts in order.
+ *
+ * The template (country-order.html.php) gives a hidden input with the value,
+ * an empty list and a select with all the countries. The value is the
+ * country codes separated by commas; Ninja Forms saves it when the hidden
+ * input reports a change.
+ */
+
+import { toList } from './country-rules'
+
+/** The parts of the rendered setting. */
+interface Parts {
+  root: HTMLElement
+  value: HTMLInputElement
+  list: HTMLElement
+  add: HTMLSelectElement
+}
+
+function partsOf (element: ParentNode): Parts | null {
+  const root = element.querySelector<HTMLElement>('.spn-country-order')
+  const value = root?.querySelector<HTMLInputElement>('input.setting')
+  const list = root?.querySelector<HTMLElement>('.spn-country-order__list')
+  const add = root?.querySelector<HTMLSelectElement>('.spn-country-order__add')
+
+  return root && value && list && add ? { root, value, list, add } : null
+}
+
+function button (label: string, action: string, text: string, disabled: boolean): HTMLButtonElement {
+  const element = document.createElement('button')
+
+  element.type = 'button'
+  element.className = `spn-country-order__button spn-country-order__button--${action}`
+  element.dataset.action = action
+  element.title = label
+  element.setAttribute('aria-label', label)
+  element.textContent = text
+  element.disabled = disabled
+
+  return element
+}
+
+/**
+ * Show the countries of the setting.
+ *
+ * @param element  The rendered setting or an element around it.
+ * @param codes    The countries, in their order.
+ * @param disabled Which countries can't be added now.
+ */
+export function showOrder (element: ParentNode, codes: readonly string[], disabled: (code: string) => boolean): void {
+  const parts = partsOf(element)
+
+  if (!parts) {
+    return
+  }
+
+  const { root, value, list, add } = parts
+  const names = new Map([...add.options].map(option => [option.value, option.text]))
+  const labels = root.dataset
+
+  value.value = codes.join(',')
+  list.replaceChildren(...codes.map((code, index) => {
+    const item = document.createElement('li')
+    const name = document.createElement('span')
+    const title = names.get(code) ?? code
+
+    item.className = 'spn-country-order__item'
+    item.dataset.code = code
+    name.className = 'spn-country-order__name'
+    name.textContent = title
+    item.append(
+      name,
+      button(`${labels.labelUp ?? 'Move up'}: ${title}`, 'up', '↑', index === 0),
+      button(`${labels.labelDown ?? 'Move down'}: ${title}`, 'down', '↓', index === codes.length - 1),
+      button(`${labels.labelRemove ?? 'Remove'}: ${title}`, 'remove', '×', false)
+    )
+
+    return item
+  }))
+
+  for (const option of add.options) {
+    option.disabled = option.value !== '' && (codes.includes(option.value) || disabled(option.value))
+  }
+
+  add.value = ''
+}
+
+/** Save the new order: Ninja Forms listens to the change of the hidden input. */
+function save (parts: Parts, codes: readonly string[]): void {
+  parts.value.value = codes.join(',')
+  parts.value.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+/**
+ * Make the rendered setting work: add, move and remove the countries.
+ *
+ * What is shown after a change is up to the caller: the change reaches it
+ * through Ninja Forms, as any other change of a setting.
+ */
+export function bindOrder (element: ParentNode): void {
+  const parts = partsOf(element)
+
+  if (!parts || parts.root.dataset.bound) {
+    return
+  }
+
+  parts.root.dataset.bound = '1'
+
+  parts.add.addEventListener('change', () => {
+    const codes = toList(parts.value.value)
+    const code = parts.add.value
+
+    if (code !== '' && !codes.includes(code)) {
+      save(parts, [...codes, code])
+    }
+  })
+
+  parts.list.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-action]') : null
+    const code = target?.closest<HTMLElement>('li')?.dataset.code
+    const codes = toList(parts.value.value)
+    const index = code === undefined ? -1 : codes.indexOf(code)
+
+    if (!target || index === -1) {
+      return
+    }
+
+    const action = target.dataset.action
+    const other = action === 'up' ? index - 1 : index + 1
+
+    if (action === 'remove') {
+      codes.splice(index, 1)
+    } else if (other >= 0 && other < codes.length) {
+      [codes[index], codes[other]] = [codes[other] ?? '', codes[index] ?? '']
+    } else {
+      return
+    }
+
+    save(parts, codes)
+
+    // The list is rendered again: keep the keyboard where it was. A country
+    // that has reached the top or the bottom can only go back, and a removed
+    // one has no buttons any more.
+    const buttonOf = (name: string): HTMLButtonElement | null =>
+      parts.list.querySelector<HTMLButtonElement>(`li[data-code="${CSS.escape(code ?? '')}"] button[data-action="${name}"]`)
+    const next = [action ?? '', action === 'up' ? 'down' : 'up'].map(buttonOf).find(found => found && !found.disabled)
+
+    ;(next ?? parts.add).focus()
+  })
+}

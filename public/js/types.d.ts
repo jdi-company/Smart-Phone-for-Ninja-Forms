@@ -12,7 +12,7 @@ export interface FieldModel {
   get(name: 'id'): number | string
   get(name: 'type'): string
   get(name: string): unknown
-  set(name: string, value: unknown): void
+  set(name: string, value: unknown, options?: { silent?: boolean }): void
 }
 
 /** A Backbone collection. */

@@ -4,7 +4,8 @@
     "https://downloads.wordpress.org/plugin/ninja-forms.zip"
   ],
   "mappings": {
-    "wp-content/plugins/smart-phone-addon-for-ninja-forms": "."
+    "wp-content/plugins/smart-phone-addon-for-ninja-forms": ".",
+    "wp-content/mu-plugins": "./dev/mu-plugins"
   },
   "port": 8891,
   "testsPort": 8892,

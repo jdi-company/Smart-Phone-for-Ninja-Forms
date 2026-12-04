@@ -6,11 +6,13 @@
  */
 
 import intlTelInput from 'intl-tel-input'
-import type { Iti } from 'intl-tel-input'
+import type { Iti, NumberType, SomeOptions } from 'intl-tel-input'
 import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
-import { buildNumber } from './number'
+import { countryNameLocale, textsOf } from './locale'
+import { buildNumber, toNumberFormat } from './number'
+import type { NumberFormat } from './number'
 import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
 
@@ -29,9 +31,53 @@ export interface FieldState {
 /** Result of the validation of a field. */
 export type Validity = 'valid' | 'invalid' | 'unknown'
 
+/** A validation error the form can have its own text for. */
+export type ErrorKind = 'invalid' | 'tooShort' | 'tooLong' | 'countryCode'
+
+/** The text of an error when the page gives none. */
+const ERROR_FALLBACK = 'Invalid number'
+
+/** The kinds of numbers "Valid Number Types" can name, as the library calls them. */
+const NUMBER_TYPES: readonly NumberType[] = [
+  'MOBILE', 'FIXED_LINE', 'TOLL_FREE', 'PREMIUM_RATE', 'SHARED_COST', 'VOIP', 'PERSONAL_NUMBER', 'PAGER', 'UAN', 'VOICEMAIL'
+]
+
 /** A setting rendered into a data attribute: "1", "true", "0", "false" or nothing. */
 function isOn (value: string | undefined): boolean {
   return value !== undefined && !['', '0', 'false'].includes(value)
+}
+
+/**
+ * What the settings "Placeholder" and "Valid Number Types" mean for the library.
+ *
+ * A field rendered without one of them (a page cached before the update)
+ * works as the library does by default, which is how it worked before.
+ */
+function placeholderAndTypes (data: DOMStringMap): SomeOptions {
+  const options: SomeOptions = {}
+
+  if (data.placeholderType === 'custom' || data.placeholderType === 'none') {
+    options.placeholderNumberPolicy = 'OFF'
+  }
+
+  if (data.numberTypes === undefined) {
+    return options
+  }
+
+  const named = parseList(data.numberTypes).map(type => type.toUpperCase())
+  const types = NUMBER_TYPES.filter(type => named.includes(type))
+
+  // Nothing selected: a number of any kind is valid.
+  options.allowedNumberTypes = types.length > 0 ? types : null
+
+  // The example in the placeholder has to be a number the field accepts.
+  const [first] = types
+
+  if (types.length > 0 && !types.includes('MOBILE')) {
+    options.placeholderNumberType = first
+  }
+
+  return options
 }
 
 export class PhoneField {
@@ -64,6 +110,11 @@ export class PhoneField {
     const allowed = allowedCountries(parseList(data.onlyCountries), parseList(data.excludeCountries))
     const preferred = onlyKnown(parseList(data.countryOrder))
     const country = initialCountry(this.state.country ?? data.defaultCountry, allowed, preferred)
+    const texts = textsOf(data.locale)
+
+    if (data.placeholderType === 'none') {
+      this.input.removeAttribute('placeholder')
+    }
 
     try {
       this.iti = intlTelInput(this.input, {
@@ -77,7 +128,11 @@ export class PhoneField {
         numberDisplayFormat: isOn(data.nationalMode) ? 'NATIONAL' : isOn(data.formatOnDisplay) ? 'INTERNATIONAL' : 'E164',
         separateDialCode: isOn(data.separateDialCode),
         // Only digits and a leading plus can be typed, up to the longest number of the country.
-        strictMode: true
+        strictMode: data.strictMode === undefined || isOn(data.strictMode),
+        // The names of the countries, which the search looks in, and the texts of the list.
+        countryNameLocale: countryNameLocale(data.locale),
+        ...(texts ? { uiTranslations: texts } : {}),
+        ...placeholderAndTypes(data)
       })
     } catch (error) {
       console.warn('Smart Phone Addon for Ninja Forms: failed to initialize the phone field.', error)
@@ -147,13 +202,46 @@ export class PhoneField {
       return null
     }
 
+    // A page cached before 2.0.0 has the setting that "digits" has replaced.
+    const format = isOn(this.input.dataset.excludeCountryCodeFromSubmission) ? 'digits' : toNumberFormat(this.input.dataset.numberFormat)
+    const ready = utilsReady()
+
     return buildNumber({
       typed: this.input.value,
       dialCode: this.iti.getSelectedCountry()?.dialCode,
-      formatted: utilsReady() ? this.iti.getNumber() : null,
-      withoutCode: isOn(this.input.dataset.excludeCountryCodeFromSubmission),
+      formatted: ready ? this.iti.getNumber() : null,
+      format,
+      display: this.display(format),
       separateDialCode: isOn(this.input.dataset.separateDialCode)
     })
+  }
+
+  /**
+   * The typed number as the "international" or the "national" format of the
+   * field shows it. Empty for the other formats and without the utilities.
+   *
+   * The library has a national format only for a number it knows. Of another
+   * one, a new range that the "Practical" validation lets through, it gives
+   * the digits without the national prefix: "101234567" for "0101234567".
+   * That is not the number any more, so it is not used: see buildNumber().
+   */
+  private display (format: NumberFormat): string {
+    const utils = intlTelInput.utils
+
+    if (!this.iti || !utils) {
+      return ''
+    }
+
+    if (format === 'international') {
+      return this.iti.getNumber('INTERNATIONAL')
+    }
+
+    if (format !== 'national') {
+      return ''
+    }
+
+    // A number of any kind: "Valid Number Types" is a matter of the validation.
+    return utils.isValidNumberPrecise(this.iti.getNumber(), this.country()) ? this.iti.getNumber('NATIONAL') : ''
   }
 
   /**
@@ -176,6 +264,45 @@ export class PhoneField {
       : this.iti.isValidNumber()
 
     return valid ? 'valid' : 'invalid'
+  }
+
+  /**
+   * The text of the error of an invalid number: the one of the form, or the
+   * default one in the language of the site.
+   */
+  errorMessage (): string {
+    const data = this.input.dataset
+    const texts: Record<ErrorKind, string | undefined> = {
+      invalid: data.errorInvalid,
+      tooShort: data.errorTooShort,
+      tooLong: data.errorTooLong,
+      countryCode: data.errorCountryCode
+    }
+
+    return texts[this.errorKind()] || texts.invalid || ERROR_FALLBACK
+  }
+
+  /** What is wrong with the typed number. */
+  private errorKind (): ErrorKind {
+    let error: string | null = null
+
+    try {
+      error = this.iti && utilsReady() ? this.iti.getValidationError() : null
+    } catch {
+      // The reason is unknown: the general text is shown.
+    }
+
+    switch (error) {
+      case 'TOO_SHORT':
+      case 'IS_POSSIBLE_LOCAL_ONLY':
+        return 'tooShort'
+      case 'TOO_LONG':
+        return 'tooLong'
+      case 'INVALID_COUNTRY_CODE':
+        return 'countryCode'
+      default:
+        return 'invalid'
+    }
   }
 
   /** Forget the input: it was removed from the page or rendered again. */
