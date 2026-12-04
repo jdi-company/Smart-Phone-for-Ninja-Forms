@@ -39,7 +39,7 @@ const SPN_DEFAULTS = {
   ip_lookup_api_key: '',
   show_selected_dial_code: 0,
   default_country: 'gb',
-  preffered_countries: '',
+  country_order: '',
   only_countries: 'all',
   allow_dropdown: 1,
   national_mode: 1,
@@ -47,8 +47,25 @@ const SPN_DEFAULTS = {
   exclude_countries: '',
   format_on_display: 1,
   validation_type: 'practical',
+  strict_mode: 1,
+  placeholder_type: 'example',
+  valid_number_types: 'mobile,fixed_line',
+  number_format: 'e164',
+  error_invalid: '',
+  error_too_short: '',
+  error_too_long: '',
+  error_country_code: ''
+}
+
+/**
+ * The settings a field saved by 1.4.0 has instead of "Country Order" and
+ * "Number Format". None of the settings added in 2.0.0 is saved in it.
+ */
+const LEGACY_DEFAULTS = {
+  preffered_countries: '',
   exclude_country_code_from_submission: 0
 }
+const ADDED_IN_2 = ['country_order', 'strict_mode', 'placeholder_type', 'valid_number_types', 'number_format', 'error_invalid', 'error_too_short', 'error_too_long', 'error_country_code']
 
 /**
  * Settings and their values to combine. The first value is the default one.
@@ -66,7 +83,7 @@ const FACTORS = {
   allow_ip_lookup: [0, 1],
   show_selected_dial_code: [0, 1],
   default_country: ['gb', 'ua', 'us', 'de'],
-  preffered_countries: ['', ['ua', 'pl'], ['de', 'us']],
+  country_order: ['', 'ua,pl', 'de,us'],
   only_countries: ['all', 'european', ['ua', 'pl', 'de'], ['ua']],
   allow_dropdown: [1, 0],
   national_mode: [1, 0],
@@ -75,7 +92,9 @@ const FACTORS = {
   exclude_countries: ['', ['us', 'ca'], ['pl']],
   format_on_display: [1, 0],
   validation_type: ['practical', 'precise'],
-  exclude_country_code_from_submission: [0, 1]
+  strict_mode: [1, 0],
+  placeholder_type: ['example', 'custom', 'none'],
+  number_format: ['e164', 'international', 'national', 'digits']
 }
 
 /**
@@ -169,6 +188,24 @@ function spn (label, settings = {}) {
 }
 
 /**
+ * Build a Smart Phone field as 1.4.0 has saved it: with the settings that
+ * were replaced in 2.0.0 and without the ones that were added.
+ *
+ * @param {string} label    Field label.
+ * @param {Object} settings Settings to override.
+ * @returns {Object}
+ */
+function legacySpn (label, settings = {}) {
+  const field = { ...SPN_DEFAULTS, ...LEGACY_DEFAULTS, label, ...settings }
+
+  for (const name of ADDED_IN_2) {
+    delete field[name]
+  }
+
+  return field
+}
+
+/**
  * Describe the settings of a field that differ from the defaults.
  *
  * @param {Object} settings Field settings.
@@ -216,7 +253,7 @@ Object.assign(forms, {
     fields: [
       spn('Mobile phone (Ukraine)', { default_country: 'ua', custom_name_attribute: 'mobile' }),
       spn('Work phone (Germany, separate dial code)', { default_country: 'de', show_selected_dial_code: 1, custom_name_attribute: 'work' }),
-      spn('Home phone (Poland, no country code in the submission)', { default_country: 'pl', exclude_country_code_from_submission: 1, custom_name_attribute: 'home' }),
+      spn('Home phone (Poland, no country code in the submission)', { default_country: 'pl', number_format: 'digits', custom_name_attribute: 'home' }),
       spn('Fax (France, international mode, precise validation)', { default_country: 'fr', national_mode: 0, validation_type: 'precise', custom_name_attribute: 'fax' })
     ]
   },
@@ -271,15 +308,40 @@ Object.assign(forms, {
     fields: [
       spn('Default country is excluded', { default_country: 'us', exclude_countries: ['us', 'ca'] }),
       spn('Default country is not in the only countries', { default_country: 'us', only_countries: ['ua', 'pl'] }),
-      spn('Preferred country is excluded', { default_country: 'ua', preffered_countries: ['us', 'ua'], exclude_countries: ['us'] }),
-      spn('Preferred country is not in the only countries', { default_country: 'ua', preffered_countries: ['us', 'ua'], only_countries: ['ua', 'pl'] }),
+      spn('A country of the order is excluded', { default_country: 'ua', country_order: 'us,ua', exclude_countries: ['us'] }),
+      spn('A country of the order is not in the only countries', { default_country: 'ua', country_order: 'us,ua', only_countries: ['ua', 'pl'] }),
       spn('All the only countries are excluded', { default_country: 'ua', only_countries: ['ua', 'pl'], exclude_countries: ['ua', 'pl'] }),
       spn('"All" together with single countries', { default_country: 'ua', only_countries: ['all', 'ua', 'pl'] }),
       spn('"European" together with the US', { default_country: 'us', only_countries: ['european', 'us'] }),
       spn('No dropdown and the default country is excluded', { default_country: 'us', exclude_countries: ['us'], allow_dropdown: 0 }),
       spn('Default value of another country', { default_country: 'us', default: '+380501234567' }),
       spn('Default value of a country that is not allowed', { default_country: 'pl', only_countries: ['pl', 'de'], default: '+380501234567' }),
-      spn('Legacy value: countries saved as a string', { default_country: 'ua', only_countries: 'ua,pl', preffered_countries: 'pl', exclude_countries: '' })
+      legacySpn('Legacy value: countries saved as a string', { default_country: 'ua', only_countries: 'ua,pl', preffered_countries: 'pl', exclude_countries: '' })
+    ]
+  },
+  'spn-legacy': {
+    group: 'scenario',
+    title: 'SPN: Fields saved by 1.4.0',
+    intro: 'Fields as the previous version has saved them: with "Preferred Countries" and "Exclude country code from the submission", without the settings added in 2.0.0. They must work as before.',
+    fields: [
+      legacySpn('Preferred countries', { default_country: 'ua', preffered_countries: ['pl', 'de'] }),
+      legacySpn('Without the country code', { default_country: 'ua', exclude_country_code_from_submission: 1, custom_name_attribute: 'legacy-digits' }),
+      legacySpn('Default settings of 1.4.0', { default_country: 'ua', custom_name_attribute: 'legacy-default' })
+    ]
+  },
+  'spn-options': {
+    group: 'scenario',
+    title: 'SPN: Options added in 2.0.0',
+    intro: 'The texts of the errors, the kinds of valid numbers, the number formats and the placeholder.',
+    fields: [
+      spn('Own texts of the errors', { default_country: 'ua', validation_type: 'precise', error_invalid: 'Such a number does not exist', error_too_short: 'Add <b>more</b> digits', error_too_long: 'Too many digits', error_country_code: 'No such country code', custom_name_attribute: 'errors' }),
+      spn('Toll free numbers only', { default_country: 'us', validation_type: 'precise', valid_number_types: ['toll_free'], custom_name_attribute: 'toll-free' }),
+      spn('Any kind of number', { default_country: 'us', validation_type: 'precise', valid_number_types: '', custom_name_attribute: 'any-kind' }),
+      spn('Mobile and fixed line numbers (the default)', { default_country: 'us', validation_type: 'precise', custom_name_attribute: 'default-kinds' }),
+      spn('International format', { default_country: 'ua', number_format: 'international', custom_name_attribute: 'international' }),
+      spn('National format', { default_country: 'ua', number_format: 'national', custom_name_attribute: 'national' }),
+      spn('Without Strict Mode', { default_country: 'ua', strict_mode: 0, custom_name_attribute: 'not-strict' }),
+      spn('No placeholder', { default_country: 'ua', placeholder: 'Never shown', placeholder_type: 'none', custom_name_attribute: 'no-placeholder' })
     ]
   },
   'spn-resubmit': {
@@ -376,4 +438,4 @@ if (require.main === module) {
   console.log(`${cases.length} matrix forms and ${Object.keys(forms).length - cases.length} scenario forms written to ${path.relative(process.cwd(), file)}.`)
 }
 
-module.exports = { ...matrix, spn, pairwise }
+module.exports = { ...matrix, spn, legacySpn, pairwise }

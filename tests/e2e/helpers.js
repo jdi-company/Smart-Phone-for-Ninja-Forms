@@ -77,7 +77,9 @@ function expectedState (settings, ipCountry = IP_COUNTRY) {
 
   allowed = allowed.filter(code => !exclude.includes(code))
 
-  const preferred = toList(settings.preffered_countries).filter(code => allowed.includes(code))
+  // "Country Order"; a field saved before 2.0.0 has "Preferred Countries" instead.
+  const order = toList(settings.country_order)
+  const preferred = (order.length ? order : toList(settings.preffered_countries)).filter(code => allowed.includes(code))
   let country = settings.default_country
 
   if (!allowed.includes(country)) {
@@ -102,10 +104,11 @@ function expectedState (settings, ipCountry = IP_COUNTRY) {
  *
  * @param {import('@playwright/test').Page} page
  * @param {string} slug Page slug.
- * @param {{ipCountry?: string|null, ipDelay?: number}} options `ipDelay`: milliseconds the lookup takes.
+ * @param {{ipCountry?: string|null, ipDelay?: number, query?: string}} options `ipDelay`: milliseconds the
+ *   lookup takes. `query`: what to add to the address of the page ("?spn_locale=uk").
  * @returns {Promise<{problems: string[], lookups: string[], submits: string[]}>}
  */
-async function openPage (page, slug, { ipCountry = IP_COUNTRY, ipDelay = 0 } = {}) {
+async function openPage (page, slug, { ipCountry = IP_COUNTRY, ipDelay = 0, query = '' } = {}) {
   const problems = []
   const lookups = []
   const submits = []
@@ -145,7 +148,7 @@ async function openPage (page, slug, { ipCountry = IP_COUNTRY, ipDelay = 0 } = {
     })
   })
 
-  await page.goto(`/${slug}/`)
+  await page.goto(`/${slug}/${query}`)
   await expect(page.locator('.nf-form-cont .submit-container').first()).toBeAttached()
 
   return { problems, lookups, submits }
@@ -292,24 +295,56 @@ function numberToType (settings, country, kind = 'valid') {
 }
 
 /**
- * The value that must be submitted for a typed number.
+ * The "Number Format" of a field. A field saved before 2.0.0 has the toggle
+ * "Exclude country code from the submission" instead.
  *
+ * @param {Object} settings Field settings.
+ * @returns {'e164'|'international'|'national'|'digits'}
+ */
+function numberFormat (settings) {
+  return Number(settings.exclude_country_code_from_submission) ? 'digits' : settings.number_format ?? 'e164'
+}
+
+/**
+ * Check the value that was submitted for a typed number.
+ *
+ * @param {*}      value    What was submitted.
  * @param {Object} settings Field settings.
  * @param {string} country  ISO2 code.
  * @param {string} typed    What was typed.
  * @param {'valid'|'possible'} kind Which sample was typed.
- * @returns {string}
  */
-function expectedValue (settings, country, typed, kind = 'valid') {
+function expectSubmitted (value, settings, country, typed, kind = 'valid') {
   const sample = SAMPLES[country]
   const e164 = kind === 'possible' ? sample.possibleE164 : sample.e164
+  const national = kind === 'possible' ? sample.possibleNational : sample.national
+  const digits = text => String(text).replace(/\D/g, '')
 
-  if (!Number(settings.exclude_country_code_from_submission)) {
-    return e164
+  switch (numberFormat(settings)) {
+    case 'digits':
+      // Without the country code the number stays as it was typed.
+      expect(value).toBe(typed.startsWith('+') ? e164.slice(sample.dialCode.length + 1) : typed)
+      break
+    case 'international':
+      // "+380 50 123 4567": the same digits, in groups.
+      expect(value).toMatch(/^\+\d+([ -]\d+)+$/)
+      expect(digits(value)).toBe(digits(e164))
+      break
+    case 'national':
+      // "050 123 4567" or "(201) 555-0123": no country code.
+      expect(value).toMatch(/^[\d() -]+$/)
+
+      if (kind === 'possible') {
+        // The library formats a number that does not exist without the
+        // national prefix ("0"): the significant digits are there.
+        expect(digits(national).endsWith(digits(value)) && digits(value).length >= digits(national).length - 1).toBe(true)
+      } else {
+        expect(digits(value)).toBe(digits(national))
+      }
+      break
+    default:
+      expect(value).toBe(e164)
   }
-
-  // Without the country code the number stays as it was typed.
-  return typed.startsWith('+') ? e164.slice(sample.dialCode.length + 1) : typed
 }
 
 module.exports = {
@@ -326,5 +361,6 @@ module.exports = {
   submitForm,
   submitInvalid,
   numberToType,
-  expectedValue
+  numberFormat,
+  expectSubmitted
 }

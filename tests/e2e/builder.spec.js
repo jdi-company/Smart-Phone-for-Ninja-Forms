@@ -15,25 +15,46 @@ const SETTINGS = [
   'allow_ip_lookup',
   'show_selected_dial_code',
   'default_country',
-  'preffered_countries',
+  'country_order',
   'only_countries',
   'allow_dropdown',
   'national_mode',
   'exclude_countries',
   'format_on_display',
-  'validation_type'
+  'validation_type',
+  'strict_mode',
+  'placeholder_type',
+  'valid_number_types'
+]
+
+/** The settings of the field in the "Advanced" group. */
+const ADVANCED_SETTINGS = [
+  'number_format',
+  'error_invalid',
+  'error_too_short',
+  'error_too_long',
+  'error_country_code'
+]
+
+/** Replaced in 2.0.0 by "Country Order" and "Number Format", or removed. */
+const REMOVED_SETTINGS = [
+  'preffered_countries',
+  'exclude_country_code_from_submission',
+  'auto_hide_dial_code'
 ]
 
 /**
- * Log in (the default administrator of wp-env) and open the demo form in the builder.
+ * Log in (the default administrator of wp-env) and open a demo form in the builder.
  *
  * @param {import('@playwright/test').Page} page
+ * @param {string} slug  Page of the form.
+ * @param {number} index Which Smart Phone field of the form to open.
  * @returns {Promise<string[]>} Uncaught errors of the builder page.
  */
-async function openBuilder (page) {
+async function openBuilder (page, slug = 'spn-builder', index = 0) {
   const errors = []
 
-  await page.goto('/spn-builder/')
+  await page.goto(`/${slug}/`)
 
   const formId = await page.evaluate(() => window.nfForms[0].id)
 
@@ -46,7 +67,7 @@ async function openBuilder (page) {
   page.on('pageerror', error => errors.push(error.message))
 
   await page.goto(`/wp-admin/admin.php?page=ninja-forms&form_id=${formId}`)
-  await openFieldSettings(page)
+  await openFieldSettings(page, index)
 
   return errors
 }
@@ -55,12 +76,13 @@ async function openBuilder (page) {
  * Open the settings of the Smart Phone field of the form.
  *
  * @param {import('@playwright/test').Page} page
+ * @param {number} index Which Smart Phone field of the form.
  */
-async function openFieldSettings (page) {
+async function openFieldSettings (page, index = 0) {
   const group = page.locator('#nf-drawer h3', { hasText: 'Restrictions' })
   const setting = page.locator('#nf-drawer #default_country')
 
-  await page.locator('.nf-field-wrap.spn').click()
+  await page.locator('.nf-field-wrap.spn').nth(index).click()
   await expect(group).toBeVisible()
 
   // Our settings are in the "Restrictions" group. It is collapsed at first
@@ -70,6 +92,52 @@ async function openFieldSettings (page) {
   }
 
   await expect(setting).toBeVisible()
+}
+
+/** Open the "Advanced" group of the settings of the field. */
+async function openAdvanced (page) {
+  const setting = page.locator('#nf-drawer #number_format')
+
+  if (!await setting.isVisible()) {
+    await page.locator('#nf-drawer h3', { hasText: 'Advanced' }).click()
+  }
+
+  await expect(setting).toBeVisible()
+}
+
+/** The "Country Order" setting in the drawer. */
+const order = {
+  /** The countries of the setting, in their order. */
+  codes: async page => (await page.locator('#nf-drawer #country_order').inputValue()).split(',').filter(Boolean),
+  /** The countries as the list shows them. */
+  shown: page => page.locator('#nf-drawer .spn-country-order__item').evaluateAll(items => items.map(item => item.dataset.code)),
+  add: (page, code) => page.locator('#nf-drawer #country_order-add').selectOption(code),
+  press: (page, code, action) => page.locator(`#nf-drawer .spn-country-order__item[data-code="${code}"] button[data-action="${action}"]`).click(),
+  canAdd: (page, code) => page.locator(`#nf-drawer #country_order-add option[value="${code}"]`).evaluate(option => !option.disabled),
+  /** Replace the countries of the setting. */
+  async set (page, codes) {
+    for (const code of await order.codes(page)) {
+      await order.press(page, code, 'remove')
+    }
+
+    for (const code of codes) {
+      await order.add(page, code)
+    }
+
+    await expect.poll(() => order.codes(page)).toEqual(codes)
+  }
+}
+
+/** Save the form that is open in the builder. */
+async function publish (page) {
+  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+
+  const [saved] = await Promise.all([
+    page.waitForResponse(response => response.url().includes('admin-ajax.php') && (response.request().postData() ?? '').includes('nf_save_form'), { timeout: 20000 }),
+    page.locator('.nf-app-buttons .publish').click()
+  ])
+
+  expect(saved.ok()).toBe(true)
 }
 
 test('the field settings are in the builder', async ({ page }) => {
@@ -85,13 +153,23 @@ test('the field settings are in the builder', async ({ page }) => {
 
   expect([...offered].sort()).toEqual([...ALL_COUNTRIES].sort())
 
-  // Removed in 2.0.0: the phone library has no such option.
-  await expect(page.locator('#nf-drawer #auto_hide_dial_code')).toHaveCount(0)
+  for (const setting of REMOVED_SETTINGS) {
+    await expect(page.locator(`#nf-drawer #${setting}`), setting).toHaveCount(0)
+  }
 
   // The API key is asked only when the lookup is on.
   await expect(page.locator('#nf-drawer #ip_lookup_api_key')).toBeHidden()
   await page.locator('#nf-drawer #allow_ip_lookup').evaluate(input => input.click())
   await expect(page.locator('#nf-drawer #ip_lookup_api_key')).toBeVisible()
+
+  await openAdvanced(page)
+
+  for (const setting of ADVANCED_SETTINGS) {
+    await expect(page.locator(`#nf-drawer #${setting}`), setting).toBeVisible()
+  }
+
+  // The default text of an error is shown until the form sets its own.
+  await expect(page.locator('#nf-drawer #error_too_short')).toHaveAttribute('placeholder', 'The number is too short')
 
   expect(errors).toEqual([])
 })
@@ -124,13 +202,12 @@ test('the country settings keep each other consistent', async ({ page }) => {
   const errors = await openBuilder(page)
   const only = page.locator('#nf-drawer #only_countries')
   const exclude = page.locator('#nf-drawer #exclude_countries')
-  const preferred = page.locator('#nf-drawer #preffered_countries')
   const byDefault = page.locator('#nf-drawer #default_country')
 
   // Start from a known state: the form keeps what the previous run has saved.
   await only.selectOption(['all'])
   await exclude.selectOption([])
-  await preferred.selectOption([])
+  await order.set(page, [])
 
   // "All" is only "All": Albania ("al") is not selected with it.
   expect(await selectedIn(only)).toEqual(['all'])
@@ -150,23 +227,29 @@ test('the country settings keep each other consistent', async ({ page }) => {
   // Only the listed countries can be excluded, preferred or set as the default one.
   await only.selectOption(['de', 'ua', 'pl'])
 
-  for (const select of [exclude, preferred, byDefault]) {
+  for (const select of [exclude, byDefault]) {
     await expect.poll(() => isDisabled(select, 'us')).toBe(true)
     expect(await isDisabled(select, 'ua')).toBe(false)
   }
 
-  // An excluded country can't be preferred or the default one.
-  await preferred.selectOption(['de', 'ua'])
+  await expect.poll(() => order.canAdd(page, 'us')).toBe(false)
+  expect(await order.canAdd(page, 'ua')).toBe(true)
+
+  // An excluded country can't be in the order or the default one.
+  await order.set(page, ['de', 'ua'])
   await exclude.selectOption(['de'])
-  await expect.poll(() => selectedIn(preferred)).toEqual(['ua'])
-  expect(await isDisabled(preferred, 'de')).toBe(true)
+  await expect.poll(() => order.codes(page)).toEqual(['ua'])
+  expect(await order.shown(page)).toEqual(['ua'])
+  expect(await order.canAdd(page, 'de')).toBe(false)
   expect(await isDisabled(byDefault, 'de')).toBe(true)
-  expect(await isDisabled(preferred, 'pl')).toBe(false)
+  expect(await order.canAdd(page, 'pl')).toBe(true)
+  // A country that is in the order already can't be added again.
+  expect(await order.canAdd(page, 'ua')).toBe(false)
 
   // A narrower list removes the choices that are not in it any more.
   await only.selectOption(['pl'])
   await expect.poll(() => selectedIn(exclude)).toEqual([])
-  expect(await selectedIn(preferred)).toEqual([])
+  expect(await order.codes(page)).toEqual([])
 
   // "European countries" covers the European countries one by one.
   await only.selectOption(['european', 'fr', 'us'])
@@ -185,9 +268,9 @@ test('the country settings keep each other consistent', async ({ page }) => {
 
   expect(await selectedIn(only)).toEqual(['european', 'us'])
   expect(await selectedIn(exclude)).toEqual(['fr'])
-  expect(await isDisabled(preferred, 'fr')).toBe(true)
-  expect(await isDisabled(preferred, 'ca')).toBe(true)
-  expect(await isDisabled(preferred, 'it')).toBe(false)
+  expect(await order.canAdd(page, 'fr')).toBe(false)
+  expect(await order.canAdd(page, 'ca')).toBe(false)
+  expect(await order.canAdd(page, 'it')).toBe(true)
 
   expect(errors).toEqual([])
 })
@@ -202,17 +285,10 @@ test('settings saved in the builder work on the front end', async ({ page }) => 
   await page.locator('#nf-drawer #exclude_countries').selectOption([])
   await page.locator('#nf-drawer #only_countries').selectOption([country, 'de', 'fr'])
   await select.selectOption(country)
-  await page.locator('#nf-drawer #preffered_countries').selectOption(['de'])
+  await order.set(page, ['de'])
   await page.locator('#nf-drawer #exclude_countries').selectOption(['fr'])
 
-  await page.locator('#nf-drawer .nf-close-drawer').first().click()
-
-  const [saved] = await Promise.all([
-    page.waitForResponse(response => response.url().includes('admin-ajax.php') && (response.request().postData() ?? '').includes('nf_save_form'), { timeout: 20000 }),
-    page.locator('.nf-app-buttons .publish').click()
-  ])
-
-  expect(saved.ok()).toBe(true)
+  await publish(page)
 
   const { problems } = await openPage(page, 'spn-builder')
   const field = phoneField(page)
@@ -220,6 +296,86 @@ test('settings saved in the builder work on the front end', async ({ page }) => 
   await expect.poll(() => field.country()).toBe(country)
   expect(await field.countries()).toEqual(['de', country])
   expect(problems).toEqual([])
+})
+
+test('"Country Order" is put in order in the builder and kept on the front end', async ({ page }) => {
+  const errors = await openBuilder(page)
+
+  await page.locator('#nf-drawer #only_countries').selectOption(['all'])
+  await page.locator('#nf-drawer #exclude_countries').selectOption([])
+  await order.set(page, ['ua', 'pl', 'de'])
+  expect(await order.shown(page)).toEqual(['ua', 'pl', 'de'])
+
+  // The first country can't go up, the last one can't go down.
+  await expect(page.locator('#nf-drawer .spn-country-order__item[data-code="ua"] button[data-action="up"]')).toBeDisabled()
+  await expect(page.locator('#nf-drawer .spn-country-order__item[data-code="de"] button[data-action="down"]')).toBeDisabled()
+
+  await order.press(page, 'de', 'up')
+  await expect.poll(() => order.codes(page)).toEqual(['ua', 'de', 'pl'])
+  await order.press(page, 'ua', 'down')
+  await expect.poll(() => order.codes(page)).toEqual(['de', 'ua', 'pl'])
+  await order.press(page, 'ua', 'remove')
+  await expect.poll(() => order.codes(page)).toEqual(['de', 'pl'])
+  await order.add(page, 'fr')
+  await expect.poll(() => order.shown(page)).toEqual(['de', 'pl', 'fr'])
+
+  // The order is the same when the field is opened again.
+  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+  await openFieldSettings(page)
+  expect(await order.shown(page)).toEqual(['de', 'pl', 'fr'])
+
+  await publish(page)
+  await openPage(page, 'spn-builder')
+  expect((await phoneField(page).countries()).slice(0, 3)).toEqual(['de', 'pl', 'fr'])
+  expect(errors).toEqual([])
+})
+
+test('"Valid Number Types" with nothing selected stays empty: a number of any kind', async ({ page }) => {
+  const errors = await openBuilder(page)
+  const types = page.locator('#nf-drawer #valid_number_types')
+  const selected = () => types.evaluate(select => [...select.selectedOptions].map(option => option.value))
+
+  await types.selectOption(['toll_free'])
+  await publish(page)
+  await openPage(page, 'spn-builder')
+  await expect(phoneField(page).input).toHaveAttribute('data-number-types', 'toll_free')
+
+  await openBuilder(page)
+  expect(await selected()).toEqual(['toll_free'])
+  await types.selectOption([])
+  await publish(page)
+  await openPage(page, 'spn-builder')
+  // Not the default kinds again.
+  await expect(phoneField(page).input).toHaveAttribute('data-number-types', '')
+
+  await openBuilder(page)
+  expect(await selected()).toEqual([])
+
+  // Leave the form as the other tests expect it.
+  await types.selectOption(['mobile', 'fixed_line'])
+  await publish(page)
+
+  expect(errors).toEqual([])
+})
+
+test('the settings of a field saved by 1.4.0 are moved to the new ones', async ({ page }) => {
+  // "Preferred Countries" of the first field of the form.
+  const errors = await openBuilder(page, 'spn-legacy', 0)
+
+  expect(await order.shown(page)).toEqual(['pl', 'de'])
+  await expect(page.locator('#nf-drawer #strict_mode')).toBeChecked()
+  await expect(page.locator('#nf-drawer #placeholder_type')).toHaveValue('example')
+  expect(await selectedIn(page.locator('#nf-drawer #valid_number_types'))).toEqual(['mobile', 'fixed_line'])
+  await openAdvanced(page)
+  await expect(page.locator('#nf-drawer #number_format')).toHaveValue('e164')
+
+  // "Exclude country code from the submission" of the second one.
+  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+  await openFieldSettings(page, 1)
+  await openAdvanced(page)
+  await expect(page.locator('#nf-drawer #number_format')).toHaveValue('digits')
+
+  expect(errors).toEqual([])
 })
 
 // The last one: the tests run one after another, and a failure here must not

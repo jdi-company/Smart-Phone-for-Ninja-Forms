@@ -8,14 +8,18 @@
 import './public-path'
 import 'intl-tel-input/styles'
 import '../scss/ninja-forms-spn-addon-public.scss'
+import { loadTexts, textsReady } from './locale'
 import { PhoneField } from './phone-field'
 import type { FieldState } from './phone-field'
 import type { Collection, FieldModel, FieldView, FormModel } from './types'
 
 const FIELD_TYPE = 'spn'
 const ERROR_ID = 'spn-field-error'
-// TODO: make the message editable in the form builder.
-const ERROR_MESSAGE = 'Invalid number'
+
+/** Ninja Forms prints the text of an error as HTML. */
+function escapeHtml (text: string): string {
+  return text.replace(/[&<>"']/g, character => `&#${String(character.charCodeAt(0))};`)
+}
 
 /** The rendered field of every model, while it is on the page. */
 const fields = new WeakMap<FieldModel, PhoneField>()
@@ -69,6 +73,21 @@ function create (model: FieldModel, element: ParentNode): void {
   destroyGone()
 
   if (!input) {
+    return
+  }
+
+  // The texts of the country list in the language of the page are a
+  // separate file. Until it arrives the field is a plain phone input.
+  const locale = input.dataset.locale
+
+  if (!textsReady(locale)) {
+    void loadTexts(locale).then(() => {
+      // The field could be rendered again or removed meanwhile.
+      if (input.isConnected && !fields.has(model)) {
+        create(model, element)
+      }
+    })
+
     return
   }
 
@@ -192,7 +211,7 @@ function onValidate (model: FieldModel): void {
   // A field that is not on the page (hidden by Conditional Logic, another
   // part of the form) or was not initialized does not block the submission.
   if (field?.validity() === 'invalid') {
-    nfRadio.channel('fields').request('add:error', id, ERROR_ID, ERROR_MESSAGE)
+    nfRadio.channel('fields').request('add:error', id, ERROR_ID, escapeHtml(field.errorMessage()))
     field.input.addEventListener('change', removeError, { once: true })
   } else {
     // Also an error of the field that was hidden after it was shown.
