@@ -139,13 +139,13 @@ export function bindOrder (element: ParentNode): void {
 
     save(parts, codes)
 
-    // The list is rendered again: keep the keyboard where it was.
-    const again = parts.list.querySelector<HTMLButtonElement>(`li[data-code="${CSS.escape(code ?? '')}"] button[data-action="${action ?? ''}"]`)
+    // The list is rendered again: keep the keyboard where it was. A country
+    // that has reached the top or the bottom can only go back, and a removed
+    // one has no buttons any more.
+    const buttonOf = (name: string): HTMLButtonElement | null =>
+      parts.list.querySelector<HTMLButtonElement>(`li[data-code="${CSS.escape(code ?? '')}"] button[data-action="${name}"]`)
+    const next = [action ?? '', action === 'up' ? 'down' : 'up'].map(buttonOf).find(found => found && !found.disabled)
 
-    if (again && !again.disabled) {
-      again.focus()
-    } else {
-      parts.add.focus()
-    }
+    ;(next ?? parts.add).focus()
   })
 }

@@ -82,8 +82,11 @@ function create (model: FieldModel, element: ParentNode): void {
 
   if (!textsReady(locale)) {
     void loadTexts(locale).then(() => {
-      // The field could be rendered again or removed meanwhile.
-      if (input.isConnected && !fields.has(model)) {
+      // The field could be rendered again meanwhile: the element then holds
+      // another input, and that render waits for the texts itself. The
+      // element may be out of the page now (a popup that is not open), as it
+      // may be when a field is rendered: the field is created all the same.
+      if (element.contains(input) && !fields.has(model)) {
         create(model, element)
       }
     })

@@ -14,7 +14,7 @@ import type { UiTranslations } from 'intl-tel-input'
  * dist/locale/. English is built in. Add a line when the library gets a
  * new language.
  */
-const FILES: Partial<Record<string, () => Promise<unknown>>> = {
+const FILES = new Map(Object.entries<() => Promise<unknown>>({
   ar: () => import(/* webpackChunkName: "locale/ar" */ 'intl-tel-input/locale/ar'),
   az: () => import(/* webpackChunkName: "locale/az" */ 'intl-tel-input/locale/az'),
   bg: () => import(/* webpackChunkName: "locale/bg" */ 'intl-tel-input/locale/bg'),
@@ -71,13 +71,13 @@ const FILES: Partial<Record<string, () => Promise<unknown>>> = {
   vi: () => import(/* webpackChunkName: "locale/vi" */ 'intl-tel-input/locale/vi'),
   zh: () => import(/* webpackChunkName: "locale/zh" */ 'intl-tel-input/locale/zh'),
   'zh-hk': () => import(/* webpackChunkName: "locale/zh-hk" */ 'intl-tel-input/locale/zh-hk')
-}
+}))
 
 /**
  * Norwegian is one language for the library, and its Chinese of Hong Kong is
  * the traditional one, which Taiwan and Macau read too.
  */
-const ALIASES: Partial<Record<string, string>> = { nb: 'no', nn: 'no', 'zh-tw': 'zh-hk', 'zh-mo': 'zh-hk', 'zh-hant': 'zh-hk' }
+const ALIASES = new Map([['nb', 'no'], ['nn', 'no'], ['zh-tw', 'zh-hk'], ['zh-mo', 'zh-hk'], ['zh-hant', 'zh-hk']])
 
 /** What is loaded, by the language. Null: the file failed to load. */
 const loaded = new Map<string, UiTranslations | null>()
@@ -92,7 +92,7 @@ export function languageOf (locale: string | undefined): string | null {
   const language = tag.split('-')[0] ?? ''
   const region = tag.split('-').slice(0, 2).join('-')
 
-  return [tag, ALIASES[region] ?? '', language, ALIASES[language] ?? ''].find(code => FILES[code] !== undefined) ?? null
+  return [tag, ALIASES.get(region) ?? '', language, ALIASES.get(language) ?? ''].find(code => FILES.has(code)) ?? null
 }
 
 /**
@@ -143,7 +143,7 @@ export function loadTexts (locale: string | undefined): Promise<void> {
   let request = requests.get(language)
 
   if (!request) {
-    const file = FILES[language]?.() ?? Promise.reject(new Error(`No texts for "${language}".`))
+    const file = FILES.get(language)?.() ?? Promise.reject(new Error(`No texts for "${language}".`))
 
     request = file
       .then(module => {

@@ -204,10 +204,12 @@ class SPN_Field extends NF_Fields_Phone {
 	 *
 	 * "Preferred Countries" became "Country Order" and "Exclude country code
 	 * from the submission" became a choice of "Number Format". The old keys
-	 * stay in the saved forms: while one of them has a value, it wins, and the
-	 * form builder moves the value to the new setting (admin/js/index.ts).
-	 * The settings a saved field does not have yet get the value that keeps
-	 * the field working as before.
+	 * stay in the saved forms until a form is saved in the builder, which moves
+	 * their values to the new settings and empties them (admin/js/index.ts).
+	 * Until then they are read here by the same rules: the old countries are
+	 * used while "Country Order" is empty, and the old toggle, while it is on,
+	 * decides the format. The settings a saved field does not have yet get the
+	 * value that keeps the field working as before.
 	 *
 	 * @since 2.0.0
 	 *

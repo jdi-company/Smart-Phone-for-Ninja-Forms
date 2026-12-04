@@ -25,7 +25,8 @@ describe('the texts of the library', () => {
   })
 
   test('English and an unknown language need no file', () => {
-    for (const locale of ['en-US', 'xx', '', undefined]) {
+    // "constructor" is a property of every object, not a language.
+    for (const locale of ['en-US', 'xx', 'constructor', '', undefined]) {
       assert.equal(languageOf(locale), null)
       assert.equal(textsReady(locale), true)
     }

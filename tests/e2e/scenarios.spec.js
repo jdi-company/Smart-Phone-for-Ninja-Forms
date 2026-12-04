@@ -1025,6 +1025,49 @@ test.describe('language of the country list', () => {
     expect(files).toEqual(['de'])
   })
 
+  test('a form that is out of the page while the texts load still gets its fields', async ({ page }) => {
+    // A popup script: takes the form out of the page as soon as it is
+    // rendered and puts it back when the texts have arrived and were handled.
+    await page.addInitScript(() => {
+      const rendered = new MutationObserver(() => {
+        const form = document.querySelector('.nf-form-cont')
+
+        if (!form?.querySelector('input[type="tel"]')) {
+          return
+        }
+
+        rendered.disconnect()
+
+        const parent = form.parentNode
+        const next = form.nextSibling
+
+        form.remove()
+
+        new PerformanceObserver((list, loaded) => {
+          if (list.getEntries().some(entry => entry.name.includes('/dist/locale/'))) {
+            loaded.disconnect()
+            setTimeout(() => {
+              parent.insertBefore(form, next)
+              window.spnTestFormWasOut = true
+            }, 300)
+          }
+        }).observe({ type: 'resource', buffered: true })
+      })
+
+      rendered.observe(document, { childList: true, subtree: true })
+    })
+
+    const { submits } = await openPage(page, 'spn-default', { query: '?spn_locale=uk' })
+    const field = phoneField(page)
+
+    await expect.poll(() => page.evaluate(() => window.spnTestFormWasOut)).toBe(true)
+    await expect(field.container.locator('.iti')).toBeVisible()
+    // And the number is validated in the browser.
+    await field.type('12')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too short')
+  })
+
   test('a field works in English when the texts fail to load or the locale is unknown', async ({ page }) => {
     await page.route(/\/dist\/locale\//, route => route.abort())
     await openPage(page, 'spn-default', { query: '?spn_locale=uk' })

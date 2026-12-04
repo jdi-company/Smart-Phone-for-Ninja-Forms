@@ -329,6 +329,16 @@ Object.assign(forms, {
       legacySpn('Default settings of 1.4.0', { default_country: 'ua', custom_name_attribute: 'legacy-default' })
     ]
   },
+  'spn-legacy-builder': {
+    group: 'scenario',
+    title: 'SPN: A form of 1.4.0 for the builder',
+    intro: 'Fields as the previous version has saved them. The tests publish this form in the builder, which moves the old settings to the new ones, so it has a form of its own.',
+    fields: [
+      legacySpn('Preferred countries', { default_country: 'ua', preffered_countries: ['pl', 'de'] }),
+      legacySpn('Without the country code', { default_country: 'ua', exclude_country_code_from_submission: 1 }),
+      legacySpn('Without the country code, until the format is changed in the builder', { default_country: 'ua', exclude_country_code_from_submission: 1 })
+    ]
+  },
   'spn-options': {
     group: 'scenario',
     title: 'SPN: Options added in 2.0.0',

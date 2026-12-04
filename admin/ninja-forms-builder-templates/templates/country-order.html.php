@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	>
 		<label for="{{{ data.name }}}-add">{{{ data.label }}} {{{ data.renderTooltip() }}}</label>
 		<input type="hidden" id="{{{ data.name }}}" class="setting" value="{{{ _.escape( _.isArray( data.value ) ? data.value.join( ',' ) : ( data.value || '' ) ) }}}">
-		<ol class="spn-country-order__list"></ol>
+		<ol class="spn-country-order__list" role="list"></ol>
 		<select id="{{{ data.name }}}-add" class="spn-country-order__add">
 			<option value=""><?php esc_html_e( 'Add a country…', 'ninja-forms-spn-addon' ); ?></option>
 			<# _.each( data.options, function( option ) { #>

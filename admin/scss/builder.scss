@@ -4,7 +4,10 @@
 
 .spn-country-order {
     &__list {
-        list-style: decimal inside;
+        // The items are flex containers, which have no list marker: the
+        // place of a country in the order is shown by a counter.
+        counter-reset: spn-country-order;
+        list-style: none;
         margin: 6px 0;
         padding: 0;
 
@@ -16,10 +19,18 @@
     &__item {
         align-items: center;
         border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        counter-increment: spn-country-order;
         display: flex;
         gap: 4px;
         margin: 0;
         padding: 4px 0;
+
+        &::before {
+            color: #646970;
+            content: counter(spn-country-order) ".";
+            flex: 0 0 auto;
+            min-width: 1.5em;
+        }
     }
 
     &__name {

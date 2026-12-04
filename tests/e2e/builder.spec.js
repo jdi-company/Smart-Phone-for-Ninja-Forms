@@ -58,18 +58,47 @@ async function openBuilder (page, slug = 'spn-builder', index = 0) {
 
   const formId = await page.evaluate(() => window.nfForms[0].id)
 
-  await page.goto('/wp-login.php')
+  // The login leads straight to the builder: the dashboard is not needed,
+  // and its load depends on what the tests do not control.
+  const builder = new URL(`/wp-admin/admin.php?page=ninja-forms&form_id=${formId}`, page.url()).href
+
+  await page.goto(`/wp-login.php?redirect_to=${encodeURIComponent(builder)}`)
   await page.locator('#user_login').fill(process.env.WP_USERNAME || 'admin')
   await page.locator('#user_pass').fill(process.env.WP_PASSWORD || 'password')
-  await page.locator('#wp-submit').click()
-  await page.waitForURL(/wp-admin/)
 
   page.on('pageerror', error => errors.push(error.message))
 
-  await page.goto(`/wp-admin/admin.php?page=ninja-forms&form_id=${formId}`)
+  await page.locator('#wp-submit').click()
+  // By the path: the address of the login page names the builder too.
+  await page.waitForURL(url => url.pathname.endsWith('/wp-admin/admin.php'))
   await openFieldSettings(page, index)
 
   return errors
+}
+
+/**
+ * Does the builder consider its drawer open?
+ *
+ * The drawer slides in and out, and the builder handles a click on "close"
+ * only when the drawer has arrived: a click that comes earlier is ignored.
+ * So the tests wait for the builder itself, not for what is on the screen.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<boolean>}
+ */
+function drawerIsOpen (page) {
+  return page.evaluate(() => Boolean(window.Backbone.Radio.channel('app').request('get:currentDrawer')))
+}
+
+/**
+ * Close the drawer with the settings of a field.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function closeDrawer (page) {
+  await expect.poll(() => drawerIsOpen(page)).toBe(true)
+  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+  await expect.poll(() => drawerIsOpen(page)).toBe(false)
 }
 
 /**
@@ -83,6 +112,7 @@ async function openFieldSettings (page, index = 0) {
   const setting = page.locator('#nf-drawer #default_country')
 
   await page.locator('.nf-field-wrap.spn').nth(index).click()
+  await expect.poll(() => drawerIsOpen(page)).toBe(true)
   await expect(group).toBeVisible()
 
   // Our settings are in the "Restrictions" group. It is collapsed at first
@@ -130,7 +160,7 @@ const order = {
 
 /** Save the form that is open in the builder. */
 async function publish (page) {
-  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+  await closeDrawer(page)
 
   const [saved] = await Promise.all([
     page.waitForResponse(response => response.url().includes('admin-ajax.php') && (response.request().postData() ?? '').includes('nf_save_form'), { timeout: 20000 }),
@@ -262,7 +292,7 @@ test('the country settings keep each other consistent', async ({ page }) => {
 
   // The settings are shown the same way when the field is opened again.
   await exclude.selectOption(['fr'])
-  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+  await closeDrawer(page)
   await expect(only).toBeHidden()
   await openFieldSettings(page)
 
@@ -320,7 +350,7 @@ test('"Country Order" is put in order in the builder and kept on the front end',
   await expect.poll(() => order.shown(page)).toEqual(['de', 'pl', 'fr'])
 
   // The order is the same when the field is opened again.
-  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+  await closeDrawer(page)
   await openFieldSettings(page)
   expect(await order.shown(page)).toEqual(['de', 'pl', 'fr'])
 
@@ -370,10 +400,43 @@ test('the settings of a field saved by 1.4.0 are moved to the new ones', async (
   await expect(page.locator('#nf-drawer #number_format')).toHaveValue('e164')
 
   // "Exclude country code from the submission" of the second one.
-  await page.locator('#nf-drawer .nf-close-drawer').first().click()
+  await closeDrawer(page)
   await openFieldSettings(page, 1)
   await openAdvanced(page)
   await expect(page.locator('#nf-drawer #number_format')).toHaveValue('digits')
+
+  expect(errors).toEqual([])
+})
+
+test('a form saved by 1.4.0 is published with its settings moved to the new ones', async ({ page }) => {
+  // The third field: "Exclude country code from the submission" is on.
+  const errors = await openBuilder(page, 'spn-legacy-builder', 2)
+  const format = page.locator('#nf-drawer #number_format')
+
+  await openAdvanced(page)
+
+  // The first run finds the old toggle, shown as "digits". Always change
+  // something: the form keeps what the previous run has saved.
+  const chosen = await format.inputValue() === 'international' ? 'national' : 'international'
+
+  await format.selectOption(chosen)
+  await publish(page)
+  await openPage(page, 'spn-legacy-builder')
+
+  // "Preferred Countries" of the first field are its "Country Order" now.
+  expect((await phoneField(page, 0).countries()).slice(0, 2)).toEqual(['pl', 'de'])
+  // The old toggle of the second field is the "digits" format.
+  await expect(phoneField(page, 1).input).toHaveAttribute('data-number-format', 'digits')
+  // The toggle of the third one is off: it would replace the chosen format.
+  await expect(phoneField(page, 2).input).toHaveAttribute('data-number-format', chosen)
+
+  // The builder shows the saved form the same way.
+  await openBuilder(page, 'spn-legacy-builder', 0)
+  expect(await order.shown(page)).toEqual(['pl', 'de'])
+  await closeDrawer(page)
+  await openFieldSettings(page, 1)
+  await openAdvanced(page)
+  await expect(format).toHaveValue('digits')
 
   expect(errors).toEqual([])
 })
