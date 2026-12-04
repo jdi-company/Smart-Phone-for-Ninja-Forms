@@ -92,7 +92,7 @@ export function languageOf (locale: string | undefined): string | null {
   const language = tag.split('-')[0] ?? ''
   const region = tag.split('-').slice(0, 2).join('-')
 
-  return [tag, ALIASES.get(region) ?? '', language, ALIASES.get(language) ?? ''].find(code => FILES.has(code)) ?? null
+  return [tag, region, ALIASES.get(region) ?? '', language, ALIASES.get(language) ?? ''].find(code => FILES.has(code)) ?? null
 }
 
 /**

@@ -335,9 +335,11 @@ function expectSubmitted (value, settings, country, typed, kind = 'valid') {
       expect(value).toMatch(/^[\d() -]+$/)
 
       if (kind === 'possible') {
-        // The library formats a number that does not exist without the
-        // national prefix ("0"): the significant digits are there.
-        expect(digits(national).endsWith(digits(value)) && digits(value).length >= digits(national).length - 1).toBe(true)
+        // The library formats such a number when it knows its range (of
+        // another kind of numbers). It has no format for the other ones:
+        // they stay as they were typed, without the country code. Either
+        // way no digit of the number is lost.
+        expect(typed.startsWith('+') ? [digits(national), e164.slice(sample.dialCode.length + 1)] : [typed]).toContain(digits(value))
       } else {
         expect(digits(value)).toBe(digits(national))
       }

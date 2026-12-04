@@ -332,6 +332,18 @@ test.describe('display settings of Ninja Forms', () => {
     await expect(phoneField(page, 5).input).toHaveClass(/spn-test-element/)
   })
 
+  test('a setting with quotes in it stays inside its attribute', async ({ page }) => {
+    const { problems } = await openPage(page, 'spn-display-settings')
+    const field = phoneField(page, 9)
+
+    await expect(field.container.locator('.iti')).toBeAttached()
+    await expect(field.input).not.toHaveAttribute('data-injected')
+    // A text is kept as it is, a key loses what a key can't have.
+    await expect(field.input).toHaveAttribute('data-ip-lookup-api-key', 'key" data-injected="1')
+    await expect(field.input).toHaveAttribute('data-validation-type', /^[\w-]*$/)
+    expect(problems).toEqual([])
+  })
+
   test('the disabled input is disabled', async ({ page }) => {
     await openPage(page, 'spn-display-settings')
 
@@ -695,7 +707,7 @@ test.describe('phone utilities (formatting and validation)', () => {
     await page.route(UTILS, route => route.abort())
     await openPage(page, 'spn-display-settings')
 
-    // The last field of the form shows the dial code of the US next to the input.
+    // This field shows the dial code of the US next to the input.
     const field = phoneField(page, 8)
 
     await expect(field.dialCode).toHaveText('+1')
@@ -911,6 +923,21 @@ test.describe('options added in 2.0.0', () => {
     await expect(field.error).toHaveText('The number is too long')
   })
 
+  test('the text of the error follows the number when only the country is changed', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.notStrict)
+
+    await field.type('0501234')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too short')
+
+    // The Falkland Islands have numbers of five digits. The input is not touched.
+    await field.selectCountry('fk')
+    await expect(field.error).toHaveCount(0)
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too long')
+  })
+
   test('"Valid Number Types" decide which kinds of numbers are accepted', async ({ page }) => {
     const { submits } = await openPage(page, 'spn-options')
 
@@ -947,6 +974,19 @@ test.describe('options added in 2.0.0', () => {
     expect(response.errors).toEqual([])
     expect(values[await phoneField(page, FIELDS.international).id()]).toBe('+380 50 123 4567')
     expect(values[await phoneField(page, FIELDS.national).id()]).toBe('050 123 4567')
+  })
+
+  test('a national number the phone library does not know is submitted as it was typed', async ({ page }) => {
+    await openPage(page, 'spn-options')
+
+    // A number of a correct length that is in no range the library knows. It
+    // has no format for one: only the digits without the national prefix "0".
+    await phoneField(page, FIELDS.national).type(SAMPLES.ua.possibleNational)
+
+    const { values, response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
+    expect(values[await phoneField(page, FIELDS.national).id()]).toBe(SAMPLES.ua.possibleNational)
   })
 
   test('"No placeholder" removes the placeholder of the field too', async ({ page }) => {

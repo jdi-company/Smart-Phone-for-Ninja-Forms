@@ -73,9 +73,20 @@ describe('the "international" and "national" formats', () => {
     assert.equal(buildNumber(national), '050 123 4567')
   })
 
-  test('a number the library could not format is submitted as an international one', () => {
+  test('an international number the library could not format is submitted without the spaces', () => {
     assert.equal(buildNumber({ ...international, display: '' }), '+380501234567')
-    assert.equal(buildNumber({ ...national, typed: '050 123', formatted: '', display: '' }), '+380050123')
+    assert.equal(buildNumber({ ...international, typed: '050 123', formatted: '', display: '' }), '+380050123')
+  })
+
+  test('a national number the library does not know stays as it was typed, digits only', () => {
+    // The library would give "101234567": without the national prefix.
+    const unknown = { ...national, typed: '010 123 45 67', formatted: '+380101234567', display: '' }
+
+    assert.equal(buildNumber(unknown), '0101234567')
+    assert.equal(buildNumber({ ...unknown, typed: '(010) 123-45-67' }), '0101234567')
+    // Typed with the dial code: the code is cut, as the format has none.
+    assert.equal(buildNumber({ ...unknown, typed: '+380 10 123 45 67' }), '101234567')
+    assert.equal(buildNumber({ ...national, typed: '050 123', formatted: '', display: '' }), '050123')
   })
 
   test('without the utilities the dial code next to the input is added only to an international number', () => {

@@ -10,7 +10,8 @@
  *
  * - "e164": "+380501234567";
  * - "international": "+380 50 123 4567";
- * - "national": "050 123 4567";
+ * - "national": "050 123 4567". A number the phone library does not know is
+ *   left as it was typed, digits only: see NumberParts.display;
  * - "digits": the digits as they were typed, without the country code:
  *   "0501234567". Until 2.0.0 it was the setting "Exclude country code from
  *   the submission".
@@ -40,8 +41,10 @@ export interface NumberParts {
   format: NumberFormat
   /**
    * The number in the "international" or "national" format, built by the
-   * phone library. Empty for the other formats and when the library could
-   * not format what is typed.
+   * phone library. Empty for the other formats, when the library could not
+   * format what is typed, and for a national number the library does not
+   * know: it has no format for one and gives only its digits without the
+   * national prefix ("101234567" for "0101234567").
    */
   display: string
   /** The setting "Show Selected Dial Code": the dial code is next to the input, not typed. */
@@ -82,11 +85,16 @@ export function buildNumber ({ typed, dialCode, formatted, format, display, sepa
     number = digits.startsWith('+') || !dialCode ? digits : '+' + dialCode + digits
   }
 
-  if (format !== 'digits') {
+  if (format === 'e164' || format === 'international') {
     return display || number
   }
 
-  // Keep the number as it was typed, only without the formatting and the dial code.
+  if (format === 'national' && display) {
+    return display
+  }
+
+  // "Digits", and a national number the library has no format for: keep the
+  // number as it was typed, only without the formatting and the dial code.
   if (!value.startsWith('+')) {
     return value.replace(/\D/g, '')
   }

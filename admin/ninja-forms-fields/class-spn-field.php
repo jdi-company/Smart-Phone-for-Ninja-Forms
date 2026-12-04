@@ -133,11 +133,12 @@ class SPN_Field extends NF_Fields_Phone {
 	/**
 	 * Does the value look like a phone number?
 	 *
-	 * The field submits "+380501234567". It is a national number ("0501234567")
-	 * with "Exclude country code from the submission", and what the visitor has
-	 * typed ("050 123-45-67") when the phone library did not load. So digits
-	 * are counted and the usual separators are allowed, nothing more precise:
-	 * the rules of the countries are known only to the library in the browser.
+	 * The field submits what its "Number Format" says: "+380501234567",
+	 * "+380 50 123 4567", a national number ("050 123 4567", "(201) 555-0123")
+	 * or its digits ("0501234567"). When the phone library did not load, it is
+	 * what the visitor has typed ("050 123-45-67"). So digits are counted and
+	 * the usual separators are allowed, nothing more precise: the rules of the
+	 * countries are known only to the library in the browser.
 	 *
 	 * @since 2.0.0
 	 *
@@ -270,9 +271,32 @@ class SPN_Field extends NF_Fields_Phone {
 
 		$settings['spn_locale'] = $locale;
 
-		// The template of the field prints these into attributes as they are,
-		// so only what a value of theirs can have is left: codes and keys.
-		foreach ( array( 'spn_locale', 'country_order', 'number_format', 'strict_mode', 'placeholder_type', 'valid_number_types' ) as $key ) {
+		// The template of the field prints its settings into attributes as they
+		// are, so only what a value of theirs can have is left: codes and keys.
+		$keys = array(
+			'spn_locale',
+			'default_country',
+			'country_order',
+			'only_countries',
+			'exclude_countries',
+			'validation_type',
+			'number_format',
+			'placeholder_type',
+			'valid_number_types',
+			'allow_ip_lookup',
+			'show_selected_dial_code',
+			'allow_dropdown',
+			'national_mode',
+			'format_on_display',
+			'strict_mode',
+		);
+
+		foreach ( $keys as $key ) {
+			// A field saved by an old version does not have every setting.
+			if ( ! isset( $settings[ $key ] ) ) {
+				continue;
+			}
+
 			$value = $settings[ $key ];
 
 			// A setting with several choices is saved as a list.
@@ -282,6 +306,11 @@ class SPN_Field extends NF_Fields_Phone {
 
 			$value            = is_scalar( $value ) ? (string) $value : '';
 			$settings[ $key ] = (string) preg_replace( '/[^A-Za-z0-9_,-]/', '', $value );
+		}
+
+		// The key of the IP lookup is a text: its quotes must not end the attribute.
+		if ( isset( $settings['ip_lookup_api_key'] ) ) {
+			$settings['ip_lookup_api_key'] = is_scalar( $settings['ip_lookup_api_key'] ) ? esc_attr( (string) $settings['ip_lookup_api_key'] ) : '';
 		}
 
 		return $settings;

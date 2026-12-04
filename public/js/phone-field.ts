@@ -12,6 +12,7 @@ import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList 
 import { lookupCountry } from './ip-lookup'
 import { countryNameLocale, textsOf } from './locale'
 import { buildNumber, toNumberFormat } from './number'
+import type { NumberFormat } from './number'
 import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
 
@@ -204,16 +205,43 @@ export class PhoneField {
     // A page cached before 2.0.0 has the setting that "digits" has replaced.
     const format = isOn(this.input.dataset.excludeCountryCodeFromSubmission) ? 'digits' : toNumberFormat(this.input.dataset.numberFormat)
     const ready = utilsReady()
-    const display = format === 'international' ? 'INTERNATIONAL' : format === 'national' ? 'NATIONAL' : null
 
     return buildNumber({
       typed: this.input.value,
       dialCode: this.iti.getSelectedCountry()?.dialCode,
       formatted: ready ? this.iti.getNumber() : null,
       format,
-      display: ready && display ? this.iti.getNumber(display) : '',
+      display: this.display(format),
       separateDialCode: isOn(this.input.dataset.separateDialCode)
     })
+  }
+
+  /**
+   * The typed number as the "international" or the "national" format of the
+   * field shows it. Empty for the other formats and without the utilities.
+   *
+   * The library has a national format only for a number it knows. Of another
+   * one, a new range that the "Practical" validation lets through, it gives
+   * the digits without the national prefix: "101234567" for "0101234567".
+   * That is not the number any more, so it is not used: see buildNumber().
+   */
+  private display (format: NumberFormat): string {
+    const utils = intlTelInput.utils
+
+    if (!this.iti || !utils) {
+      return ''
+    }
+
+    if (format === 'international') {
+      return this.iti.getNumber('INTERNATIONAL')
+    }
+
+    if (format !== 'national') {
+      return ''
+    }
+
+    // A number of any kind: "Valid Number Types" is a matter of the validation.
+    return utils.isValidNumberPrecise(this.iti.getNumber(), this.country()) ? this.iti.getNumber('NATIONAL') : ''
   }
 
   /**

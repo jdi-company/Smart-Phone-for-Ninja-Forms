@@ -22,6 +22,7 @@ describe('the texts of the library', () => {
     assert.equal(languageOf('zh-CN'), 'zh')
     assert.equal(languageOf('zh-HK'), 'zh-hk')
     assert.equal(languageOf('zh-TW'), 'zh-hk')
+    assert.equal(languageOf('zh-HK-u-nu-latn'), 'zh-hk')
   })
 
   test('English and an unknown language need no file', () => {

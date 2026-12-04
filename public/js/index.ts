@@ -214,8 +214,15 @@ function onValidate (model: FieldModel): void {
   // A field that is not on the page (hidden by Conditional Logic, another
   // part of the form) or was not initialized does not block the submission.
   if (field?.validity() === 'invalid') {
+    // Ninja Forms keeps the text of an error it already shows, and what is
+    // wrong with the number can be another thing now.
+    removeError()
     nfRadio.channel('fields').request('add:error', id, ERROR_ID, escapeHtml(field.errorMessage()))
-    field.input.addEventListener('change', removeError, { once: true })
+
+    // The number is changed by another country too.
+    for (const event of ['change', 'countrychange']) {
+      field.input.addEventListener(event, removeError, { once: true })
+    }
   } else {
     // Also an error of the field that was hidden after it was shown.
     removeError()

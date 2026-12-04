@@ -321,6 +321,8 @@ test('settings saved in the builder work on the front end', async ({ page }) => 
   const country = await select.inputValue() === 'ua' ? 'pl' : 'ua'
 
   await page.locator('#nf-drawer #exclude_countries').selectOption([])
+  // The number typed below is a mobile one: another test changes the kinds.
+  await page.locator('#nf-drawer #valid_number_types').selectOption(['mobile', 'fixed_line'])
   await page.locator('#nf-drawer #only_countries').selectOption([country, 'de', 'fr'])
   await select.selectOption(country)
   await order.set(page, ['de'])
