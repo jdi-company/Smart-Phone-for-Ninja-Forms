@@ -34,6 +34,89 @@ class SPN_Field extends NF_Fields_Phone {
 	}
 
 	/**
+	 * Check the submitted value on the server.
+	 *
+	 * The browser validates the number against the rules of its country. A
+	 * request that is sent without the browser skips that, so the server
+	 * checks that the value at least looks like a phone number.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array $field Settings of the field with the submitted value.
+	 * @param array $data  Data of the submitted form.
+	 * @return array Empty, or the error of the field.
+	 */
+	public function validate( $field, $data ) {
+		// The "required" check of Ninja Forms.
+		$errors = parent::validate( $field, $data );
+
+		if ( ! empty( $errors ) ) {
+			return $errors;
+		}
+
+		$value = isset( $field['value'] ) ? $field['value'] : '';
+
+		// An empty field is fine: it is either not required or already reported.
+		if ( is_scalar( $value ) && '' === trim( (string) $value ) ) {
+			return $errors;
+		}
+
+		$valid = is_scalar( $value ) && self::looks_like_phone_number( (string) $value );
+
+		/**
+		 * Filters whether a submitted value of the Smart Phone field is accepted.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param bool  $valid Whether the value looks like a phone number.
+		 * @param mixed $value The submitted value.
+		 * @param array $field Settings of the field.
+		 */
+		if ( ! apply_filters( 'ninja_forms_spn_addon_is_valid_number', $valid, $value, $field ) ) {
+			return array(
+				// The script of the field removes the error with this slug when the number is changed.
+				'slug'    => 'spn-field-error',
+				// The same text as the error of the browser validation.
+				'message' => esc_html__( 'Invalid number', 'ninja-forms-spn-addon' ),
+			);
+		}
+
+		return $errors;
+	}
+
+	/**
+	 * Does the value look like a phone number?
+	 *
+	 * The field submits "+380501234567". It is a national number ("0501234567")
+	 * with "Exclude country code from the submission", and what the visitor has
+	 * typed ("050 123-45-67") when the phone library did not load. So digits
+	 * are counted and the usual separators are allowed, nothing more precise:
+	 * the rules of the countries are known only to the library in the browser.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $value Submitted value.
+	 * @return bool
+	 */
+	public static function looks_like_phone_number( $value ) {
+		$value = trim( $value );
+
+		// A plus only at the start, then digits (of any script) and separators.
+		// Not valid UTF-8 does not match either.
+		if ( 1 !== preg_match( '/^\+?[\p{Nd}\s().\/-]+$/u', $value ) ) {
+			return false;
+		}
+
+		$digits = preg_match_all( '/\p{Nd}/u', $value );
+
+		// E.164: up to 15 digits. The shortest international numbers have 7
+		// of them, the shortest national ones have 4.
+		$shortest = '+' === $value[0] ? 7 : 4;
+
+		return $digits >= $shortest && $digits <= 15;
+	}
+
+	/**
 	 * Add the settings of the field.
 	 *
 	 * @since    1.0.0

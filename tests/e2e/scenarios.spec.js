@@ -12,6 +12,7 @@ const {
   ALL_COUNTRIES,
   EUROPEAN_COUNTRIES,
   SAMPLES,
+  isSubmit,
   openPage,
   phoneField,
   submitForm,
@@ -729,5 +730,114 @@ test.describe('phone utilities (formatting and validation)', () => {
     // The failed request and our warning about it, nothing else.
     expect(problems.filter(problem => !/utilities|Failed to load resource|ChunkLoadError|Loading chunk/.test(problem))).toEqual([])
     expect(problems.some(problem => problem.includes('failed to load the phone number utilities'))).toBe(true)
+  })
+})
+
+test.describe('validation on the server', () => {
+  const ERROR = { slug: 'spn-field-error', message: 'Invalid number' }
+
+  /**
+   * The body of a submit request with another value of a field.
+   *
+   * @param {string} body  Body of a request Ninja Forms has sent.
+   * @param {string} id    ID of the field.
+   * @param {*}      value The value to send.
+   * @returns {string}
+   */
+  function withValue (body, id, value) {
+    const params = new URLSearchParams(body)
+    const data = JSON.parse(params.get('formData'))
+
+    data.fields[id].value = value
+    params.set('formData', JSON.stringify(data))
+
+    return params.toString()
+  }
+
+  test('a value that is not a phone number comes back as the error of the field', async ({ page }) => {
+    const { problems } = await openPage(page, 'spn-default')
+    const field = phoneField(page)
+    const id = await field.id()
+
+    await page.locator('.textbox-container input').first().fill('John')
+    await field.type(SAMPLES.gb.national)
+
+    // The browser has checked the number: change it on the way to the server.
+    await page.route(/admin-ajax\.php/, route => {
+      const request = route.request()
+
+      return isSubmit(request) ? route.continue({ postData: withValue(request.postData(), id, 'call me <b>later</b>') }) : route.continue()
+    })
+
+    const rejected = await submitForm(page)
+
+    expect(rejected.response.errors.fields[id]).toEqual(ERROR)
+    await expect(field.error).toHaveText(ERROR.message)
+
+    // The form is still there and can be submitted.
+    await page.unroute(/admin-ajax\.php/)
+
+    const accepted = await submitForm(page)
+
+    expect(accepted.response.errors).toEqual([])
+    expect(accepted.values[id]).toBe(SAMPLES.gb.e164)
+    expect(problems).toEqual([])
+  })
+
+  test('accepts what the field can submit and nothing else', async ({ page }) => {
+    // The fields of this form are not required.
+    const { submits } = await openPage(page, 'spn-several-fields')
+    const id = await phoneField(page).id()
+
+    await phoneField(page).type(SAMPLES.ua.national)
+    await submitForm(page)
+
+    const send = async value => {
+      const response = await page.request.post('/wp-admin/admin-ajax.php', {
+        headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        data: withValue(submits[0], id, value)
+      })
+
+      return (await response.json()).errors?.fields?.[id] ?? null
+    }
+
+    const accepted = [
+      // An empty field that is not required.
+      '',
+      '   ',
+      SAMPLES.ua.e164,
+      // "Exclude country code from the submission".
+      SAMPLES.ua.national,
+      '501234567',
+      // Typed by the visitor when the phone library did not load.
+      '050 123-45-67',
+      '+1 (201) 555-0123',
+      '٠٥٠١٢٣٤٥٦٧',
+      // The shortest numbers: Saint Helena.
+      '+29022158',
+      '22158',
+      // A number sent as a JSON number.
+      380501234567
+    ]
+    const rejected = [
+      'call me',
+      SAMPLES.ua.e164 + ' <script>alert(1)</script>',
+      '+',
+      '---',
+      '+12',
+      '123',
+      '+1234567890123456',
+      '050+1234567',
+      ['+380501234567'],
+      { number: '+380501234567' }
+    ]
+
+    for (const value of accepted) {
+      expect(await send(value), `accepted: ${JSON.stringify(value)}`).toBeNull()
+    }
+
+    for (const value of rejected) {
+      expect(await send(value), `rejected: ${JSON.stringify(value)}`).toEqual(ERROR)
+    }
   })
 })
