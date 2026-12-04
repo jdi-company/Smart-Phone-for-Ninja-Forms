@@ -68,7 +68,8 @@ jobs:
       # The tools run on a current PHP. The oldest supported one is what they
       # check the code against: see phpcs.xml.dist and phpstan.neon.dist.
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        # shivammathur/setup-php 2.40.0, pinned to its commit.
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
           coverage: none
@@ -112,7 +113,7 @@ jobs:
 
       # Ninja Forms, which the plugin requires, comes from .wp-env.json.
       - name: Run Plugin Check
-        uses: WordPress/plugin-check-action@v1
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: ./build/smart-phone-addon-for-ninja-forms
           # The text domain of the plugin is not its slug yet. Remove when it is.

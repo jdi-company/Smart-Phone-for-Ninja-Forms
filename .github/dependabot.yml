@@ -22,7 +22,8 @@ updates:
     schedule:
       interval: "weekly"
 
-  # The actions the workflows use.
+  # The actions the workflows use. The ones of other authors are pinned to a
+  # commit, with the version in a comment: Dependabot updates both.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
