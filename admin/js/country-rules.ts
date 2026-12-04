@@ -24,7 +24,7 @@ export interface CountrySettings {
  * separated string or as an empty string.
  */
 export function toList (value: unknown): string[] {
-  const items: unknown[] = Array.isArray(value) ? value : String(value ?? '').split(',')
+  const items: unknown[] = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : []
 
   return items.map(item => String(item).trim()).filter(Boolean)
 }

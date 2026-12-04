@@ -70,7 +70,7 @@ Format the input value (according to the National Mode option)
 
 ## Development
 
-Requirements: Node.js 24+ and Docker.
+Requirements: Node.js 24+ and Docker. The PHP checks also need PHP 7.4+ and [Composer](https://getcomposer.org).
 
 ```bash
 npm ci
@@ -84,9 +84,7 @@ npm run env:start  # build dist/, start WordPress with Ninja Forms and this plug
 | `npm run build` | Production build: minified |
 | `npm run dev` | Development build: not minified, with source maps |
 | `npm run watch` | Development build that rebuilds on every change |
-| `npm run lint` | Check the JavaScript code style ([JavaScript Standard Style](https://standardjs.com)) and the TypeScript types (`tsc`); `npm run lint:fix` fixes the style where it can |
-
-Every pull request is checked by the **CI** GitHub Action: it runs `npm run lint`, the production build and the end-to-end tests on the latest and on the oldest supported WordPress.
+| `npm run lint` | Check the JavaScript and TypeScript: see [Code quality and security](#code-quality-and-security) |
 
 The site runs at http://localhost:8891 (admin: `admin` / `password`). The front page lists the demo forms created by [`dev/seed.php`](dev/seed.php) from [`dev/matrix.js`](dev/matrix.js):
 
@@ -132,10 +130,11 @@ The script of the form is written in TypeScript, in [`public/js`](public/js), wi
 | File | What it does |
 | --- | --- |
 | `index.ts` | Listens to Ninja Forms: a field is rendered, changed, validated, submitted |
-| `phone-field.ts` | One Smart Phone field: creates the [intl-tel-input](https://github.com/jackocnr/intl-tel-input) instance from the data attributes of the input, validates and builds the number to submit |
+| `phone-field.ts` | One Smart Phone field: creates the [intl-tel-input](https://github.com/jackocnr/intl-tel-input) instance from the data attributes of the input and validates the number |
 | `countries.ts` | Which countries a field offers and which one is selected at first |
 | `ip-lookup.ts` | The country of the visitor from ipinfo.io |
 | `utils-loader.ts` | Loads the utilities of intl-tel-input (formatting, validation, placeholders) when a field needs them |
+| `number.ts` | The rules of the number to submit: the dial code, "Exclude country code from the submission", a number the library could not format |
 | `european-countries.ts` | The "European countries" choice of "Only Countries", shared with the builder |
 | `types.d.ts` | The part of the Ninja Forms API the plugin uses |
 
@@ -151,6 +150,10 @@ The script of the form builder is in [`admin/js`](admin/js). It is loaded only w
 | --- | --- |
 | `index.ts` | Listens to the builder: a setting is rendered or changed. Disables the options that are pointless now and removes the choices that stopped making sense |
 | `country-rules.ts` | The rules themselves: only the countries of "Only Countries" can be excluded, preferred or set as the default one; an excluded country can't be preferred; "All" and a list of countries replace each other |
+
+### Unit tests
+
+`npm run test:unit` checks the rules of the number to submit ([`public/js/number.ts`](public/js/number.ts)) with the test runner of Node.js: no browser, no WordPress and no phone library are needed. The tests are in [`tests/unit`](tests/unit).
 
 ### End-to-end tests
 
@@ -171,6 +174,44 @@ npm run test:e2e
 The tests describe how the field **must** work. A bug that is not fixed yet is marked with `test.fail()` and a reason (for the settings matrix: in [`tests/e2e/known-bugs.js`](tests/e2e/known-bugs.js)): the suite stays green, the bug stays visible, and when the bug is fixed the test reports that the mark has to be removed. There are no such marks now.
 
 `npx playwright test --ui` opens the interactive runner, `npx playwright test -g "spn-matrix-07"` runs the tests of one form.
+
+## Code quality and security
+
+Two commands check the code locally, and a clean branch passes both:
+
+```bash
+npm run lint    # JavaScript and TypeScript
+composer lint   # PHP (run "composer install" once)
+```
+
+| Command | What it checks |
+| --- | --- |
+| `npm run lint` | The style of the JavaScript ([JavaScript Standard Style](https://standardjs.com)), the TypeScript with ESLint ([`.eslintrc.json`](.eslintrc.json)) and its types (`tsc`). `npm run lint:fix` fixes the JavaScript style where it can |
+| `composer phpcs` | [WordPress Coding Standards](https://github.com/WordPress/WordPress-Coding-Standards) (WordPress-Extra and the documentation rules) and the compatibility with the supported PHP versions ([`phpcs.xml.dist`](phpcs.xml.dist)). `composer phpcbf` fixes what it can |
+| `composer phpstan` | Static analysis of the PHP with [PHPStan](https://phpstan.org) at level 9 ([`phpstan.neon.dist`](phpstan.neon.dist)) |
+| `composer lint` | Both PHP checks |
+| `npm run test:unit` | The unit tests |
+| `npm run test:e2e` | The end-to-end tests |
+
+ESLint uses the strict type-aware rules of [typescript-eslint](https://typescript-eslint.io) and forbids what makes a script dangerous: `eval` and its relatives, `any`, and building the page from HTML strings (`innerHTML`, `insertAdjacentHTML`, `document.write`, `html()` of jQuery).
+
+PHPStan knows WordPress from [phpstan-wordpress](https://github.com/szepeviktor/phpstan-wordpress). Ninja Forms is not installed where the analysis runs, so the classes the plugin extends are declared in [`dev/stubs/ninja-forms.php`](dev/stubs/ninja-forms.php): add a declaration there when the plugin starts to use another part of Ninja Forms.
+
+The oldest supported versions are set in one place per tool: `minimum_wp_version` and `testVersion` in `phpcs.xml.dist`, `phpVersion` in `phpstan.neon.dist`. Change them together with `Requires at least` and `Requires PHP` of the plugin.
+
+### What runs on GitHub
+
+Every pull request, the ones of Dependabot included, and every push to `main` run the same checks. A failed one marks the pull request as failed.
+
+| Check | What it does |
+| --- | --- |
+| **CI / Lint and build** | `npm run lint`, `npm run test:unit` and the production build |
+| **CI / PHP checks** | `composer phpcs` and `composer phpstan` |
+| **CI / Plugin Check** | [Plugin Check](https://wordpress.org/plugins/plugin-check/) of WordPress.org on the package as it is released: the build without what [`.distignore`](.distignore) lists |
+| **CI / End-to-end tests** | `npm run test:e2e` on the latest WordPress and on the oldest supported WordPress and PHP |
+| **CodeQL** | Security analysis of the TypeScript, the JavaScript and the workflows. It also runs every week. The alerts are in **Security > Code scanning**, and a new one fails the check of the pull request |
+
+[Dependabot](.github/dependabot.yml) opens pull requests with the updates of the npm packages, of the Composer packages and of the GitHub Actions every week and labels them. They pass the same checks, so an update with green checks can be merged without running anything locally.
 
 ## Release
 

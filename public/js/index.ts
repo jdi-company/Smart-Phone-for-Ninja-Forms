@@ -74,7 +74,7 @@ function create (model: FieldModel, element: ParentNode): void {
 
   const hidden = element.querySelector<HTMLInputElement>('input[type="hidden"]')
   // The number can be built only when the phone utilities are loaded.
-  const field: PhoneField = new PhoneField(model, input, hidden, stateOf(model), () => remember(model, field))
+  const field: PhoneField = new PhoneField(model, input, hidden, stateOf(model), () => { remember(model, field) })
 
   fields.set(model, field)
   live.add(field)
@@ -99,7 +99,7 @@ function createRendered (): void {
 
   for (const form of forms?.models ?? []) {
     for (const model of form.get('fields')?.models ?? []) {
-      const element = document.getElementById(`nf-field-${model.get('id')}`)?.closest('.nf-field-element')
+      const element = document.getElementById(`nf-field-${String(model.get('id'))}`)?.closest('.nf-field-element')
 
       if (model.get('type') === FIELD_TYPE && element && !fields.has(model)) {
         create(model, element)

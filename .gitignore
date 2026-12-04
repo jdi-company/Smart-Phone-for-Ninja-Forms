@@ -6,3 +6,5 @@
 /dev/matrix.json
 /test-results/
 /playwright-report/
+/vendor/
+/build/

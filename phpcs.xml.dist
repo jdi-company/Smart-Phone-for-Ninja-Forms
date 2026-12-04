@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<ruleset name="Smart Phone Addon for Ninja Forms">
+	<description>WordPress Coding Standards and PHP compatibility of the plugin.</description>
+
+	<!-- The PHP of the plugin and of its development scripts. -->
+	<file>.</file>
+	<exclude-pattern type="relative">^vendor/*</exclude-pattern>
+	<exclude-pattern type="relative">^node_modules/*</exclude-pattern>
+	<exclude-pattern type="relative">^dist/*</exclude-pattern>
+	<exclude-pattern type="relative">^test-results/*</exclude-pattern>
+	<exclude-pattern type="relative">^playwright-report/*</exclude-pattern>
+	<exclude-pattern type="relative">^\.claude/*</exclude-pattern>
+	<!-- Declarations of Ninja Forms for PHPStan, not code of the plugin. -->
+	<exclude-pattern type="relative">^dev/stubs/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="parallel" value="8"/>
+	<arg value="sp"/>
+
+	<!-- The oldest supported versions: "Requires at least" and "Requires PHP" of the plugin. -->
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="ninja-forms-spn-addon"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="ninja_forms_spn_addon"/>
+				<element value="spn_field"/>
+				<element value="spn_dev"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- The field class overrides the properties of Ninja Forms, which are named this way. -->
+	<rule ref="PSR2.Classes.PropertyDeclaration.Underscore">
+		<exclude-pattern>admin/ninja-forms-fields/class-spn-field\.php</exclude-pattern>
+	</rule>
+
+	<!-- A template of the form builder, named as the templates of Ninja Forms are. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>admin/ninja-forms-builder-templates/templates/*</exclude-pattern>
+	</rule>
+</ruleset>

@@ -11,7 +11,6 @@ export interface FieldModel {
   cid: string
   get(name: 'id'): number | string
   get(name: 'type'): string
-  get(name: 'value'): unknown
   get(name: string): unknown
   set(name: string, value: unknown): void
 }
@@ -23,7 +22,7 @@ export interface Collection<Model> {
 
 /** A form: a Backbone model with the collection of its fields. */
 export interface FormModel {
-  get(name: 'fields'): Collection<FieldModel>
+  get(name: 'fields'): Collection<FieldModel> | undefined
 }
 
 /** The rendered element of a field: a Marionette view. */

@@ -1,8 +1,14 @@
 name: "CI"
 
-# Checks every pull request and every push to main:
-# the code style (npm run lint), the production build and the end-to-end tests
-# on the latest and on the oldest supported WordPress.
+# The quality gate of every pull request (the ones of Dependabot too) and of
+# every push to main:
+# - JavaScript and TypeScript: code style, ESLint with security rules, types,
+#   unit tests and the production build;
+# - PHP: WordPress Coding Standards with PHP compatibility (PHPCS) and
+#   static analysis (PHPStan);
+# - Plugin Check of WordPress.org on the package as it is released;
+# - end-to-end tests on the latest and on the oldest supported WordPress.
+# The security analysis (CodeQL) is in codeql.yml.
 
 on:
   pull_request:
@@ -38,6 +44,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: Build
         run: |
           npm run build
@@ -47,6 +56,67 @@ jobs:
               exit 1
             fi
           done
+
+  php:
+    name: PHP checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The tools run on a current PHP. The oldest supported one is what they
+      # check the code against: see phpcs.xml.dist and phpstan.neon.dist.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPCS
+        run: composer phpcs
+
+      - name: PHPStan
+        run: composer phpstan
+
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The same files the release puts on WordPress.org: the build without
+      # what .distignore lists. The folder is named as the plugin is.
+      - name: Build the package
+        run: |
+          npm run build
+          mkdir -p build/smart-phone-addon-for-ninja-forms
+          rsync -rc --exclude-from=.distignore ./ build/smart-phone-addon-for-ninja-forms/
+
+      # Ninja Forms, which the plugin requires, comes from .wp-env.json.
+      - name: Run Plugin Check
+        uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: ./build/smart-phone-addon-for-ninja-forms
+          # The text domain of the plugin is not its slug yet. Remove when it is.
+          ignore-codes: 'WordPress.WP.I18n.TextDomainMismatch,textdomain_mismatch,PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound'
 
   e2e:
     name: End-to-end tests (WordPress ${{ matrix.wp }})

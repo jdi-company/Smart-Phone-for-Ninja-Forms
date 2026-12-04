@@ -16,6 +16,8 @@ declare global {
 }
 
 if (typeof window.nfSpnAddonDistUrl === 'string' && window.nfSpnAddonDistUrl !== '') {
+  // Read by the code webpack adds to the script, not by ours.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   __webpack_public_path__ = window.nfSpnAddonDistUrl
 }
 

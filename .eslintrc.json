@@ -1,0 +1,46 @@
+{
+  "root": true,
+  "ignorePatterns": ["*", "!public", "!public/js", "!public/js/**", "!admin", "!admin/js", "!admin/js/**"],
+  "overrides": [
+    {
+      "files": ["*.ts"],
+      "parser": "@typescript-eslint/parser",
+      "parserOptions": {
+        "project": "./tsconfig.json"
+      },
+      "plugins": ["@typescript-eslint"],
+      "extends": [
+        "eslint:recommended",
+        "plugin:@typescript-eslint/strict-type-checked"
+      ],
+      "rules": {
+        "no-eval": "error",
+        "no-new-func": "error",
+        "no-script-url": "error",
+        "@typescript-eslint/no-implied-eval": "error",
+        "@typescript-eslint/no-explicit-any": "error",
+        "eqeqeq": ["error", "always", { "null": "ignore" }],
+        "no-restricted-properties": [
+          "error",
+          { "object": "document", "property": "write", "message": "document.write() runs the HTML it is given." },
+          { "object": "document", "property": "writeln", "message": "document.writeln() runs the HTML it is given." }
+        ],
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "AssignmentExpression[left.type='MemberExpression'][left.property.name=/^(innerHTML|outerHTML|srcdoc)$/]",
+            "message": "Do not assign HTML as a string: use textContent or create the elements."
+          },
+          {
+            "selector": "CallExpression[callee.property.name=/^(insertAdjacentHTML|createContextualFragment|setHTMLUnsafe|parseFromString)$/]",
+            "message": "Do not build the page from an HTML string: use textContent or create the elements."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='html'][arguments.length>0]",
+            "message": "Do not set HTML with jQuery: use text() or create the elements."
+          }
+        ]
+      }
+    }
+  ]
+}

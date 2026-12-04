@@ -1,0 +1,14 @@
+# Static analysis of the PHP of the plugin: "composer phpstan".
+#
+# WordPress is known from szepeviktor/phpstan-wordpress (loaded by
+# phpstan/extension-installer), Ninja Forms from dev/stubs/ninja-forms.php.
+parameters:
+	level: 9
+	# The oldest supported PHP: "Requires PHP" of the plugin.
+	phpVersion: 70400
+	paths:
+		- ninja-forms-spn-addon.php
+		- includes
+		- admin
+	scanFiles:
+		- dev/stubs/ninja-forms.php

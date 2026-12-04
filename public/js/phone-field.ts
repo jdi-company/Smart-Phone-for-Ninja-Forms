@@ -10,6 +10,7 @@ import type { Iti } from 'intl-tel-input'
 import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
+import { buildNumber } from './number'
 import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
 
@@ -131,19 +132,14 @@ export class PhoneField {
   }
 
   /**
-   * The phone number to submit.
-   *
-   * It is built by the library itself, so a dial code typed by the visitor
-   * (or put there by the browser autofill) is never added a second time.
+   * The phone number to submit: see buildNumber().
    *
    * @returns The number, or null when it can't be built: the library is not
    *   initialized or its utilities are not loaded. Ninja Forms then submits
    *   what is typed.
    */
   number (): string | null {
-    const value = this.input.value.trim()
-
-    if (value === '') {
+    if (this.input.value.trim() === '') {
       return ''
     }
 
@@ -151,36 +147,13 @@ export class PhoneField {
       return null
     }
 
-    const dialCode = this.iti.getSelectedCountry()?.dialCode
-    const withoutCode = isOn(this.input.dataset.excludeCountryCodeFromSubmission)
-
-    if (!utilsReady()) {
-      // The dial code is shown next to the input, not typed: without it the
-      // submitted number would lose its country.
-      const separate = isOn(this.input.dataset.separateDialCode) && !withoutCode && !value.startsWith('+')
-
-      return separate && dialCode ? '+' + dialCode + value.replace(/\D/g, '') : null
-    }
-
-    let number = this.iti.getNumber()
-
-    if (!number) {
-      // The library could not format the number.
-      const digits = value.replace(/[^\d+]/g, '')
-
-      number = digits.startsWith('+') || !dialCode ? digits : '+' + dialCode + digits
-    }
-
-    if (!withoutCode) {
-      return number
-    }
-
-    // Keep the number as it was typed, only without the formatting and the dial code.
-    if (!value.startsWith('+')) {
-      return value.replace(/\D/g, '')
-    }
-
-    return dialCode && number.startsWith('+' + dialCode) ? number.slice(dialCode.length + 1) : number
+    return buildNumber({
+      typed: this.input.value,
+      dialCode: this.iti.getSelectedCountry()?.dialCode,
+      formatted: utilsReady() ? this.iti.getNumber() : null,
+      withoutCode: isOn(this.input.dataset.excludeCountryCodeFromSubmission),
+      separateDialCode: isOn(this.input.dataset.separateDialCode)
+    })
   }
 
   /**
@@ -213,7 +186,7 @@ export class PhoneField {
 
     try {
       this.iti?.destroy()
-    } catch (error) {
+    } catch {
       // The input is already out of the page: nothing to clean up.
     }
 
@@ -264,7 +237,10 @@ export class PhoneField {
       return
     }
 
-    if (!/^\d{7,15}$/.test(digits) || digits !== String(this.model.get('default') ?? '')) {
+    const byDefault = this.model.get('default')
+    const saved = typeof byDefault === 'string' || typeof byDefault === 'number' ? String(byDefault) : ''
+
+    if (!/^\d{7,15}$/.test(digits) || digits !== saved) {
       return
     }
 
