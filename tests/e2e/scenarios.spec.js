@@ -868,6 +868,8 @@ test.describe('fields saved by 1.4.0', () => {
 
     const field = phoneField(page, 2)
 
+    // The example is there when the field has been in view.
+    await field.input.scrollIntoViewIfNeeded()
     await expect(field.input).toHaveAttribute('placeholder', /\d{3}/)
     await field.type('5x0y1')
     await expect(field.input).toHaveValue(/^[\d ()+-]+$/)

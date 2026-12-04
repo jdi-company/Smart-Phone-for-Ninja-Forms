@@ -110,7 +110,10 @@ for (const [slug, form] of Object.entries(forms)) {
         // Only the own text is shown, and there is none.
         await expect(field.input).not.toHaveAttribute('placeholder', /\d/)
       } else {
-        // An example number of the selected country.
+        // An example number of the selected country. It is there when the
+        // phone utilities are loaded, which waits for the field to be in view:
+        // the menu of the theme can be long enough to push it out.
+        await field.input.scrollIntoViewIfNeeded()
         await expect(field.input).toHaveAttribute('placeholder', /\d{3}/)
       }
 

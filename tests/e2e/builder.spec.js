@@ -58,19 +58,27 @@ async function openBuilder (page, slug = 'spn-builder', index = 0) {
 
   const formId = await page.evaluate(() => window.nfForms[0].id)
 
-  // The login leads straight to the builder: the dashboard is not needed,
-  // and its load depends on what the tests do not control.
-  const builder = new URL(`/wp-admin/admin.php?page=ninja-forms&form_id=${formId}`, page.url()).href
+  const signedIn = (await page.context().cookies()).some(cookie => cookie.name.startsWith('wordpress_logged_in'))
 
-  await page.goto(`/wp-login.php?redirect_to=${encodeURIComponent(builder)}`)
-  await page.locator('#user_login').fill(process.env.WP_USERNAME || 'admin')
-  await page.locator('#user_pass').fill(process.env.WP_PASSWORD || 'password')
+  // Not through the form of the login page: its script empties the password
+  // 200 ms after the page is loaded, which can be after the test has typed it.
+  if (!signedIn) {
+    const response = await page.request.post('/wp-login.php', {
+      form: {
+        log: process.env.WP_USERNAME || 'admin',
+        pwd: process.env.WP_PASSWORD || 'password'
+      },
+      // The dashboard it leads to is not needed.
+      maxRedirects: 0
+    })
+
+    // A refused login is the login page again, not a redirect.
+    expect(response.status(), 'the administrator is logged in').toBe(302)
+  }
 
   page.on('pageerror', error => errors.push(error.message))
 
-  await page.locator('#wp-submit').click()
-  // By the path: the address of the login page names the builder too.
-  await page.waitForURL(url => url.pathname.endsWith('/wp-admin/admin.php'))
+  await page.goto(`/wp-admin/admin.php?page=ninja-forms&form_id=${formId}`)
   await openFieldSettings(page, index)
 
   return errors
