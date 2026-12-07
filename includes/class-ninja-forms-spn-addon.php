@@ -181,7 +181,8 @@ class Ninja_Forms_Spn_Addon {
 		$dist_url = plugin_dir_url( $this->file ) . 'dist/';
 
 		wp_enqueue_style( self::HANDLE, $dist_url . 'admin.css', array(), $asset['version'] );
-		wp_enqueue_script( self::HANDLE, $dist_url . 'admin.js', $asset['dependencies'], $asset['version'], true );
+		// "Country Order" tells a screen reader what was moved.
+		wp_enqueue_script( self::HANDLE, $dist_url . 'admin.js', array_merge( array( 'wp-a11y' ), $asset['dependencies'] ), $asset['version'], true );
 	}
 
 	/**

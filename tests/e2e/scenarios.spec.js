@@ -1231,6 +1231,54 @@ test.describe('language of the country list', () => {
     expect(files).toEqual(['de'])
   })
 
+  test('the countries are sorted as the language of the page does it, not the one of the browser', async ({ page }) => {
+    await openPage(page, 'spn-default', { query: '?spn_locale=sv-SE' })
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+
+    // Swedish: "Å" and "Ö" come after "Z". The browser of the tests is English.
+    const order = await field.countries()
+    const place = code => order.indexOf(code)
+
+    expect(place('al')).toBeLessThan(place('zm'))
+    expect(place('zm')).toBeLessThan(place('ax'))
+    expect(place('ax')).toBeLessThan(place('at'))
+    expect(order).toHaveLength(new Set(order).size)
+  })
+
+  test('a page written from right to left by its styles has the list of a right-to-left page', async ({ page }) => {
+    // The direction comes from the styles, there is no "dir" attribute.
+    await page.addInitScript(() => {
+      const add = () => {
+        if (!document.documentElement || document.getElementById('spn-test-rtl')) {
+          return
+        }
+
+        const style = document.createElement('style')
+
+        style.id = 'spn-test-rtl'
+        style.textContent = 'body { direction: rtl; }'
+        document.documentElement.append(style)
+      }
+
+      new MutationObserver(add).observe(document, { childList: true })
+      add()
+    })
+
+    await openPage(page, 'spn-default')
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+    await expect(page.locator('html')).not.toHaveAttribute('dir', 'rtl')
+    // The library keeps the number itself from left to right on such a page.
+    await expect(field.container.locator('.iti')).toHaveAttribute('dir', 'ltr')
+    await field.selected.click()
+    await expect(field.container.locator('.iti__country-selector')).toHaveAttribute('dir', 'rtl')
+  })
+
   test('a field rendered again while the texts load is the one that works', async ({ page }) => {
     let release
     const held = new Promise(resolve => { release = resolve })

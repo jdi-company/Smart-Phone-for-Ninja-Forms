@@ -354,14 +354,21 @@ test('"Country Order" is put in order in the builder and kept on the front end',
   await expect(page.locator('#nf-drawer .spn-country-order__item[data-code="ua"] button[data-action="up"]')).toBeDisabled()
   await expect(page.locator('#nf-drawer .spn-country-order__item[data-code="de"] button[data-action="down"]')).toBeDisabled()
 
+  // A screen reader is told what has changed: the list itself is rendered again.
+  const spoken = page.locator('#a11y-speak-polite')
+
   await order.press(page, 'de', 'up')
   await expect.poll(() => order.codes(page)).toEqual(['ua', 'de', 'pl'])
+  await expect(spoken).toContainText(/Germany.* moved to position 2 of 3/)
   await order.press(page, 'ua', 'down')
   await expect.poll(() => order.codes(page)).toEqual(['de', 'ua', 'pl'])
+  await expect(spoken).toContainText(/Ukraine.* moved to position 2 of 3/)
   await order.press(page, 'ua', 'remove')
   await expect.poll(() => order.codes(page)).toEqual(['de', 'pl'])
+  await expect(spoken).toContainText(/Ukraine.* removed/)
   await order.add(page, 'fr')
   await expect.poll(() => order.shown(page)).toEqual(['de', 'pl', 'fr'])
+  await expect(spoken).toContainText(/France.* added, position 3 of 3/)
 
   // The order is the same when the field is opened again.
   await closeDrawer(page)

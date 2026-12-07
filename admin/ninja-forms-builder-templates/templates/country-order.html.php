@@ -21,6 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		data-label-up="<?php esc_attr_e( 'Move up', 'ninja-forms-spn-addon' ); ?>"
 		data-label-down="<?php esc_attr_e( 'Move down', 'ninja-forms-spn-addon' ); ?>"
 		data-label-remove="<?php esc_attr_e( 'Remove', 'ninja-forms-spn-addon' ); ?>"
+		<?php /* translators: read by a screen reader. 1: name of a country, 2: its place in the list, 3: number of the countries in the list. */ ?>
+		data-text-added="<?php esc_attr_e( '%1$s added, position %2$d of %3$d', 'ninja-forms-spn-addon' ); ?>"
+		<?php /* translators: read by a screen reader. 1: name of a country, 2: its new place in the list, 3: number of the countries in the list. */ ?>
+		data-text-moved="<?php esc_attr_e( '%1$s moved to position %2$d of %3$d', 'ninja-forms-spn-addon' ); ?>"
+		<?php /* translators: read by a screen reader. %1$s: name of a country. */ ?>
+		data-text-removed="<?php esc_attr_e( '%1$s removed', 'ninja-forms-spn-addon' ); ?>"
 	>
 		<label for="{{{ data.name }}}-add">{{{ data.label }}} {{{ data.renderTooltip() }}}</label>
 		<input type="hidden" id="{{{ data.name }}}" class="setting" value="{{{ _.escape( _.isArray( data.value ) ? data.value.join( ',' ) : ( data.value || '' ) ) }}}">

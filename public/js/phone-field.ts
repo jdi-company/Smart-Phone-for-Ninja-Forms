@@ -10,8 +10,9 @@ import type { Iti, NumberType, SomeOptions } from 'intl-tel-input'
 import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
-import { countryNameLocale, textsOf } from './locale'
+import { countryNameLocale, languageOf, textsOf } from './locale'
 import { buildNumber, refusedCountry, toNumberFormat } from './number'
+import { orderByName } from './order'
 import type { NumberCountry, NumberFormat } from './number'
 import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
@@ -80,6 +81,31 @@ function placeholderAndTypes (data: DOMStringMap): SomeOptions {
   return options
 }
 
+/**
+ * Tell the library that the field is on a page written from right to left.
+ *
+ * The library looks for it once, when the field is created, and only in the
+ * "dir" attributes above the input. It finds none when the direction is set
+ * by the styles of the theme, or when Ninja Forms renders the field before it
+ * puts the form on the page (a popup, a form loaded later): the attribute is
+ * then given to the element of the field itself.
+ */
+function markDirection (input: HTMLInputElement): void {
+  const parent = input.parentElement
+
+  if (!parent || input.closest('[dir=rtl]')) {
+    return
+  }
+
+  // Out of the page an element has no direction of its own yet: unless it
+  // is given one, it gets the direction of the page.
+  const from = input.isConnected ? parent : input.closest('[dir]') ? null : (document.body as HTMLElement | null) ?? document.documentElement
+
+  if (from && getComputedStyle(from).direction === 'rtl') {
+    parent.setAttribute('dir', 'rtl')
+  }
+}
+
 export class PhoneField {
   private iti: Iti | null = null
   /** Stops waiting for the moment the phone utilities are needed. */
@@ -117,6 +143,7 @@ export class PhoneField {
     const preferred = onlyKnown(parseList(data.countryOrder))
     const country = initialCountry(this.state.country ?? data.defaultCountry, allowed, preferred)
     const texts = textsOf(data.locale)
+    const nameLocale = countryNameLocale(data.locale)
 
     this.offered = allowed.codes
     this.excluded = parseList(data.excludeCountries)
@@ -127,9 +154,12 @@ export class PhoneField {
     }
 
     try {
+      markDirection(this.input)
+
       this.iti = intlTelInput(this.input, {
         initialCountry: country,
-        countryOrder: preferred,
+        // Every country: the names are sorted as the language of the page does it.
+        countryOrder: orderByName(allowed.codes, preferred, nameLocale, texts?.countryNames, languageOf(data.locale)),
         // "Exclude Countries" is already applied to the list.
         onlyCountries: allowed.codes.length < knownCountries().length ? allowed.codes : [],
         countrySelectorMode: isOn(data.allowDropdown) ? 'AUTO' : 'OFF',
@@ -140,7 +170,7 @@ export class PhoneField {
         // Only digits and a leading plus can be typed, up to the longest number of the country.
         strictMode: data.strictMode === undefined || isOn(data.strictMode),
         // The names of the countries, which the search looks in, and the texts of the list.
-        countryNameLocale: countryNameLocale(data.locale),
+        countryNameLocale: nameLocale,
         ...(texts ? { uiTranslations: texts } : {}),
         ...placeholderAndTypes(data)
       })
@@ -321,6 +351,14 @@ export class PhoneField {
 
   /** The name of a country in the language of the page. */
   private nameOf (country: NumberCountry): string {
+    // The name the list shows: the texts of some languages bring their own.
+    const bundled = textsOf(this.input.dataset.locale)?.countryNames as Partial<Record<string, string>> | undefined
+    const name = bundled?.[country.iso2]
+
+    if (name) {
+      return name
+    }
+
     try {
       const names = new Intl.DisplayNames([countryNameLocale(this.input.dataset.locale)], { type: 'region' })
 

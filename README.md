@@ -23,9 +23,9 @@ In the **Restrictions** section:
 | **Allow IP Lookup** | Selects the country of the visitor by their IP address (ipinfo.io). **IP Lookup API Key** [raises the limit of the lookups](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup) |
 | **Show Selected Dial Code** | Shows the dial code of the country next to the selected flag |
 | **Default Country** | The country that is selected at first |
-| **Country Order** | The countries at the top of the list, in the order you set with the arrows. The other ones follow alphabetically |
+| **Country Order** | The countries at the top of the list, in the order you set with the arrows. The other ones follow alphabetically, as the language of the page orders them |
 | **Only Countries** | The list has only these countries. "European countries" is a ready choice. A number with a country code that none of them has is not accepted |
-| **Exclude Countries** | The list has every country except these. A number of an excluded country is not accepted: the visitor sees an error that names the country. Countries that share a country code (`+1`: the US, Canada and others) are told apart by the area code. The server checks it too, for a number submitted with its country code |
+| **Exclude Countries** | The list has every country except these. A number of an excluded country is not accepted: the visitor sees an error that names the country. Countries that share a country code (`+1`: the US, Canada and others) are told apart by the area code. An area code the plugin does not know yet (a new one) counts as a code of the main country of the country code, the US for `+1`: keep the plugin up to date. The server checks it too, for a number submitted with its country code |
 | **Allow Dropdown** | Without it the country can't be changed: the flag is only a mark of the country |
 | **National Mode** | Visitors type a national number and don't have to think about the dial code |
 | **Format On Display** | Shows a number that is already in the field (a default value) with spaces |

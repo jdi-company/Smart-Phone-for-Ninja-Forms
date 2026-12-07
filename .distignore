@@ -37,5 +37,6 @@
 /public/js
 /public/scss
 
-# Documentation of the repository
+# Documentation of the repository: WordPress.org reads README.txt
 /docs
+/README.md

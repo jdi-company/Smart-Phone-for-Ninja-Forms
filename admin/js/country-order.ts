@@ -20,6 +20,34 @@ interface Parts {
   confirm: HTMLButtonElement
 }
 
+/** The part of WordPress that reads a message to a screen reader. */
+declare const wp: { a11y?: { speak?: (message: string, ariaLive?: 'polite' | 'assertive') => void } } | undefined
+
+/**
+ * Tell a screen reader what has changed: the list is rendered again, and
+ * the focus alone does not say where the country is now.
+ *
+ * @param text   The text of the template, with the placeholders of sprintf().
+ * @param values What to put instead of "%1$s", "%2$d" (or "%s", "%d") and so on, in their order.
+ */
+function announce (text: string, ...values: Array<string | number>): void {
+  let next = 0
+  // A translation can number the placeholders ("%1$s") or not ("%s").
+  const message = text.replace(/%(?:(\d)\$)?[sd]/g, (placeholder, number: string | undefined) => {
+    const index = number === undefined ? next++ : Number(number) - 1
+
+    return String(values[index] ?? placeholder)
+  })
+
+  try {
+    if (typeof wp !== 'undefined') {
+      wp.a11y?.speak?.(message, 'polite')
+    }
+  } catch {
+    // The setting works without the announcement.
+  }
+}
+
 function partsOf (element: ParentNode): Parts | null {
   const root = element.querySelector<HTMLElement>('.spn-country-order')
   const value = root?.querySelector<HTMLInputElement>('input.setting')
@@ -123,7 +151,10 @@ export function bindOrder (element: ParentNode): void {
     const code = parts.add.value
 
     if (code !== '' && !codes.includes(code)) {
+      const title = parts.add.selectedOptions.item(0)?.text ?? code
+
       save(parts, [...codes, code])
+      announce(parts.root.dataset.textAdded ?? '%1$s added, position %2$d of %3$d', title, codes.length + 1, codes.length + 1)
       // The next country is added from the same place.
       parts.add.focus()
     }
@@ -148,6 +179,8 @@ export function bindOrder (element: ParentNode): void {
     }
 
     const action = target.dataset.action
+    const title = target.closest('li')?.querySelector('.spn-country-order__name')?.textContent ?? code ?? ''
+    const texts = parts.root.dataset
     const other = action === 'up' ? index - 1 : index + 1
 
     if (action === 'remove') {
@@ -159,6 +192,12 @@ export function bindOrder (element: ParentNode): void {
     }
 
     save(parts, codes)
+
+    if (action === 'remove') {
+      announce(texts.textRemoved ?? '%1$s removed', title)
+    } else {
+      announce(texts.textMoved ?? '%1$s moved to position %2$d of %3$d', title, other + 1, codes.length)
+    }
 
     // The list is rendered again: keep the keyboard where it was. A country
     // that has reached the top or the bottom can only go back, and a removed
