@@ -92,6 +92,8 @@ export class PhoneField {
   private offered: readonly Iso2[] = []
   /** "Exclude Countries". */
   private excluded: readonly string[] = []
+  /** "Default Country", when the field offers it: the country of the national numbers. */
+  private home: string | undefined
 
   constructor (
     private readonly model: FieldModel,
@@ -118,6 +120,7 @@ export class PhoneField {
 
     this.offered = allowed.codes
     this.excluded = parseList(data.excludeCountries)
+    this.home = allowed.codes.find(code => code === data.defaultCountry?.trim().toLowerCase())
 
     if (data.placeholderType === 'none') {
       this.input.removeAttribute('placeholder')
@@ -212,14 +215,19 @@ export class PhoneField {
     // A page cached before 2.0.0 has the setting that "digits" has replaced.
     const format = isOn(this.input.dataset.excludeCountryCodeFromSubmission) ? 'digits' : toNumberFormat(this.input.dataset.numberFormat)
     const ready = utilsReady()
+    const country = this.country()
+    // The national format does not tell the country: a number of another
+    // country than the default one keeps its country code.
+    const foreign = format === 'national' && this.home !== undefined && country !== undefined && country !== this.home
 
     return buildNumber({
       typed: this.input.value,
       dialCode: this.iti.getSelectedCountry()?.dialCode,
       formatted: ready ? this.iti.getNumber() : null,
       format,
-      display: this.display(format),
-      separateDialCode: isOn(this.input.dataset.separateDialCode)
+      display: this.display(foreign ? 'international' : format),
+      separateDialCode: isOn(this.input.dataset.separateDialCode),
+      foreign
     })
   }
 

@@ -164,6 +164,35 @@ describe('the "Number Format" setting', () => {
   })
 })
 
+describe('the "national" format and a number of another country than the default one', () => {
+  /** A Polish number in a field whose default country is Ukraine. */
+  const polish = { typed: '512 345 678', dialCode: '48', formatted: '+48512345678', format: 'national', display: '+48 512 345 678', separateDialCode: false, foreign: true }
+
+  test('keeps its country code', () => {
+    assert.equal(buildNumber(polish), '+48 512 345 678')
+    assert.equal(buildNumber({ ...polish, typed: '+48 512 345 678' }), '+48 512 345 678')
+  })
+
+  test('a number the library has no format for is still whole', () => {
+    assert.equal(buildNumber({ ...polish, display: '' }), '+48512345678')
+    assert.equal(buildNumber({ ...polish, display: '', formatted: '' }), '+48512345678')
+  })
+
+  test('a number of the default country is national', () => {
+    assert.equal(buildNumber({ ...polish, display: '512 345 678', foreign: false }), '512 345 678')
+  })
+
+  test('the other formats do not change', () => {
+    assert.equal(buildNumber({ ...polish, format: 'digits', display: '' }), '512345678')
+    assert.equal(buildNumber({ ...polish, format: 'e164', display: '' }), '+48512345678')
+  })
+
+  test('the dial code next to the input is added while the utilities are not loaded', () => {
+    assert.equal(buildNumber({ ...polish, formatted: null, display: '', separateDialCode: true }), '+48512345678')
+    assert.equal(buildNumber({ ...polish, formatted: null, display: '', separateDialCode: true, foreign: false }), null)
+  })
+})
+
 describe('digits of other scripts', () => {
   const base = { dialCode: '380', separateDialCode: false }
 

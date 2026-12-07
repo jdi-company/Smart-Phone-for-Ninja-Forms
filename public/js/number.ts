@@ -13,7 +13,9 @@
  * - "national": "050 123 4567". A number the phone library does not know is
  *   left as it was typed, digits only (see NumberParts.display), or whole
  *   ("+380101234567") when it was typed with the country code. The country
- *   is not a part of this format: it suits a form for one country;
+ *   is not a part of this format, so only the numbers of the "Default
+ *   Country" are national: a number of another country keeps its country
+ *   code, "+48 512 345 678" (see NumberParts.foreign);
  * - "digits": the digits as they were typed, without the country code:
  *   "0501234567". Until 2.0.0 it was the setting "Exclude country code from
  *   the submission".
@@ -64,6 +66,12 @@ export interface NumberParts {
   display: string
   /** The setting "Show Selected Dial Code": the dial code is next to the input, not typed. */
   separateDialCode: boolean
+  /**
+   * The number is of another country than the "Default Country" of the
+   * field: the "national" format would lose its country, so it is submitted
+   * as the "international" one. Never set for a field without a default country.
+   */
+  foreign?: boolean
 }
 
 /**
@@ -77,7 +85,8 @@ export interface NumberParts {
  *   submits what is typed.
  */
 export function buildNumber (parts: NumberParts): string | null {
-  const { dialCode, format, separateDialCode } = parts
+  const { dialCode, separateDialCode } = parts
+  const format = parts.format === 'national' && parts.foreign ? 'international' : parts.format
   const value = toAsciiDigits(parts.typed).trim()
   const formatted = parts.formatted === null ? null : toAsciiDigits(parts.formatted)
   const display = toAsciiDigits(parts.display)

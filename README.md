@@ -38,7 +38,7 @@ In the **Advanced** section:
 
 | Setting | What it does |
 | --- | --- |
-| **Number Format** | How the number is submitted and saved: E.164 `+380501234567` (default), international `+380 50 123 4567`, national `050 123 4567`, or the digits without the country code `0501234567`. The national format and the digits do not tell the country of the number: they suit a form for one country |
+| **Number Format** | How the number is submitted and saved: E.164 `+380501234567` (default), international `+380 50 123 4567`, national `050 123 4567`, or the digits without the country code `0501234567`. In the national format only the numbers of the **Default Country** are national: a number of another country keeps its country code, `+48 512 345 678` (when the field has no default country, or does not offer it, every number is national). The digits do not tell the country of the number: they suit a form for one country |
 | **Error: ...** | The texts of the five validation errors: an invalid number, a too short one, a too long one, an invalid country code, a number of a country the field does not accept (**Exclude Countries**, **Only Countries**; `{country}` in this text is replaced with the name of the country). An empty one uses the default text, which is translated to the language of the site |
 
 The names of the countries, the search and the other texts of the list follow the language of the site (of the visitor, when a multilingual plugin switches it). The `ninja_forms_spn_addon_locale` filter changes it: return a BCP 47 tag such as `uk` or `pt-BR`.

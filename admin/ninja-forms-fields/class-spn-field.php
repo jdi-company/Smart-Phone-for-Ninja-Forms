@@ -718,7 +718,7 @@ class SPN_Field extends NF_Fields_Phone {
 					'value' => 'digits',
 				),
 			),
-			'help'    => esc_html__( 'How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. The national format and the digits do not tell the country of the number: they suit a form for one country.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. In the national format only the numbers of the Default Country are national: a number of another country keeps its country code (+48 512 345 678). The digits do not tell the country of the number: they suit a form for one country.', 'ninja-forms-spn-addon' ),
 			'value'   => 'e164',
 		);
 

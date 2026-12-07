@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T16:09:32+00:00\n"
+"POT-Creation-Date: 2026-12-07T16:37:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ninja-forms-spn-addon\n"
@@ -289,7 +289,7 @@ msgid "Without the country code, digits only: 0501234567"
 msgstr ""
 
 #: admin/ninja-forms-fields/class-spn-field.php:721
-msgid "How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. The national format and the digits do not tell the country of the number: they suit a form for one country."
+msgid "How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. In the national format only the numbers of the Default Country are national: a number of another country keeps its country code (+48 512 345 678). The digits do not tell the country of the number: they suit a form for one country."
 msgstr ""
 
 #: admin/ninja-forms-fields/class-spn-field.php:731

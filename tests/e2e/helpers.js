@@ -319,8 +319,12 @@ function expectSubmitted (value, settings, country, typed, kind = 'valid') {
   const e164 = kind === 'possible' ? sample.possibleE164 : sample.e164
   const national = kind === 'possible' ? sample.possibleNational : sample.national
   const digits = text => String(text).replace(/\D/g, '')
+  // The national format is for the numbers of the "Default Country", when
+  // the field offers it: a number of another country keeps its country code.
+  const home = expectedState({ ...settings, allow_ip_lookup: 0 }).allowed.includes(settings.default_country) ? settings.default_country : null
+  const format = numberFormat(settings)
 
-  switch (numberFormat(settings)) {
+  switch (format === 'national' && home && country !== home ? 'international' : format) {
     case 'digits':
       // Without the country code the number stays as it was typed.
       expect(value).toBe(typed.startsWith('+') ? e164.slice(sample.dialCode.length + 1) : typed)

@@ -993,6 +993,36 @@ test.describe('options added in 2.0.0', () => {
     await expect(field.error).toHaveText('The number is too long')
   })
 
+  test('the national format keeps the country code of a number of another country', async ({ page }) => {
+    /** Submit a number typed into the field of the national format. */
+    const submitted = async (number, country) => {
+      await openPage(page, 'spn-options')
+
+      const field = phoneField(page, FIELDS.national)
+
+      if (country) {
+        await field.selectCountry(country)
+      }
+
+      await field.type(number)
+
+      const { values, response } = await submitForm(page)
+
+      // The server accepts both.
+      expect(response.errors).toEqual([])
+
+      return values[await field.id()]
+    }
+
+    // The default country: Ukraine.
+    expect(await submitted(SAMPLES.ua.national)).toBe('050 123 4567')
+    expect(await submitted(SAMPLES.pl.national, 'pl')).toBe('+48 512 345 678')
+    // Typed with the country code: the library selects the country.
+    expect(await submitted(SAMPLES.pl.e164)).toBe('+48 512 345 678')
+    // A number the library has no format for.
+    expect((await submitted(SAMPLES.pl.possibleNational, 'pl')).replace(/ /g, '')).toBe(SAMPLES.pl.possibleE164)
+  })
+
   test('a number of an excluded country is not accepted, with the text of the form', async ({ page }) => {
     const { submits } = await openPage(page, 'spn-options')
     const field = phoneField(page, FIELDS.errors)
