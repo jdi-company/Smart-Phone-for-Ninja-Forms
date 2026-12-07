@@ -332,14 +332,14 @@ function expectSubmitted (value, settings, country, typed, kind = 'valid') {
       break
     case 'national':
       // "050 123 4567" or "(201) 555-0123": no country code.
-      expect(value).toMatch(/^[\d() -]+$/)
+      expect(value).toMatch(kind === 'possible' ? /^\+?[\d() -]+$/ : /^[\d() -]+$/)
 
       if (kind === 'possible') {
         // The library formats such a number when it knows its range (of
         // another kind of numbers). It has no format for the other ones:
-        // they stay as they were typed, without the country code. Either
-        // way no digit of the number is lost.
-        expect(typed.startsWith('+') ? [digits(national), e164.slice(sample.dialCode.length + 1)] : [typed]).toContain(digits(value))
+        // they stay as they were typed, and whole when they were typed with
+        // the country code. Either way no digit of the number is lost.
+        expect(typed.startsWith('+') ? [digits(national), digits(e164)] : [typed]).toContain(digits(value))
       } else {
         expect(digits(value)).toBe(digits(national))
       }
@@ -349,7 +349,24 @@ function expectSubmitted (value, settings, country, typed, kind = 'valid') {
   }
 }
 
+/**
+ * Do what makes the page load the phone utilities (open it, bring a field
+ * into view) and wait until the fields have used them: the example number of
+ * a placeholder is there only after that.
+ */
+async function withUtils (page, action) {
+  const loaded = page.waitForResponse(/\/dist\/utils\.js/)
+  const result = await action()
+
+  await (await loaded).finished()
+  // The fields are told right after the file has run.
+  await page.waitForTimeout(200)
+
+  return result
+}
+
 module.exports = {
+  withUtils,
   ALL_COUNTRIES,
   EUROPEAN_COUNTRIES,
   SAMPLES,

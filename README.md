@@ -32,13 +32,13 @@ In the **Restrictions** section:
 | **Validation Type** | Practical checks the length of the number, Precise checks it against the rules of every country and area code. These rules change every month, so keep the plugin up to date with Precise |
 | **Strict Mode** | Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has. On by default |
 | **Placeholder** | An example number of the selected country (default), only the "Placeholder" text of the field, or nothing |
-| **Valid Number Types** | Which kinds of numbers the validation accepts: mobile and fixed line by default; toll free, premium rate, VoIP and others can be added. With nothing selected a number of any kind is accepted |
+| **Valid Number Types** | Which kinds of numbers the validation accepts: mobile and fixed line by default; toll free, premium rate, VoIP and others can be added. With nothing selected a number of any kind is accepted. The kinds are told apart by the **Precise** validation: the practical one checks only the length |
 
 In the **Advanced** section:
 
 | Setting | What it does |
 | --- | --- |
-| **Number Format** | How the number is submitted and saved: E.164 `+380501234567` (default), international `+380 50 123 4567`, national `050 123 4567`, or the digits without the country code `0501234567` |
+| **Number Format** | How the number is submitted and saved: E.164 `+380501234567` (default), international `+380 50 123 4567`, national `050 123 4567`, or the digits without the country code `0501234567`. The national format and the digits do not tell the country of the number: they suit a form for one country |
 | **Error: ...** | The texts of the four validation errors: an invalid number, a too short one, a too long one, an invalid country code. An empty one uses the default text, which is translated to the language of the site |
 
 The names of the countries, the search and the other texts of the list follow the language of the site (of the visitor, when a multilingual plugin switches it). The `ninja_forms_spn_addon_locale` filter changes it: return a BCP 47 tag such as `uk` or `pt-BR`.
@@ -47,7 +47,7 @@ The number is also checked on the server. The `ninja_forms_spn_addon_is_valid_nu
 
 ### Fields saved by version 1.x
 
-A form made with an older version keeps working without being saved again: "Preferred Countries" is read as **Country Order**, and "Exclude country code from the submission" as the **Number Format** without the country code. When such a form is opened in the builder, the values are moved to the new settings.
+A form made with an older version keeps working without being saved again: "Preferred Countries" is read as **Country Order**, and "Exclude country code from the submission" as the **Number Format** without the country code. When such a form is opened in the builder, the values are moved to the new settings and saved with the form: version 1.x does not read them, so after a downgrade these two settings have to be set again.
 
 ## Compatibility with Ninja Forms addons
 - Ninja Forms: OK | v3.16.2
@@ -109,7 +109,7 @@ npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
 | `admin/ninja-forms-builder-templates/templates/select-multiple.html.php` | Template of a setting with several choices in the builder |
 | `admin/ninja-forms-builder-templates/templates/country-order.html.php` | Template of the "Country Order" setting in the builder |
 
-The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`show_selected_dial_code`). A setting that is replaced keeps its old key readable: `SPN_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
+The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`). A setting that is replaced keeps its old key readable: `SPN_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
 
 `npm run make-pot` updates `languages/ninja-forms-spn-addon.pot` (the local site has to be running).
 

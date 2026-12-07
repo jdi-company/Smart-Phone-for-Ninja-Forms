@@ -3,7 +3,8 @@
  * administrator puts in order.
  *
  * The template (country-order.html.php) gives a hidden input with the value,
- * an empty list and a select with all the countries. The value is the
+ * an empty list, a select with all the countries and a button that adds the
+ * selected one. The value is the
  * country codes separated by commas; Ninja Forms saves it when the hidden
  * input reports a change.
  */
@@ -16,6 +17,7 @@ interface Parts {
   value: HTMLInputElement
   list: HTMLElement
   add: HTMLSelectElement
+  confirm: HTMLButtonElement
 }
 
 function partsOf (element: ParentNode): Parts | null {
@@ -24,7 +26,9 @@ function partsOf (element: ParentNode): Parts | null {
   const list = root?.querySelector<HTMLElement>('.spn-country-order__list')
   const add = root?.querySelector<HTMLSelectElement>('.spn-country-order__add')
 
-  return root && value && list && add ? { root, value, list, add } : null
+  const confirm = root?.querySelector<HTMLButtonElement>('.spn-country-order__confirm')
+
+  return root && value && list && add && confirm ? { root, value, list, add, confirm } : null
 }
 
 function button (label: string, action: string, text: string, disabled: boolean): HTMLButtonElement {
@@ -55,7 +59,7 @@ export function showOrder (element: ParentNode, codes: readonly string[], disabl
     return
   }
 
-  const { root, value, list, add } = parts
+  const { root, value, list, add, confirm } = parts
   const names = new Map([...add.options].map(option => [option.value, option.text]))
   const labels = root.dataset
 
@@ -84,6 +88,7 @@ export function showOrder (element: ParentNode, codes: readonly string[], disabl
   }
 
   add.value = ''
+  confirm.disabled = true
 }
 
 /** Save the new order: Ninja Forms listens to the change of the hidden input. */
@@ -107,12 +112,28 @@ export function bindOrder (element: ParentNode): void {
 
   parts.root.dataset.bound = '1'
 
+  // Not on the change of the select: typing the name of a country or
+  // pressing the arrow keys changes it on every country passed on the way.
   parts.add.addEventListener('change', () => {
+    parts.confirm.disabled = parts.add.value === ''
+  })
+
+  const add = (): void => {
     const codes = toList(parts.value.value)
     const code = parts.add.value
 
     if (code !== '' && !codes.includes(code)) {
       save(parts, [...codes, code])
+      // The next country is added from the same place.
+      parts.add.focus()
+    }
+  }
+
+  parts.confirm.addEventListener('click', add)
+  parts.add.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      add()
     }
   })
 

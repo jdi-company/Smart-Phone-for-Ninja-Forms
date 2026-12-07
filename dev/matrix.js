@@ -300,7 +300,8 @@ Object.assign(forms, {
       spn('Disabled input with a default value', { default_country: 'ua', disable_input: 1, default: '+380501234567' }),
       spn('Separate dial code and label on the left', { label_pos: 'left', default_country: 'us', show_selected_dial_code: 1 }),
       // The template of the field prints the settings into attributes of the input.
-      spn('Settings with quotes in them', { default_country: 'ua', allow_ip_lookup: 1, ip_lookup_api_key: 'key" data-injected="1', validation_type: 'precise" data-injected="2' })
+      spn('Settings with quotes in them', { default_country: 'ua', allow_ip_lookup: 1, ip_lookup_api_key: 'key" data-injected="1', validation_type: 'precise" data-injected="2' }),
+      spn('IP lookup switched off, its key still saved', { default_country: 'ua', allow_ip_lookup: 0, ip_lookup_api_key: 'saved-key' })
     ]
   },
   'spn-conflicts': {

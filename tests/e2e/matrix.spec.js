@@ -17,7 +17,8 @@ const {
   submitForm,
   submitInvalid,
   numberToType,
-  expectSubmitted
+  expectSubmitted,
+  withUtils
 } = require('./helpers.js')
 
 /**
@@ -98,9 +99,15 @@ for (const [slug, form] of Object.entries(forms)) {
     })
 
     test('renders the input attributes', async ({ page }) => {
-      await openPage(page, slug)
-
       const field = phoneField(page)
+
+      // An example number appears when the phone utilities are loaded, which
+      // waits for the field to be in view: a check that there is none has to
+      // wait for them too.
+      await withUtils(page, async () => {
+        await openPage(page, slug)
+        await field.input.scrollIntoViewIfNeeded()
+      })
 
       if (settings.placeholder_type === 'none') {
         await expect(field.input).not.toHaveAttribute('placeholder')

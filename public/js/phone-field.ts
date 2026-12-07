@@ -259,6 +259,16 @@ export class PhoneField {
       return 'valid'
     }
 
+    // An extension ("#12", ";3") is not a part of a phone number the field
+    // submits. It can be typed without "Strict Mode" only, and the library
+    // refuses only the ones written with letters ("ext. 12").
+    // The utilities give nothing for a number without one, whatever the types say.
+    const extension: unknown = this.iti.getExtension()
+
+    if (typeof extension === 'string' && extension !== '') {
+      return 'invalid'
+    }
+
     const valid = this.input.dataset.validationType === 'precise'
       ? this.iti.isValidNumberPrecise()
       : this.iti.isValidNumber()
@@ -299,7 +309,9 @@ export class PhoneField {
       case 'TOO_LONG':
         return 'tooLong'
       case 'INVALID_COUNTRY_CODE':
-        return 'countryCode'
+        // Without a selected country the library says the same of a number
+        // typed with no country code at all.
+        return this.input.value.trim().startsWith('+') ? 'countryCode' : 'invalid'
       default:
         return 'invalid'
     }

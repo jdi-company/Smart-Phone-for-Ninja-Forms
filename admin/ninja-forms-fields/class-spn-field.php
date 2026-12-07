@@ -116,9 +116,11 @@ class SPN_Field extends NF_Fields_Phone {
 		 *
 		 * @param bool  $valid Whether the value looks like a phone number.
 		 * @param mixed $value The submitted value.
-		 * @param array<string, mixed> $field Settings of the field.
+		 * @param array<string, mixed> $field Settings of the field, the ones of a
+		 *                                    field saved by an older version as
+		 *                                    the current version reads them.
 		 */
-		if ( ! apply_filters( 'ninja_forms_spn_addon_is_valid_number', $valid, $value, $field ) ) {
+		if ( ! apply_filters( 'ninja_forms_spn_addon_is_valid_number', $valid, $value, self::with_current_settings( $field ) ) ) {
 			return array(
 				// The script of the field removes the error with this slug when the number is changed.
 				'slug'    => 'spn-field-error',
@@ -226,7 +228,7 @@ class SPN_Field extends NF_Fields_Phone {
 
 		$settings['country_order'] = is_array( $order ) ? implode( ',', array_filter( $order, 'is_scalar' ) ) : $order;
 
-		if ( ! empty( $settings['exclude_country_code_from_submission'] ) ) {
+		if ( isset( $settings['exclude_country_code_from_submission'] ) && self::is_on( $settings['exclude_country_code_from_submission'] ) ) {
 			$settings['number_format'] = 'digits';
 		}
 
@@ -244,6 +246,26 @@ class SPN_Field extends NF_Fields_Phone {
 		}
 
 		return $settings;
+	}
+
+	/**
+	 * Is a toggle of the builder on?
+	 *
+	 * It is saved as 1 or 0. A form made by code or imported can have a text,
+	 * which is read as the script of the field always did: "false" is off.
+	 * The builder script reads it the same way (admin/js/index.ts).
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param mixed $value Value of the setting.
+	 * @return bool
+	 */
+	public static function is_on( $value ) {
+		if ( is_string( $value ) ) {
+			return ! in_array( strtolower( trim( $value ) ), array( '', '0', 'false' ), true );
+		}
+
+		return ! empty( $value );
 	}
 
 	/**
@@ -291,6 +313,8 @@ class SPN_Field extends NF_Fields_Phone {
 			'strict_mode',
 		);
 
+		$toggles = array( 'allow_ip_lookup', 'show_selected_dial_code', 'allow_dropdown', 'national_mode', 'format_on_display', 'strict_mode' );
+
 		foreach ( $keys as $key ) {
 			// A field saved by an old version does not have every setting.
 			if ( ! isset( $settings[ $key ] ) ) {
@@ -304,7 +328,14 @@ class SPN_Field extends NF_Fields_Phone {
 				$value = implode( ',', array_filter( $value, 'is_scalar' ) );
 			}
 
-			$value            = is_scalar( $value ) ? (string) $value : '';
+			$value = is_scalar( $value ) ? (string) $value : '';
+
+			// The template prints some attributes only for a setting that is
+			// on, and "0" is not empty for it: a toggle that is off is empty.
+			if ( in_array( $key, $toggles, true ) && ! self::is_on( $value ) ) {
+				$value = '';
+			}
+
 			$settings[ $key ] = (string) preg_replace( '/[^A-Za-z0-9_,-]/', '', $value );
 		}
 
@@ -635,7 +666,7 @@ class SPN_Field extends NF_Fields_Phone {
 					'value' => 'voicemail',
 				),
 			),
-			'help'    => esc_html__( 'Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted. The kinds are told apart by the "Precise" validation: the "Practical" one checks only the length, which is often the same for all of them.', 'ninja-forms-spn-addon' ),
 			'value'   => 'mobile,fixed_line',
 		);
 
@@ -671,7 +702,7 @@ class SPN_Field extends NF_Fields_Phone {
 					'value' => 'digits',
 				),
 			),
-			'help'    => esc_html__( 'How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. The national format and the digits do not tell the country of the number: they suit a form for one country.', 'ninja-forms-spn-addon' ),
 			'value'   => 'e164',
 		);
 

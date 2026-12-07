@@ -47,3 +47,12 @@
         line-height: inherit;
     }
 }
+
+// On a phone the country list is a popup at the end of <body>, out of the
+// form: the same for its search box. The font is left to the library there,
+// which keeps it at 16px, so iOS does not zoom the page in.
+.iti--detached-country-selector .iti__search-input {
+    min-height: 0;
+    height: auto;
+    margin: 0;
+}

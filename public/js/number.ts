@@ -11,7 +11,9 @@
  * - "e164": "+380501234567";
  * - "international": "+380 50 123 4567";
  * - "national": "050 123 4567". A number the phone library does not know is
- *   left as it was typed, digits only: see NumberParts.display;
+ *   left as it was typed, digits only (see NumberParts.display), or whole
+ *   ("+380101234567") when it was typed with the country code. The country
+ *   is not a part of this format: it suits a form for one country;
  * - "digits": the digits as they were typed, without the country code:
  *   "0501234567". Until 2.0.0 it was the setting "Exclude country code from
  *   the submission".
@@ -23,6 +25,19 @@ const FORMATS: readonly string[] = ['e164', 'international', 'national', 'digits
 /** The format a setting names: E.164 when it is unknown. */
 export function toNumberFormat (value: string | undefined): NumberFormat {
   return FORMATS.includes(value ?? '') ? value as NumberFormat : 'e164'
+}
+
+/**
+ * The digits of the Arabic and the Persian keyboards as the ASCII ones. The
+ * phone library accepts them and gives the number back in the same digits;
+ * what is submitted has the ASCII ones, as the other systems expect.
+ */
+export function toAsciiDigits (text: string): string {
+  return text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, digit => {
+    const code = digit.charCodeAt(0)
+
+    return String(code - (code >= 0x06F0 ? 0x06F0 : 0x0660))
+  })
 }
 
 /** What the number is built from. */
@@ -61,8 +76,11 @@ export interface NumberParts {
  * @returns The number, or null when it can't be built: Ninja Forms then
  *   submits what is typed.
  */
-export function buildNumber ({ typed, dialCode, formatted, format, display, separateDialCode }: NumberParts): string | null {
-  const value = typed.trim()
+export function buildNumber (parts: NumberParts): string | null {
+  const { dialCode, format, separateDialCode } = parts
+  const value = toAsciiDigits(parts.typed).trim()
+  const formatted = parts.formatted === null ? null : toAsciiDigits(parts.formatted)
+  const display = toAsciiDigits(parts.display)
 
   if (value === '') {
     return ''
@@ -94,9 +112,16 @@ export function buildNumber ({ typed, dialCode, formatted, format, display, sepa
   }
 
   // "Digits", and a national number the library has no format for: keep the
-  // number as it was typed, only without the formatting and the dial code.
+  // number as it was typed, only without the formatting.
   if (!value.startsWith('+')) {
     return value.replace(/\D/g, '')
+  }
+
+  // Typed with the country code. What is left without it is not a national
+  // number: the national prefix ("0") is not there. So the national format
+  // keeps the number whole.
+  if (format === 'national') {
+    return number
   }
 
   return dialCode && number.startsWith('+' + dialCode) ? number.slice(dialCode.length + 1) : number

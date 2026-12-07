@@ -4,7 +4,9 @@
  * Forms: a list of countries that can be put in order.
  *
  * The value is the hidden input: the country codes separated by commas. The
- * list and the buttons are filled in by the script of the builder
+ * list and the buttons are filled in by the script of the builder. A country
+ * is added with a button, not when it is selected: a select reports every
+ * country the keyboard passes on the way to the wanted one. The script
  * (admin/js/country-order.ts).
  *
  * @package Ninja_Forms_Spn_Addon
@@ -23,11 +25,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<label for="{{{ data.name }}}-add">{{{ data.label }}} {{{ data.renderTooltip() }}}</label>
 		<input type="hidden" id="{{{ data.name }}}" class="setting" value="{{{ _.escape( _.isArray( data.value ) ? data.value.join( ',' ) : ( data.value || '' ) ) }}}">
 		<ol class="spn-country-order__list" role="list"></ol>
-		<select id="{{{ data.name }}}-add" class="spn-country-order__add">
-			<option value=""><?php esc_html_e( 'Add a country…', 'ninja-forms-spn-addon' ); ?></option>
-			<# _.each( data.options, function( option ) { #>
-				<option value="{{{ option.value }}}">{{{ option.label }}}</option>
-			<# } ); #>
-		</select>
+		<div class="spn-country-order__new">
+			<select id="{{{ data.name }}}-add" class="spn-country-order__add">
+				<option value=""><?php esc_html_e( 'Add a country…', 'ninja-forms-spn-addon' ); ?></option>
+				<# _.each( data.options, function( option ) { #>
+					<option value="{{{ option.value }}}">{{{ option.label }}}</option>
+				<# } ); #>
+			</select>
+			<button type="button" class="button spn-country-order__confirm"><?php esc_html_e( 'Add', 'ninja-forms-spn-addon' ); ?></button>
+		</div>
 	</div>
 </script>

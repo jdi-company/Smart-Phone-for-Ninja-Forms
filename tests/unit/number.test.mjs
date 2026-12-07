@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { buildNumber, toNumberFormat } from '../../public/js/number.ts'
+import { buildNumber, toAsciiDigits, toNumberFormat } from '../../public/js/number.ts'
 
 /** A Ukrainian number typed in the national format, formatted by the library. */
 const typed = {
@@ -84,8 +84,9 @@ describe('the "international" and "national" formats', () => {
 
     assert.equal(buildNumber(unknown), '0101234567')
     assert.equal(buildNumber({ ...unknown, typed: '(010) 123-45-67' }), '0101234567')
-    // Typed with the dial code: the code is cut, as the format has none.
-    assert.equal(buildNumber({ ...unknown, typed: '+380 10 123 45 67' }), '101234567')
+    // Typed with the dial code: without it the national prefix would be
+    // missing, so the number stays whole.
+    assert.equal(buildNumber({ ...unknown, typed: '+380 10 123 45 67' }), '+380101234567')
     assert.equal(buildNumber({ ...national, typed: '050 123', formatted: '', display: '' }), '050123')
   })
 
@@ -158,5 +159,27 @@ describe('the "Number Format" setting', () => {
     assert.equal(toNumberFormat(undefined), 'e164')
     assert.equal(toNumberFormat(''), 'e164')
     assert.equal(toNumberFormat('NATIONAL'), 'e164')
+  })
+})
+
+describe('digits of other scripts', () => {
+  const base = { dialCode: '380', separateDialCode: false }
+
+  test('are turned into the ASCII ones', () => {
+    assert.equal(toAsciiDigits('٠٥٠ ١٢٣ ٤٥٦٧'), '050 123 4567')
+    assert.equal(toAsciiDigits('+۳۸۰۵۰۱۲۳۴۵۶۷'), '+380501234567')
+    assert.equal(toAsciiDigits('050 123'), '050 123')
+  })
+
+  test('a number typed in them is submitted in every format', () => {
+    // The library gives the number back in the digits it was typed in.
+    const typed = { ...base, typed: '٠٥٠١٢٣٤٥٦٧', formatted: '+٣٨٠٥٠١٢٣٤٥٦٧' }
+
+    assert.equal(buildNumber({ ...typed, format: 'e164', display: '' }), '+380501234567')
+    assert.equal(buildNumber({ ...typed, format: 'digits', display: '' }), '0501234567')
+    assert.equal(buildNumber({ ...typed, format: 'national', display: '٠٥٠ ١٢٣ ٤٥٦٧' }), '050 123 4567')
+    assert.equal(buildNumber({ ...typed, format: 'national', display: '' }), '0501234567')
+    assert.equal(buildNumber({ ...typed, format: 'international', display: '+٣٨٠ ٥٠ ١٢٣ ٤٥٦٧' }), '+380 50 123 4567')
+    assert.equal(buildNumber({ ...typed, typed: '۰۵۰۱۲۳۴۵۶۷', formatted: null, format: 'e164', display: '', separateDialCode: true }), '+3800501234567')
   })
 })

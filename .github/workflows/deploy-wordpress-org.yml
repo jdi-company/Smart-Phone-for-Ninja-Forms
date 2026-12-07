@@ -159,7 +159,7 @@ jobs:
       - name: Build
         run: |
           npm run build
-          for file in dist/public.js dist/public.css dist/public.asset.php dist/admin.js dist/admin.css dist/admin.asset.php; do
+          for file in dist/public.js dist/public.css dist/public.asset.php dist/admin.js dist/admin.css dist/admin.asset.php dist/utils.js dist/locale/uk.js; do
             if [[ ! -s "$file" ]]; then
               echo "::error::The build did not produce ${file}."
               exit 1

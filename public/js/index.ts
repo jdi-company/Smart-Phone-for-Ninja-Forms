@@ -36,6 +36,13 @@ const states = new WeakMap<FieldModel, FieldState>()
  */
 const live = new Set<PhoneField>()
 
+/**
+ * The input of the last render of every model. A field waits for the texts
+ * of its language, and it can be rendered again meanwhile: only the last
+ * render gets the field.
+ */
+const rendered = new WeakMap<FieldModel, HTMLInputElement>()
+
 function destroyGone (): void {
   for (const field of live) {
     if (field.isGone()) {
@@ -76,18 +83,22 @@ function create (model: FieldModel, element: ParentNode): void {
     return
   }
 
+  rendered.set(model, input)
+
   // The texts of the country list in the language of the page are a
   // separate file. Until it arrives the field is a plain phone input.
   const locale = input.dataset.locale
 
   if (!textsReady(locale)) {
     void loadTexts(locale).then(() => {
-      // The field could be rendered again meanwhile: the element then holds
-      // another input, and that render waits for the texts itself. The
-      // element may be out of the page now (a popup that is not open), as it
-      // may be when a field is rendered: the field is created all the same.
-      if (element.contains(input) && !fields.has(model)) {
-        create(model, element)
+      // The field could be rendered again meanwhile, into the same element
+      // or into a new one (Ninja Forms makes a new view when a field is shown
+      // again): that render waits for the texts itself, and the input of
+      // this one is not on the page any more. The element may be out of the
+      // page for another reason (a popup that is not open), as it may be when
+      // a field is rendered: the field is created all the same.
+      if (rendered.get(model) === input && element.contains(input) && !fields.has(model)) {
+        createKeepingFocus(model, element, input)
       }
     })
 
@@ -105,6 +116,35 @@ function create (model: FieldModel, element: ParentNode): void {
   // A field can be rendered with a value: a default one or what was typed
   // before. The element may be not on the page yet at this moment.
   remember(model, field)
+}
+
+/**
+ * Create the field of an input the visitor could already use. The library
+ * moves the input into its own element, which takes the focus away: a visitor
+ * who is typing would lose the rest of the number.
+ */
+function createKeepingFocus (model: FieldModel, element: ParentNode, input: HTMLInputElement): void {
+  const focused = document.activeElement === input
+  const start = input.selectionStart
+  const fromEnd = input.value.length - (input.selectionEnd ?? input.value.length)
+
+  create(model, element)
+
+  if (!focused || !input.isConnected) {
+    return
+  }
+
+  input.focus({ preventScroll: true })
+
+  try {
+    // The value could be formatted meanwhile: the end of the number is the
+    // place the visitor types at.
+    const end = Math.max(0, input.value.length - fromEnd)
+
+    input.setSelectionRange(fromEnd === 0 ? end : Math.min(start ?? end, end), end)
+  } catch {
+    // The browser does not let a script move the caret of this input.
+  }
 }
 
 /** Ninja Forms has rendered a Smart Phone field (for the first time or again). */

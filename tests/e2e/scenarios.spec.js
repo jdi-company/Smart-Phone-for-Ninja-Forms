@@ -16,7 +16,8 @@ const {
   openPage,
   phoneField,
   submitForm,
-  submitInvalid
+  submitInvalid,
+  withUtils
 } = require('./helpers.js')
 
 /**
@@ -330,6 +331,17 @@ test.describe('display settings of Ninja Forms', () => {
     await openPage(page, 'spn-display-settings')
 
     await expect(phoneField(page, 5).input).toHaveClass(/spn-test-element/)
+  })
+
+  test('the key of the IP lookup is not printed while the lookup is off', async ({ page }) => {
+    await openPage(page, 'spn-display-settings')
+
+    const input = phoneField(page, 10).input
+
+    await expect(input).toBeVisible()
+    await expect(input).not.toHaveAttribute('data-ip-lookup-api-key')
+    await expect(input).not.toHaveAttribute('data-allow-ip-lookup')
+    await expect(input).not.toHaveAttribute('data-separate-dial-code')
   })
 
   test('a setting with quotes in it stays inside its attribute', async ({ page }) => {
@@ -883,6 +895,7 @@ test.describe('fields saved by 1.4.0', () => {
     // The example is there when the field has been in view.
     await field.input.scrollIntoViewIfNeeded()
     await expect(field.input).toHaveAttribute('placeholder', /\d{3}/)
+    await expect(field.input).toHaveAttribute('data-number-types', 'mobile,fixed_line')
     await field.type('5x0y1')
     await expect(field.input).toHaveValue(/^[\d ()+-]+$/)
   })
@@ -990,10 +1003,24 @@ test.describe('options added in 2.0.0', () => {
   })
 
   test('"No placeholder" removes the placeholder of the field too', async ({ page }) => {
-    await openPage(page, 'spn-options')
+    // An example number would appear when the phone utilities are loaded.
+    await withUtils(page, async () => {
+      await openPage(page, 'spn-options')
+      await phoneField(page, FIELDS.noPlaceholder).input.scrollIntoViewIfNeeded()
+    })
 
     await expect(phoneField(page, FIELDS.noPlaceholder).container.locator('.iti')).toBeVisible()
     await expect(phoneField(page, FIELDS.noPlaceholder).input).not.toHaveAttribute('placeholder')
+  })
+
+  test('a number with an extension is not accepted without Strict Mode', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.notStrict)
+
+    // The library itself refuses only an extension written with letters.
+    await field.type(SAMPLES.ua.national + ' #12')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('Invalid number')
   })
 })
 
@@ -1065,6 +1092,68 @@ test.describe('language of the country list', () => {
     await expect(field.container.locator('.iti__country[data-iso2="de"] .iti__country-name')).toContainText('Deutschland')
     await expect(field.container.locator('.iti__search-input')).toHaveAttribute('placeholder', 'Suchen')
     expect(files).toEqual(['de'])
+  })
+
+  test('a field rendered again while the texts load is the one that works', async ({ page }) => {
+    let release
+    const held = new Promise(resolve => { release = resolve })
+
+    await page.route(/\/dist\/locale\/uk\.js/, async route => {
+      await held
+      await route.continue()
+    })
+
+    // Not the whole page: it is not loaded until the texts arrive.
+    const asked = page.waitForRequest(/\/dist\/locale\/uk\.js/)
+
+    await page.goto('/spn-default/?spn_locale=uk', { waitUntil: 'domcontentloaded' })
+    await asked
+
+    // What Conditional Logic does: Ninja Forms renders a field that is shown
+    // again into a new element.
+    await page.evaluate(() => {
+      const model = window.nfRadio.channel('app').request('get:forms').models[0].get('fields').models.find(field => field.get('type') === 'spn')
+
+      model.set('visible', false)
+      model.set('visible', true)
+    })
+    release()
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+    await field.type(SAMPLES.gb.national)
+
+    const { values, response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
+    expect(values[await field.id()]).toBe(SAMPLES.gb.e164)
+  })
+
+  test('a visitor who types while the texts load keeps the focus', async ({ page }) => {
+    let release
+    const held = new Promise(resolve => { release = resolve })
+
+    await page.route(/\/dist\/locale\/uk\.js/, async route => {
+      await held
+      await route.continue()
+    })
+
+    // Not the whole page: it is not loaded until the texts arrive.
+    const asked = page.waitForRequest(/\/dist\/locale\/uk\.js/)
+
+    await page.goto('/spn-default/?spn_locale=uk', { waitUntil: 'domcontentloaded' })
+    await asked
+
+    const input = page.locator('.nf-form-cont input[type="tel"]')
+
+    await input.click()
+    await page.keyboard.type('0740')
+    release()
+    await expect(page.locator('.nf-form-cont .iti')).toBeVisible()
+    await expect(input).toBeFocused()
+    await page.keyboard.type('0')
+    await expect(input).toHaveValue(/^0740 ?0$/)
   })
 
   test('a form that is out of the page while the texts load still gets its fields', async ({ page }) => {

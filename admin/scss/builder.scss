@@ -65,7 +65,18 @@
         }
     }
 
+    &__new {
+        align-items: center;
+        display: flex;
+        gap: 6px;
+    }
+
     &__add {
-        width: 100%;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__confirm {
+        flex: 0 0 auto;
     }
 }

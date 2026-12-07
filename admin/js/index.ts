@@ -49,9 +49,17 @@ function read (field: FieldModel): CountrySettings {
   }
 }
 
-/** Is a toggle of the builder on? It is saved as 1, "1" or true. */
+/**
+ * Is a toggle of the builder on? It is saved as 1 or 0. A form made by code
+ * or imported can have a text, which is read as the form on the site reads
+ * it (SPN_Field::is_on()): "false" is off.
+ */
 function isOn (value: unknown): boolean {
-  return value === true || value === 1 || value === '1'
+  if (typeof value === 'string') {
+    return !['', '0', 'false'].includes(value.trim().toLowerCase())
+  }
+
+  return Boolean(value) && !(Array.isArray(value) && value.length === 0)
 }
 
 /**
@@ -72,8 +80,14 @@ function migrate (field: FieldModel): void {
     field.set(LEGACY_PREFERRED, '', { silent: true })
   }
 
-  if (isOn(field.get(LEGACY_WITHOUT_CODE))) {
+  const withoutCode = field.get(LEGACY_WITHOUT_CODE)
+
+  if (isOn(withoutCode)) {
     field.set(NUMBER_FORMAT, 'digits', { silent: true })
+  }
+
+  // Also a value that is off but is not the 0 of a toggle ("false").
+  if (withoutCode !== undefined && withoutCode !== 0) {
     field.set(LEGACY_WITHOUT_CODE, 0, { silent: true })
   }
 }

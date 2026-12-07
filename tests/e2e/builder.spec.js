@@ -149,7 +149,10 @@ const order = {
   codes: async page => (await page.locator('#nf-drawer #country_order').inputValue()).split(',').filter(Boolean),
   /** The countries as the list shows them. */
   shown: page => page.locator('#nf-drawer .spn-country-order__item').evaluateAll(items => items.map(item => item.dataset.code)),
-  add: (page, code) => page.locator('#nf-drawer #country_order-add').selectOption(code),
+  add: async (page, code) => {
+    await page.locator('#nf-drawer #country_order-add').selectOption(code)
+    await page.locator('#nf-drawer .spn-country-order__confirm').click()
+  },
   press: (page, code, action) => page.locator(`#nf-drawer .spn-country-order__item[data-code="${code}"] button[data-action="${action}"]`).click(),
   canAdd: (page, code) => page.locator(`#nf-drawer #country_order-add option[value="${code}"]`).evaluate(option => !option.disabled),
   /** Replace the countries of the setting. */
@@ -439,6 +442,18 @@ test('a form saved by 1.4.0 is published with its settings moved to the new ones
   await expect(phoneField(page, 1).input).toHaveAttribute('data-number-format', 'digits')
   // The toggle of the third one is off: it would replace the chosen format.
   await expect(phoneField(page, 2).input).toHaveAttribute('data-number-format', chosen)
+
+  // The values are moved in what is saved, not only read from the old
+  // settings every time: those are empty now.
+  const saved = await page.evaluate(() => window.nfForms[0].fields.map(field => ({
+    order: field.country_order,
+    preferred: field.preffered_countries,
+    withoutCode: Number(field.exclude_country_code_from_submission) || 0
+  })).slice(0, 3))
+
+  expect(saved[0]).toMatchObject({ order: 'pl,de' })
+  expect([saved[0].preferred].flat().filter(Boolean)).toEqual([])
+  expect(saved.map(field => field.withoutCode)).toEqual([0, 0, 0])
 
   // The builder shows the saved form the same way.
   await openBuilder(page, 'spn-legacy-builder', 0)

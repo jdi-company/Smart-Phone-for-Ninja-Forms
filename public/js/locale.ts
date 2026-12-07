@@ -97,7 +97,7 @@ export function languageOf (locale: string | undefined): string | null {
 
 /**
  * The locale to name the countries in: the one of the page when the browser
- * accepts it, English otherwise.
+ * has the names in it, English otherwise.
  */
 export function countryNameLocale (locale: string | undefined): string {
   const parts = (locale ?? '').trim().replace(/_/g, '-').split('-')
@@ -106,8 +106,13 @@ export function countryNameLocale (locale: string | undefined): string {
   // ("pt-PT-ao90"): drop the parts from the end until the browser accepts it.
   for (let length = parts.length; length > 0; length--) {
     try {
-      // Throws when the tag is not a language tag.
-      return Intl.getCanonicalLocales(parts.slice(0, length).join('-'))[0] ?? 'en'
+      // Throws when the tag is not a language tag. A language the browser
+      // has no names for would be replaced with the language of the browser.
+      const supported = Intl.DisplayNames.supportedLocalesOf(parts.slice(0, length).join('-'))
+
+      if (supported.length > 0) {
+        return supported[0] ?? 'en'
+      }
     } catch {
       // Not a language tag: try a shorter one.
     }
