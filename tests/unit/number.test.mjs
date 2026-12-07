@@ -1,13 +1,15 @@
 /**
  * The number a Smart Phone field submits: public/js/number.ts.
  *
- * Run by "npm run test:unit" on Node.js itself, without a browser and
- * without the phone library: what the library returns is given to the function.
+ * Run by "npm run test:unit" on Node.js itself, without a browser. What the
+ * phone library returns is given to the functions; only its list of the
+ * countries is taken from the library itself.
  */
 
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { buildNumber, toAsciiDigits, toNumberFormat } from '../../public/js/number.ts'
+import intlTelInput from 'intl-tel-input'
+import { buildNumber, isOfRefusedCountry, toAsciiDigits, toNumberFormat } from '../../public/js/number.ts'
 
 /** A Ukrainian number typed in the national format, formatted by the library. */
 const typed = {
@@ -181,5 +183,98 @@ describe('digits of other scripts', () => {
     assert.equal(buildNumber({ ...typed, format: 'national', display: '' }), '0501234567')
     assert.equal(buildNumber({ ...typed, format: 'international', display: '+٣٨٠ ٥٠ ١٢٣ ٤٥٦٧' }), '+380 50 123 4567')
     assert.equal(buildNumber({ ...typed, typed: '۰۵۰۱۲۳۴۵۶۷', formatted: null, format: 'e164', display: '', separateDialCode: true }), '+3800501234567')
+  })
+})
+
+describe('a number of a country the field does not accept', () => {
+  // Only the list of the countries is taken from the phone library.
+  const countries = intlTelInput.getAllCountries()
+  const all = countries.map(country => country.iso2)
+  /** A field with "Exclude Countries". */
+  const excluding = (number, ...codes) => isOfRefusedCountry(number, countries, all.filter(code => !codes.includes(code)), codes)
+  /** A field with "Only Countries". */
+  const only = (number, ...codes) => isOfRefusedCountry(number, countries, codes, [])
+
+  test('a field with every country refuses nothing', () => {
+    assert.equal(excluding('+4930123456'), false)
+    assert.equal(excluding('+12015550123'), false)
+  })
+
+  test('an excluded country with a country code of its own', () => {
+    assert.equal(excluding('+4930123456', 'de'), true)
+    assert.equal(excluding('+49 30 123456', 'de'), true)
+    assert.equal(excluding('+49', 'de'), true)
+    assert.equal(excluding('+380501234567', 'de'), false)
+    // The digits of the Persian keyboard.
+    assert.equal(excluding('+\u06F4\u06F9\u06F3\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6', 'de'), true)
+  })
+
+  test('a country code that none of the "Only Countries" has', () => {
+    assert.equal(only('+380501234567', 'pl', 'de'), true)
+    assert.equal(only('+48512345678', 'pl', 'de'), false)
+  })
+
+  test('only a number with its country code tells the country', () => {
+    assert.equal(excluding('030 123456', 'de'), false)
+    assert.equal(excluding('4930123456', 'de'), false)
+    assert.equal(excluding('', 'de'), false)
+  })
+
+  test('a country code that no country has is another error', () => {
+    assert.equal(excluding('+999123456', 'de'), false)
+  })
+
+  test('the excluded countries of one country code are told apart by the area code', () => {
+    // New Jersey, Manitoba.
+    assert.equal(excluding('+12015550123', 'us'), true)
+    assert.equal(excluding('+12045550123', 'us'), false)
+    assert.equal(excluding('+12045550123', 'ca'), true)
+    assert.equal(excluding('+12015550123', 'ca'), false)
+    assert.equal(excluding('+12015550123', 'us', 'ca'), true)
+    assert.equal(excluding('+12045550123', 'us', 'ca'), true)
+    // Kazakhstan and Russia.
+    assert.equal(excluding('+77011234567', 'kz'), true)
+    assert.equal(excluding('+79161234567', 'kz'), false)
+    assert.equal(excluding('+79161234567', 'ru'), true)
+    // Guernsey and the United Kingdom.
+    assert.equal(excluding('+447781123456', 'gg'), true)
+    assert.equal(excluding('+447400123456', 'gg'), false)
+  })
+
+  test('a number is not refused while its country can not be told', () => {
+    // Too few digits for an area code.
+    assert.equal(excluding('+1', 'us'), false)
+    assert.equal(excluding('+120', 'us'), false)
+    // A toll-free number of the whole North American plan.
+    assert.equal(excluding('+18005550123', 'us'), false)
+    // The mobile numbers of Italy and Vatican begin the same.
+    assert.equal(excluding('+393123456789', 'va'), false)
+    // Saint Barthelemy has no area codes to know it from Guadeloupe by.
+    assert.equal(excluding('+590690123456', 'gp'), false)
+  })
+
+  test('"Only Countries" does not refuse a country that shares the country code', () => {
+    // Manitoba and Puerto Rico in a field of the US, as before 2.0.0.
+    assert.equal(only('+12045550123', 'us'), false)
+    assert.equal(only('+17875550123', 'us'), false)
+    assert.equal(only('+447781123456', 'gb'), false)
+    assert.equal(only('+77011234567', 'ru'), false)
+    // Unless it is excluded too.
+    assert.equal(isOfRefusedCountry('+12045550123', countries, ['us'], ['ca']), true)
+    assert.equal(isOfRefusedCountry('+17875550123', countries, ['us'], ['ca']), false)
+  })
+
+  test('an excluded country the field offers all the same is not refused', () => {
+    // All the "Only Countries" are excluded: the field offers them.
+    assert.equal(isOfRefusedCountry('+12015550123', countries, ['us', 'ca'], ['us', 'ca']), false)
+    assert.equal(isOfRefusedCountry('+12045550123', countries, ['us', 'ca'], ['us', 'ca']), false)
+  })
+
+  test('with no country of the country code offered every such number is refused', () => {
+    const nanp = countries.filter(country => country.dialCode === '1').map(country => country.iso2)
+
+    assert.equal(excluding('+18005550123', ...nanp), true)
+    assert.equal(excluding('+1', ...nanp), true)
+    assert.equal(only('+18005550123', 'ua'), true)
   })
 })

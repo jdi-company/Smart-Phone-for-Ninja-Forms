@@ -54,7 +54,8 @@ const SPN_DEFAULTS = {
   error_invalid: '',
   error_too_short: '',
   error_too_long: '',
-  error_country_code: ''
+  error_country_code: '',
+  error_country_not_accepted: ''
 }
 
 /**
@@ -65,7 +66,7 @@ const LEGACY_DEFAULTS = {
   preffered_countries: '',
   exclude_country_code_from_submission: 0
 }
-const ADDED_IN_2 = ['country_order', 'strict_mode', 'placeholder_type', 'valid_number_types', 'number_format', 'error_invalid', 'error_too_short', 'error_too_long', 'error_country_code']
+const ADDED_IN_2 = ['country_order', 'strict_mode', 'placeholder_type', 'valid_number_types', 'number_format', 'error_invalid', 'error_too_short', 'error_too_long', 'error_country_code', 'error_country_not_accepted']
 
 /**
  * Settings and their values to combine. The first value is the default one.
@@ -347,7 +348,7 @@ Object.assign(forms, {
     title: 'SPN: Options added in 2.0.0',
     intro: 'The texts of the errors, the kinds of valid numbers, the number formats and the placeholder.',
     fields: [
-      spn('Own texts of the errors', { default_country: 'ua', validation_type: 'precise', error_invalid: 'Such a number does not exist', error_too_short: 'Add <b>more</b> digits', error_too_long: 'Too many digits', error_country_code: 'No such country code', custom_name_attribute: 'errors' }),
+      spn('Own texts of the errors', { default_country: 'ua', validation_type: 'precise', error_invalid: 'Such a number does not exist', error_too_short: 'Add <b>more</b> digits', error_too_long: 'Too many digits', error_country_code: 'No such country code', error_country_not_accepted: 'We call only <b>some</b> countries', exclude_countries: ['de'], custom_name_attribute: 'errors' }),
       spn('Toll free numbers only', { default_country: 'us', validation_type: 'precise', valid_number_types: ['toll_free'], custom_name_attribute: 'toll-free' }),
       spn('Any kind of number', { default_country: 'us', validation_type: 'precise', valid_number_types: '', custom_name_attribute: 'any-kind' }),
       spn('Mobile and fixed line numbers (the default)', { default_country: 'us', validation_type: 'precise', custom_name_attribute: 'default-kinds' }),

@@ -936,6 +936,51 @@ test.describe('options added in 2.0.0', () => {
     await expect(field.error).toHaveText('The number is too long')
   })
 
+  test('a number of an excluded country is not accepted, with the text of the form', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.errors)
+
+    // Germany is excluded: the number itself is correct.
+    await field.type(SAMPLES.de.e164)
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('We call only <b>some</b> countries')
+    await expect(field.error.locator('b')).toHaveCount(0)
+
+    // A number of a country that is not excluded is accepted.
+    await field.type(SAMPLES.pl.e164)
+    await expect(field.error).toHaveCount(0)
+    await expect.poll(() => field.country()).toBe('pl')
+  })
+
+  test('a number of a country the field does not offer is not accepted', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-conflicts')
+    // "Exclude Countries": the US and Canada, which share "+1" with other countries.
+    const excluded = phoneField(page, 0)
+    // "Only Countries": Poland and Germany, the default value is Ukrainian.
+    const only = phoneField(page, 9)
+
+    await excluded.type(SAMPLES.us.e164)
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted')
+    await expect(only.error).toHaveText('Numbers of this country are not accepted')
+
+    // Manitoba.
+    await excluded.type('+12045550123')
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted')
+
+    // Jamaica has the same country code and is not excluded.
+    await excluded.type('+18765550123')
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveCount(0)
+
+    // A national number is a number of the country the visitor has selected.
+    await excluded.selectCountry('jm')
+    await excluded.type('8765550123')
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveCount(0)
+  })
+
   test('the text of the error follows the number when only the country is changed', async ({ page }) => {
     const { submits } = await openPage(page, 'spn-options')
     const field = phoneField(page, FIELDS.notStrict)

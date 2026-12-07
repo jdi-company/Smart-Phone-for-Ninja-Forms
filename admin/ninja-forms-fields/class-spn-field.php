@@ -174,10 +174,11 @@ class SPN_Field extends NF_Fields_Phone {
 	 */
 	public static function default_messages() {
 		return array(
-			'error_invalid'      => __( 'Invalid number', 'ninja-forms-spn-addon' ),
-			'error_too_short'    => __( 'The number is too short', 'ninja-forms-spn-addon' ),
-			'error_too_long'     => __( 'The number is too long', 'ninja-forms-spn-addon' ),
-			'error_country_code' => __( 'Invalid country code', 'ninja-forms-spn-addon' ),
+			'error_invalid'              => __( 'Invalid number', 'ninja-forms-spn-addon' ),
+			'error_too_short'            => __( 'The number is too short', 'ninja-forms-spn-addon' ),
+			'error_too_long'             => __( 'The number is too long', 'ninja-forms-spn-addon' ),
+			'error_country_code'         => __( 'Invalid country code', 'ninja-forms-spn-addon' ),
+			'error_country_not_accepted' => __( 'Numbers of this country are not accepted', 'ninja-forms-spn-addon' ),
 		);
 	}
 
@@ -466,7 +467,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => array_merge( $custom_options, $country_selection_options ),
-			'help'    => esc_html__( 'In the dropdown, display only the countries you specify', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'In the dropdown, display only the countries you specify. A number typed with a country code that none of them has is not accepted.', 'ninja-forms-spn-addon' ),
 			'value'   => 'all',
 		);
 
@@ -516,7 +517,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $country_selection_options,
-			'help'    => esc_html__( 'In the dropdown, display all countries except the ones you specify here', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'In the dropdown, display all countries except the ones you specify here. A number of an excluded country, typed with its country code, is not accepted.', 'ninja-forms-spn-addon' ),
 			'value'   => '',
 		);
 
@@ -712,10 +713,11 @@ class SPN_Field extends NF_Fields_Phone {
 		 * @since    2.0.0
 		 */
 		$error_labels = array(
-			'error_invalid'      => __( 'Error: invalid number', 'ninja-forms-spn-addon' ),
-			'error_too_short'    => __( 'Error: the number is too short', 'ninja-forms-spn-addon' ),
-			'error_too_long'     => __( 'Error: the number is too long', 'ninja-forms-spn-addon' ),
-			'error_country_code' => __( 'Error: invalid country code', 'ninja-forms-spn-addon' ),
+			'error_invalid'              => __( 'Error: invalid number', 'ninja-forms-spn-addon' ),
+			'error_too_short'            => __( 'Error: the number is too short', 'ninja-forms-spn-addon' ),
+			'error_too_long'             => __( 'Error: the number is too long', 'ninja-forms-spn-addon' ),
+			'error_country_code'         => __( 'Error: invalid country code', 'ninja-forms-spn-addon' ),
+			'error_country_not_accepted' => __( 'Error: the country is not accepted', 'ninja-forms-spn-addon' ),
 		);
 
 		foreach ( self::default_messages() as $key => $text ) {

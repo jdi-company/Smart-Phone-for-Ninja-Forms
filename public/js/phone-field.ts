@@ -11,7 +11,7 @@ import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
 import { countryNameLocale, textsOf } from './locale'
-import { buildNumber, toNumberFormat } from './number'
+import { buildNumber, isOfRefusedCountry, toNumberFormat } from './number'
 import type { NumberFormat } from './number'
 import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
@@ -32,7 +32,7 @@ export interface FieldState {
 export type Validity = 'valid' | 'invalid' | 'unknown'
 
 /** A validation error the form can have its own text for. */
-export type ErrorKind = 'invalid' | 'tooShort' | 'tooLong' | 'countryCode'
+export type ErrorKind = 'invalid' | 'tooShort' | 'tooLong' | 'countryCode' | 'countryNotAccepted'
 
 /** The text of an error when the page gives none. */
 const ERROR_FALLBACK = 'Invalid number'
@@ -88,6 +88,10 @@ export class PhoneField {
   private touched = false
   private destroyed = false
   private wasOnPage = false
+  /** The countries the field offers. */
+  private offered: readonly Iso2[] = []
+  /** "Exclude Countries". */
+  private excluded: readonly string[] = []
 
   constructor (
     private readonly model: FieldModel,
@@ -111,6 +115,9 @@ export class PhoneField {
     const preferred = onlyKnown(parseList(data.countryOrder))
     const country = initialCountry(this.state.country ?? data.defaultCountry, allowed, preferred)
     const texts = textsOf(data.locale)
+
+    this.offered = allowed.codes
+    this.excluded = parseList(data.excludeCountries)
 
     if (data.placeholderType === 'none') {
       this.input.removeAttribute('placeholder')
@@ -269,6 +276,14 @@ export class PhoneField {
       return 'invalid'
     }
 
+    // A correct number of a country the form does not accept. The library
+    // refuses it only when no offered country has the same country code.
+    // (It also selects the first offered country of that code: its flag is
+    // shown next to the error.)
+    if (this.isOfRefusedCountry()) {
+      return 'invalid'
+    }
+
     const valid = this.input.dataset.validationType === 'precise'
       ? this.iti.isValidNumberPrecise()
       : this.iti.isValidNumber()
@@ -286,7 +301,8 @@ export class PhoneField {
       invalid: data.errorInvalid,
       tooShort: data.errorTooShort,
       tooLong: data.errorTooLong,
-      countryCode: data.errorCountryCode
+      countryCode: data.errorCountryCode,
+      countryNotAccepted: data.errorCountryNotAccepted
     }
 
     return texts[this.errorKind()] || texts.invalid || ERROR_FALLBACK
@@ -294,6 +310,10 @@ export class PhoneField {
 
   /** What is wrong with the typed number. */
   private errorKind (): ErrorKind {
+    if (this.isOfRefusedCountry()) {
+      return 'countryNotAccepted'
+    }
+
     let error: string | null = null
 
     try {
@@ -315,6 +335,21 @@ export class PhoneField {
       default:
         return 'invalid'
     }
+  }
+
+  /**
+   * Is the typed number one of a country the field does not accept
+   * ("Exclude Countries", "Only Countries")? See isOfRefusedCountry().
+   *
+   * What the visitor typed is checked, not the number the library builds: a
+   * national number is a number of the country the visitor has selected.
+   */
+  private isOfRefusedCountry (): boolean {
+    if (!this.iti || this.offered.length === knownCountries().length) {
+      return false
+    }
+
+    return isOfRefusedCountry(this.input.value, intlTelInput.getAllCountries(), this.offered, this.excluded)
   }
 
   /** Forget the input: it was removed from the page or rendered again. */

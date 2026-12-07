@@ -33,7 +33,8 @@ const ADVANCED_SETTINGS = [
   'error_invalid',
   'error_too_short',
   'error_too_long',
-  'error_country_code'
+  'error_country_code',
+  'error_country_not_accepted'
 ]
 
 /** Replaced in 2.0.0 by "Country Order" and "Number Format", or removed. */
