@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T15:20:46+00:00\n"
+"POT-Creation-Date: 2026-12-07T16:09:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ninja-forms-spn-addon\n"
@@ -63,123 +63,124 @@ msgstr ""
 msgid "Smart Phone"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:177
+#: admin/ninja-forms-fields/class-spn-field.php:191
 msgid "Invalid number"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:178
+#: admin/ninja-forms-fields/class-spn-field.php:192
 msgid "The number is too short"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:179
+#: admin/ninja-forms-fields/class-spn-field.php:193
 msgid "The number is too long"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:180
+#: admin/ninja-forms-fields/class-spn-field.php:194
 msgid "Invalid country code"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:181
-msgid "Numbers of this country are not accepted"
+#. translators: {country} is replaced with the name of the country: keep it as it is.
+#: admin/ninja-forms-fields/class-spn-field.php:196
+msgid "Numbers of this country are not accepted: {country}"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:370
+#: admin/ninja-forms-fields/class-spn-field.php:385
 msgid "Allow IP Lookup"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:373
+#: admin/ninja-forms-fields/class-spn-field.php:388
 msgid "Automatically select the user's current country using an IP lookup."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:386
+#: admin/ninja-forms-fields/class-spn-field.php:401
 msgid "IP Lookup API Key"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:389
+#: admin/ninja-forms-fields/class-spn-field.php:404
 msgid "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Increase limit of the IP Lookup</a>"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:406
+#: admin/ninja-forms-fields/class-spn-field.php:421
 msgid "Show Selected Dial Code"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:409
+#: admin/ninja-forms-fields/class-spn-field.php:424
 msgid "Display the country dial code next to the selected flag. Try this option in the <a href=\"https://intl-tel-input.com/playground\" target=\"_blank\" rel=\"noopener\">playground of intl-tel-input</a> (separateDialCode)."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:421
+#: admin/ninja-forms-fields/class-spn-field.php:436
 msgid "Default Country"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:425
+#: admin/ninja-forms-fields/class-spn-field.php:440
 msgid "Set the initial country selection by specifying its country code."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:439
+#: admin/ninja-forms-fields/class-spn-field.php:454
 msgid "Country Order"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:443
+#: admin/ninja-forms-fields/class-spn-field.php:458
 msgid "The countries at the top of the list, in this order. The other ones follow alphabetically."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:454
+#: admin/ninja-forms-fields/class-spn-field.php:469
 msgid "All"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:458
+#: admin/ninja-forms-fields/class-spn-field.php:473
 msgid "European countries"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:466
+#: admin/ninja-forms-fields/class-spn-field.php:481
 msgid "Only Countries"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:470
-msgid "In the dropdown, display only the countries you specify. A number typed with a country code that none of them has is not accepted."
-msgstr ""
-
-#: admin/ninja-forms-fields/class-spn-field.php:482
-msgid "Allow Dropdown"
-msgstr ""
-
 #: admin/ninja-forms-fields/class-spn-field.php:485
-msgid "Whether or not to allow the dropdown"
+msgid "In the dropdown, display only the countries you specify. A number with a country code that none of them has is not accepted."
 msgstr ""
 
 #: admin/ninja-forms-fields/class-spn-field.php:497
-msgid "National Mode"
+msgid "Allow Dropdown"
 msgstr ""
 
 #: admin/ninja-forms-fields/class-spn-field.php:500
+msgid "Whether or not to allow the dropdown"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:512
+msgid "National Mode"
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:515
 msgid "Allow users to enter national numbers (and not have to think about international dial codes)."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:516
+#: admin/ninja-forms-fields/class-spn-field.php:531
 msgid "Exclude Countries"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:520
-msgid "In the dropdown, display all countries except the ones you specify here. A number of an excluded country, typed with its country code, is not accepted."
+#: admin/ninja-forms-fields/class-spn-field.php:535
+msgid "In the dropdown, display all countries except the ones you specify here. A number of an excluded country is not accepted."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:532
+#: admin/ninja-forms-fields/class-spn-field.php:547
 msgid "Format On Display"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:535
+#: admin/ninja-forms-fields/class-spn-field.php:550
 msgid "Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:546
+#: admin/ninja-forms-fields/class-spn-field.php:561
 msgid "Practical (default)"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:550
+#: admin/ninja-forms-fields/class-spn-field.php:565
 msgid "Precise (updates every month)"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:555
+#: admin/ninja-forms-fields/class-spn-field.php:570
 msgid ""
 "- Practical: Check if the current number is valid based on its length<br>\n"
 "            - Precise: Check if the current number is valid using precise matching rules for each country/area code.\n"
@@ -187,131 +188,135 @@ msgid ""
 "            <a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Click to open example</a>"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:566
+#: admin/ninja-forms-fields/class-spn-field.php:581
 msgid "Validation Type"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:581
+#: admin/ninja-forms-fields/class-spn-field.php:596
 msgid "Strict Mode"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:584
+#: admin/ninja-forms-fields/class-spn-field.php:599
 msgid "Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:596
+#: admin/ninja-forms-fields/class-spn-field.php:611
 msgid "Placeholder"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:601
+#: admin/ninja-forms-fields/class-spn-field.php:616
 msgid "Example number (default)"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:605
+#: admin/ninja-forms-fields/class-spn-field.php:620
 msgid "Custom text"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:609
+#: admin/ninja-forms-fields/class-spn-field.php:624
 msgid "No placeholder"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:613
+#: admin/ninja-forms-fields/class-spn-field.php:628
 msgid "- Example number: a number of the selected country. The \"Placeholder\" text of the field, when it is filled in, is shown instead.<br>- Custom text: only the \"Placeholder\" text of the field.<br>- No placeholder: the field is empty."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:625
+#: admin/ninja-forms-fields/class-spn-field.php:640
 msgid "Valid Number Types"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:630
+#: admin/ninja-forms-fields/class-spn-field.php:645
 msgid "Mobile"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:634
+#: admin/ninja-forms-fields/class-spn-field.php:649
 msgid "Fixed line"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:638
+#: admin/ninja-forms-fields/class-spn-field.php:653
 msgid "Toll free"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:642
+#: admin/ninja-forms-fields/class-spn-field.php:657
 msgid "Premium rate"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:646
+#: admin/ninja-forms-fields/class-spn-field.php:661
 msgid "Shared cost"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:650
+#: admin/ninja-forms-fields/class-spn-field.php:665
 msgid "VoIP"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:654
+#: admin/ninja-forms-fields/class-spn-field.php:669
 msgid "Personal number"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:658
+#: admin/ninja-forms-fields/class-spn-field.php:673
 msgid "Pager"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:662
+#: admin/ninja-forms-fields/class-spn-field.php:677
 msgid "Universal access number (UAN)"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:666
+#: admin/ninja-forms-fields/class-spn-field.php:681
 msgid "Voicemail"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:670
+#: admin/ninja-forms-fields/class-spn-field.php:685
 msgid "Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted. The kinds are told apart by the \"Precise\" validation: the \"Practical\" one checks only the length, which is often the same for all of them."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:685
+#: admin/ninja-forms-fields/class-spn-field.php:700
 msgid "Number Format"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:690
+#: admin/ninja-forms-fields/class-spn-field.php:705
 msgid "E.164: +380501234567 (default)"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:694
+#: admin/ninja-forms-fields/class-spn-field.php:709
 msgid "International: +380 50 123 4567"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:698
+#: admin/ninja-forms-fields/class-spn-field.php:713
 msgid "National: 050 123 4567"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:702
+#: admin/ninja-forms-fields/class-spn-field.php:717
 msgid "Without the country code, digits only: 0501234567"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:706
+#: admin/ninja-forms-fields/class-spn-field.php:721
 msgid "How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. The national format and the digits do not tell the country of the number: they suit a form for one country."
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:716
+#: admin/ninja-forms-fields/class-spn-field.php:731
 msgid "Error: invalid number"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:717
+#: admin/ninja-forms-fields/class-spn-field.php:732
 msgid "Error: the number is too short"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:718
+#: admin/ninja-forms-fields/class-spn-field.php:733
 msgid "Error: the number is too long"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:719
+#: admin/ninja-forms-fields/class-spn-field.php:734
 msgid "Error: invalid country code"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:720
+#: admin/ninja-forms-fields/class-spn-field.php:735
 msgid "Error: the country is not accepted"
 msgstr ""
 
-#: admin/ninja-forms-fields/class-spn-field.php:731
+#: admin/ninja-forms-fields/class-spn-field.php:747
+msgid "The text shown under the field for a number of a country the field does not accept (Exclude Countries, Only Countries). {country} is replaced with the name of the country. Leave it empty to use the default text, which is translated to the language of the site."
+msgstr ""
+
+#: admin/ninja-forms-fields/class-spn-field.php:748
 msgid "The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site."
 msgstr ""
 

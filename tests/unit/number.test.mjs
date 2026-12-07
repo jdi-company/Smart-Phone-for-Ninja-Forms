@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import intlTelInput from 'intl-tel-input'
-import { buildNumber, isOfRefusedCountry, toAsciiDigits, toNumberFormat } from '../../public/js/number.ts'
+import { buildNumber, refusedCountry, toAsciiDigits, toNumberFormat } from '../../public/js/number.ts'
 
 /** A Ukrainian number typed in the national format, formatted by the library. */
 const typed = {
@@ -190,6 +190,7 @@ describe('a number of a country the field does not accept', () => {
   // Only the list of the countries is taken from the phone library.
   const countries = intlTelInput.getAllCountries()
   const all = countries.map(country => country.iso2)
+  const isOfRefusedCountry = (...args) => refusedCountry(...args) !== null
   /** A field with "Exclude Countries". */
   const excluding = (number, ...codes) => isOfRefusedCountry(number, countries, all.filter(code => !codes.includes(code)), codes)
   /** A field with "Only Countries". */
@@ -268,6 +269,22 @@ describe('a number of a country the field does not accept', () => {
     // All the "Only Countries" are excluded: the field offers them.
     assert.equal(isOfRefusedCountry('+12015550123', countries, ['us', 'ca'], ['us', 'ca']), false)
     assert.equal(isOfRefusedCountry('+12045550123', countries, ['us', 'ca'], ['us', 'ca']), false)
+  })
+
+  test('the refused country is named', () => {
+    const country = (number, offered, excluded) => refusedCountry(number, countries, offered, excluded)?.iso2 ?? null
+    const without = (...codes) => all.filter(code => !codes.includes(code))
+
+    assert.equal(country('+4930123456', without('de'), ['de']), 'de')
+    assert.equal(country('+380501234567', ['pl', 'de'], []), 'ua')
+    assert.equal(country('+12015550123', without('us', 'ca'), ['us', 'ca']), 'us')
+    assert.equal(country('+12045550123', without('us', 'ca'), ['us', 'ca']), 'ca')
+    assert.equal(country('+77011234567', without('kz'), ['kz']), 'kz')
+    // No offered country has the country code: by the area code, or the main one.
+    assert.equal(country('+12045550123', ['ua'], []), 'ca')
+    assert.equal(country('+18005550123', ['ua'], []), 'us')
+    assert.equal(country('+1', ['ua'], []), 'us')
+    assert.equal(country('+380501234567', without('de'), ['de']), null)
   })
 
   test('with no country of the country code offered every such number is refused', () => {

@@ -130,6 +130,8 @@ export function buildNumber (parts: NumberParts): string | null {
 /** What is known of a country: a part of the data of the phone library. */
 export interface NumberCountry {
   iso2: string
+  /** The name in English. */
+  name: string
   /** Country code of the phone numbers, without the plus. */
   dialCode: string
   /** 0 for the main country of the ones that share a dial code. */
@@ -146,8 +148,8 @@ export interface NumberCountry {
 const REGIONLESS_NANP = /^1(?:800|822|833|844|855|866|877|88\d)/
 
 /**
- * Is it a number of a country the field does not accept? Such a number is
- * correct, but the form refuses it:
+ * The country of a number the field does not accept, or null. Such a number
+ * is correct, but the form refuses it:
  *
  * - no country the field offers has its country code ("Only Countries",
  *   "Exclude Countries"). The phone library selects no country for it;
@@ -164,53 +166,52 @@ const REGIONLESS_NANP = /^1(?:800|822|833|844|855|866|877|88\d)/
  *
  * Only a number written with its country code tells its country.
  *
- * @param number    The number as the visitor typed it.
+ * The server checks the same: Ninja_Forms_Spn_Addon_Countries::refused().
+ *
+ * @param number    The number: international, as the phone library builds it.
  * @param countries Every country the phone library knows.
  * @param offered   ISO2 codes of the countries the field offers.
  * @param excluded  ISO2 codes of "Exclude Countries".
  */
-export function isOfRefusedCountry (number: string, countries: readonly NumberCountry[], offered: readonly string[], excluded: readonly string[]): boolean {
+export function refusedCountry (number: string, countries: readonly NumberCountry[], offered: readonly string[], excluded: readonly string[]): NumberCountry | null {
   const text = toAsciiDigits(number).trim()
   const digits = text.replace(/\D/g, '')
-  // No dial code is the beginning of another one.
-  const sharing = text.startsWith('+') ? countries.filter(country => digits.startsWith(country.dialCode)) : []
+  // No dial code is the beginning of another one. The main country is the first.
+  const sharing = text.startsWith('+')
+    ? countries.filter(country => digits.startsWith(country.dialCode)).sort((a, b) => a.priority - b.priority)
+    : []
   const isOffered = (country: NumberCountry): boolean => offered.includes(country.iso2)
 
   // Also not a country code at all, which is another error.
   if (sharing.every(isOffered)) {
-    return false
+    return null
   }
 
+  const national = digits.slice(sharing[0]?.dialCode.length ?? 0)
+  // The countries the area code of the number names.
+  const named = sharing.filter(country => country.areaCodes?.some(code => national.startsWith(code)))
+
   if (!sharing.some(isOffered)) {
-    return true
+    return named[0] ?? sharing[0]
   }
 
   // Some countries of this dial code are offered and some are not. A country
   // is offered in spite of being excluded when the settings leave no other.
   const isExcluded = (country: NumberCountry): boolean => excluded.includes(country.iso2) && !isOffered(country)
-
-  if (!sharing.some(isExcluded)) {
-    return false
-  }
-
   const main = sharing.find(country => country.priority === 0)
   const others = sharing.filter(country => country !== main)
-  const areaCodes = sharing.flatMap(country => country.areaCodes ?? [])
+  const longest = Math.max(...sharing.flatMap(country => country.areaCodes ?? []).map(code => code.length))
 
   // The main country is every number that is not of the other ones, so each
-  // of them has to be known by its area codes.
-  if (!main || REGIONLESS_NANP.test(digits) || others.some(country => !country.areaCodes?.length)) {
-    return false
+  // of them has to be known by its area codes, and the number has to have
+  // enough digits for an area code.
+  if (!main || !sharing.some(isExcluded) || REGIONLESS_NANP.test(digits) || others.some(country => !country.areaCodes?.length) || national.length < longest) {
+    return null
   }
 
-  const national = digits.slice(main.dialCode.length)
-
-  // Too few digits to tell an area code yet.
-  if (national.length < Math.max(...areaCodes.map(code => code.length))) {
-    return false
+  if (named.length > 0) {
+    return named.every(isExcluded) ? named[0] ?? null : null
   }
 
-  const named = sharing.filter(country => country.areaCodes?.some(code => national.startsWith(code)))
-
-  return named.length > 0 ? named.every(isExcluded) : isExcluded(main)
+  return isExcluded(main) ? main : null
 }

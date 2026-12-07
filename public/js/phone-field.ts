@@ -11,8 +11,8 @@ import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
 import { countryNameLocale, textsOf } from './locale'
-import { buildNumber, isOfRefusedCountry, toNumberFormat } from './number'
-import type { NumberFormat } from './number'
+import { buildNumber, refusedCountry, toNumberFormat } from './number'
+import type { NumberCountry, NumberFormat } from './number'
 import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
 
@@ -278,9 +278,7 @@ export class PhoneField {
 
     // A correct number of a country the form does not accept. The library
     // refuses it only when no offered country has the same country code.
-    // (It also selects the first offered country of that code: its flag is
-    // shown next to the error.)
-    if (this.isOfRefusedCountry()) {
+    if (this.refusedCountry()) {
       return 'invalid'
     }
 
@@ -305,12 +303,29 @@ export class PhoneField {
       countryNotAccepted: data.errorCountryNotAccepted
     }
 
-    return texts[this.errorKind()] || texts.invalid || ERROR_FALLBACK
+    const text = texts[this.errorKind()] || texts.invalid || ERROR_FALLBACK
+    const refused = this.refusedCountry()
+
+    // The library shows the flag of the first offered country that has the
+    // country code of a refused number: the text says which country is meant.
+    return refused ? text.replace(/\{country\}/g, () => this.nameOf(refused)) : text
+  }
+
+  /** The name of a country in the language of the page. */
+  private nameOf (country: NumberCountry): string {
+    try {
+      const names = new Intl.DisplayNames([countryNameLocale(this.input.dataset.locale)], { type: 'region' })
+
+      return names.of(country.iso2.toUpperCase()) ?? country.name
+    } catch {
+      // The browser does not know the code.
+      return country.name
+    }
   }
 
   /** What is wrong with the typed number. */
   private errorKind (): ErrorKind {
-    if (this.isOfRefusedCountry()) {
+    if (this.refusedCountry()) {
       return 'countryNotAccepted'
     }
 
@@ -338,18 +353,19 @@ export class PhoneField {
   }
 
   /**
-   * Is the typed number one of a country the field does not accept
-   * ("Exclude Countries", "Only Countries")? See isOfRefusedCountry().
+   * The country of the typed number when the field does not accept it
+   * ("Exclude Countries", "Only Countries"): see refusedCountry().
    *
-   * What the visitor typed is checked, not the number the library builds: a
-   * national number is a number of the country the visitor has selected.
+   * The whole number is checked, as the server does it: a national number
+   * with the area code of an excluded country ("201…" typed under the flag
+   * of Canada) is a number of that country.
    */
-  private isOfRefusedCountry (): boolean {
-    if (!this.iti || this.offered.length === knownCountries().length) {
-      return false
+  private refusedCountry (): NumberCountry | null {
+    if (!this.iti || !utilsReady() || this.offered.length === knownCountries().length) {
+      return null
     }
 
-    return isOfRefusedCountry(this.input.value, intlTelInput.getAllCountries(), this.offered, this.excluded)
+    return refusedCountry(this.iti.getNumber(), intlTelInput.getAllCountries(), this.offered, this.excluded)
   }
 
   /** Forget the input: it was removed from the page or rendered again. */

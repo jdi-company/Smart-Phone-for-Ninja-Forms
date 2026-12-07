@@ -24,8 +24,8 @@ In the **Restrictions** section:
 | **Show Selected Dial Code** | Shows the dial code of the country next to the selected flag |
 | **Default Country** | The country that is selected at first |
 | **Country Order** | The countries at the top of the list, in the order you set with the arrows. The other ones follow alphabetically |
-| **Only Countries** | The list has only these countries. "European countries" is a ready choice. A number typed with a country code that none of them has is not accepted |
-| **Exclude Countries** | The list has every country except these. A number of an excluded country typed with its country code is not accepted: the visitor sees an error. Countries that share a country code (`+1`: the US, Canada and others) are told apart by the area code. The check is made in the browser, as the rest of the validation of the number |
+| **Only Countries** | The list has only these countries. "European countries" is a ready choice. A number with a country code that none of them has is not accepted |
+| **Exclude Countries** | The list has every country except these. A number of an excluded country is not accepted: the visitor sees an error that names the country. Countries that share a country code (`+1`: the US, Canada and others) are told apart by the area code. The server checks it too, for a number submitted with its country code |
 | **Allow Dropdown** | Without it the country can't be changed: the flag is only a mark of the country |
 | **National Mode** | Visitors type a national number and don't have to think about the dial code |
 | **Format On Display** | Shows a number that is already in the field (a default value) with spaces |
@@ -39,7 +39,7 @@ In the **Advanced** section:
 | Setting | What it does |
 | --- | --- |
 | **Number Format** | How the number is submitted and saved: E.164 `+380501234567` (default), international `+380 50 123 4567`, national `050 123 4567`, or the digits without the country code `0501234567`. The national format and the digits do not tell the country of the number: they suit a form for one country |
-| **Error: ...** | The texts of the five validation errors: an invalid number, a too short one, a too long one, an invalid country code, a number of a country the field does not accept (**Exclude Countries**, **Only Countries**). An empty one uses the default text, which is translated to the language of the site |
+| **Error: ...** | The texts of the five validation errors: an invalid number, a too short one, a too long one, an invalid country code, a number of a country the field does not accept (**Exclude Countries**, **Only Countries**; `{country}` in this text is replaced with the name of the country). An empty one uses the default text, which is translated to the language of the site |
 
 The names of the countries, the search and the other texts of the list follow the language of the site (of the visitor, when a multilingual plugin switches it). The `ninja_forms_spn_addon_locale` filter changes it: return a BCP 47 tag such as `uk` or `pt-BR`.
 
@@ -69,6 +69,7 @@ npm run env:start  # build dist/, start WordPress with Ninja Forms and this plug
 | Command | Description |
 | --- | --- |
 | `npm run build` | Production build: minified |
+| `npm run build:countries` | Writes `includes/phone-countries.php`, the country codes and area codes the server checks a number by, from the data of intl-tel-input. Run it after the library is updated: a unit test fails until then |
 | `npm run dev` | Development build: not minified, with source maps |
 | `npm run watch` | Development build that rebuilds on every change |
 | `npm run lint` | Check the JavaScript and TypeScript: see [Code quality and security](#code-quality-and-security) |

@@ -84,7 +84,8 @@ class SPN_Field extends NF_Fields_Phone {
 	 *
 	 * The browser validates the number against the rules of its country. A
 	 * request that is sent without the browser skips that, so the server
-	 * checks that the value at least looks like a phone number.
+	 * checks that the value at least looks like a phone number and that it is
+	 * not a number of a country the field does not accept.
 	 *
 	 * @since 2.0.0
 	 *
@@ -107,25 +108,38 @@ class SPN_Field extends NF_Fields_Phone {
 			return $errors;
 		}
 
-		$valid = is_scalar( $value ) && self::looks_like_phone_number( (string) $value );
+		$settings = self::with_current_settings( $field );
+		$valid    = is_scalar( $value ) && self::looks_like_phone_number( (string) $value );
+		// A number of an excluded country, when it is written with its country code.
+		$refused = $valid ? Ninja_Forms_Spn_Addon_Countries::refused(
+			(string) $value,
+			isset( $settings['only_countries'] ) ? $settings['only_countries'] : '',
+			isset( $settings['exclude_countries'] ) ? $settings['exclude_countries'] : ''
+		) : null;
+		$valid   = $valid && null === $refused;
 
 		/**
 		 * Filters whether a submitted value of the Smart Phone field is accepted.
 		 *
 		 * @since 2.0.0
 		 *
-		 * @param bool  $valid Whether the value looks like a phone number.
+		 * @param bool  $valid Whether the value looks like a phone number of a
+		 *                     country the field accepts.
 		 * @param mixed $value The submitted value.
 		 * @param array<string, mixed> $field Settings of the field, the ones of a
 		 *                                    field saved by an older version as
 		 *                                    the current version reads them.
 		 */
-		if ( ! apply_filters( 'ninja_forms_spn_addon_is_valid_number', $valid, $value, self::with_current_settings( $field ) ) ) {
+		if ( ! apply_filters( 'ninja_forms_spn_addon_is_valid_number', $valid, $value, $settings ) ) {
+			$messages = self::messages( $field );
+
 			return array(
 				// The script of the field removes the error with this slug when the number is changed.
 				'slug'    => 'spn-field-error',
-				// The same text as the error of the browser validation.
-				'message' => self::messages( $field )['error_invalid'],
+				// The same texts as the errors of the browser validation.
+				'message' => null === $refused
+					? $messages['error_invalid']
+					: str_replace( '{country}', esc_html( Ninja_Forms_Spn_Addon_Countries::name( $refused ) ), $messages['error_country_not_accepted'] ),
 			);
 		}
 
@@ -178,7 +192,8 @@ class SPN_Field extends NF_Fields_Phone {
 			'error_too_short'            => __( 'The number is too short', 'ninja-forms-spn-addon' ),
 			'error_too_long'             => __( 'The number is too long', 'ninja-forms-spn-addon' ),
 			'error_country_code'         => __( 'Invalid country code', 'ninja-forms-spn-addon' ),
-			'error_country_not_accepted' => __( 'Numbers of this country are not accepted', 'ninja-forms-spn-addon' ),
+			/* translators: {country} is replaced with the name of the country: keep it as it is. */
+			'error_country_not_accepted' => __( 'Numbers of this country are not accepted: {country}', 'ninja-forms-spn-addon' ),
 		);
 	}
 
@@ -467,7 +482,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => array_merge( $custom_options, $country_selection_options ),
-			'help'    => esc_html__( 'In the dropdown, display only the countries you specify. A number typed with a country code that none of them has is not accepted.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'In the dropdown, display only the countries you specify. A number with a country code that none of them has is not accepted.', 'ninja-forms-spn-addon' ),
 			'value'   => 'all',
 		);
 
@@ -517,7 +532,7 @@ class SPN_Field extends NF_Fields_Phone {
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $country_selection_options,
-			'help'    => esc_html__( 'In the dropdown, display all countries except the ones you specify here. A number of an excluded country, typed with its country code, is not accepted.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'In the dropdown, display all countries except the ones you specify here. A number of an excluded country is not accepted.', 'ninja-forms-spn-addon' ),
 			'value'   => '',
 		);
 
@@ -728,7 +743,9 @@ class SPN_Field extends NF_Fields_Phone {
 				'width'       => 'full',
 				'group'       => 'advanced',
 				'placeholder' => esc_attr( $text ),
-				'help'        => esc_html__( 'The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site.', 'ninja-forms-spn-addon' ),
+				'help'        => 'error_country_not_accepted' === $key
+					? esc_html__( 'The text shown under the field for a number of a country the field does not accept (Exclude Countries, Only Countries). {country} is replaced with the name of the country. Leave it empty to use the default text, which is translated to the language of the site.', 'ninja-forms-spn-addon' )
+					: esc_html__( 'The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site.', 'ninja-forms-spn-addon' ),
 				'value'       => '',
 			);
 		}

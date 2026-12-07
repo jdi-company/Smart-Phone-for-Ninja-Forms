@@ -1,6 +1,7 @@
 {
   "scripts": {
     "build": "wp-scripts build",
+    "build:countries": "node dev/phone-countries.mjs",
     "dev": "wp-scripts start --no-watch",
     "watch": "wp-scripts start",
     "lint": "standard dev tests webpack.config.js playwright.config.js && eslint --ext .ts public/js admin/js && tsc --noEmit",

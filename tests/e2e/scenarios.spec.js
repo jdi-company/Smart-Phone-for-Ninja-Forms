@@ -864,6 +864,63 @@ test.describe('validation on the server', () => {
       expect(await send(value), `rejected: ${JSON.stringify(value)}`).toEqual(ERROR)
     }
   })
+
+  test('a number of a country the field does not accept is refused by the server too', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-server-countries')
+    /** The fields of the form, by their order in dev/matrix.js. */
+    const FIELDS = { excluded: 0, only: 1, european: 2, legacy: 3 }
+    const ids = []
+
+    for (const index of Object.values(FIELDS)) {
+      ids.push(await phoneField(page, index).id())
+    }
+
+    await phoneField(page, FIELDS.excluded).type('+18765550123')
+    await submitForm(page)
+
+    const send = async (index, value) => {
+      const response = await page.request.post('/wp-admin/admin-ajax.php', {
+        headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        data: withValue(submits[0], ids[index], value)
+      })
+
+      return (await response.json()).errors?.fields?.[ids[index]]?.message ?? null
+    }
+    const refusal = country => `Numbers of this country are not accepted: ${country}`
+
+    const cases = [
+      // "Exclude Countries": the US and Germany.
+      [FIELDS.excluded, SAMPLES.de.e164, refusal('Germany (Deutschland)')],
+      [FIELDS.excluded, '+49 1512 3456789', refusal('Germany (Deutschland)')],
+      [FIELDS.excluded, '+۴۹۱۵۱۲۳۴۵۶۷۸۹', refusal('Germany (Deutschland)')],
+      [FIELDS.excluded, SAMPLES.us.e164, refusal('United States')],
+      [FIELDS.excluded, '+1 (201) 555-0123', refusal('United States')],
+      // Manitoba, Jamaica, a toll-free number of the whole plan.
+      [FIELDS.excluded, '+12045550123', null],
+      [FIELDS.excluded, '+18765550123', null],
+      [FIELDS.excluded, '+18005550123', null],
+      [FIELDS.excluded, SAMPLES.ua.e164, null],
+      // Without the country code the country is not known.
+      [FIELDS.excluded, SAMPLES.us.national, null],
+      [FIELDS.excluded, '4915123456789', null],
+      // "Only Countries": the US. The texts of the form.
+      [FIELDS.only, SAMPLES.ua.e164, 'Not from Ukraine (Україна) &lt;b&gt;please&lt;/b&gt;'],
+      [FIELDS.only, SAMPLES.us.e164, null],
+      // A country that shares the country code is not refused, as before 2.0.0.
+      [FIELDS.only, '+12045550123', null],
+      // "European countries" without Poland.
+      [FIELDS.european, SAMPLES.de.e164, null],
+      [FIELDS.european, SAMPLES.pl.e164, refusal('Poland (Polska)')],
+      [FIELDS.european, SAMPLES.us.e164, refusal('United States')],
+      // Saved by 1.4.0: the countries are a text.
+      [FIELDS.legacy, SAMPLES.pl.e164, null],
+      [FIELDS.legacy, SAMPLES.de.e164, refusal('Germany (Deutschland)')]
+    ]
+
+    for (const [index, value, message] of cases) {
+      expect(await send(index, value), `field ${index}: ${value}`).toBe(message)
+    }
+  })
 })
 
 test.describe('fields saved by 1.4.0', () => {
@@ -961,24 +1018,29 @@ test.describe('options added in 2.0.0', () => {
 
     await excluded.type(SAMPLES.us.e164)
     await submitInvalid(page, submits)
-    await expect(excluded.error).toHaveText('Numbers of this country are not accepted')
-    await expect(only.error).toHaveText('Numbers of this country are not accepted')
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted: United States')
+    await expect(only.error).toHaveText('Numbers of this country are not accepted: Ukraine')
 
     // Manitoba.
     await excluded.type('+12045550123')
     await submitInvalid(page, submits)
-    await expect(excluded.error).toHaveText('Numbers of this country are not accepted')
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted: Canada')
 
     // Jamaica has the same country code and is not excluded.
     await excluded.type('+18765550123')
     await submitInvalid(page, submits)
     await expect(excluded.error).toHaveCount(0)
 
-    // A national number is a number of the country the visitor has selected.
+    // A national number of the selected country.
     await excluded.selectCountry('jm')
     await excluded.type('8765550123')
     await submitInvalid(page, submits)
     await expect(excluded.error).toHaveCount(0)
+
+    // The area code of New Jersey under the flag of Jamaica: the text names the country.
+    await excluded.type(SAMPLES.us.national)
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted: United States')
   })
 
   test('the text of the error follows the number when only the country is changed', async ({ page }) => {

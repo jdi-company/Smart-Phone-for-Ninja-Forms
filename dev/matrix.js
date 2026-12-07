@@ -323,6 +323,17 @@ Object.assign(forms, {
       legacySpn('Legacy value: countries saved as a string', { default_country: 'ua', only_countries: 'ua,pl', preffered_countries: 'pl', exclude_countries: '' })
     ]
   },
+  'spn-server-countries': {
+    group: 'scenario',
+    title: 'SPN: Countries the server refuses',
+    intro: 'The server refuses a number of a country the field does not accept, as the browser does.',
+    fields: [
+      spn('The US and Germany are excluded', { default_country: 'ua', exclude_countries: ['us', 'de'] }),
+      spn('Only the US, own text of the error', { default_country: 'us', only_countries: ['us'], error_country_not_accepted: 'Not from {country} <b>please</b>' }),
+      spn('European countries without Poland', { default_country: 'de', only_countries: ['european'], exclude_countries: ['pl'] }),
+      legacySpn('Saved by 1.4.0: Ukraine and Poland', { default_country: 'ua', only_countries: 'ua,pl', exclude_countries: '' })
+    ]
+  },
   'spn-legacy': {
     group: 'scenario',
     title: 'SPN: Fields saved by 1.4.0',
