@@ -8,14 +8,18 @@
 import './public-path'
 import 'intl-tel-input/styles'
 import '../scss/ninja-forms-spn-addon-public.scss'
+import { loadTexts, textsReady } from './locale'
 import { PhoneField } from './phone-field'
 import type { FieldState } from './phone-field'
 import type { Collection, FieldModel, FieldView, FormModel } from './types'
 
 const FIELD_TYPE = 'spn'
 const ERROR_ID = 'spn-field-error'
-// TODO: make the message editable in the form builder.
-const ERROR_MESSAGE = 'Invalid number'
+
+/** Ninja Forms prints the text of an error as HTML. */
+function escapeHtml (text: string): string {
+  return text.replace(/[&<>"']/g, character => `&#${String(character.charCodeAt(0))};`)
+}
 
 /** The rendered field of every model, while it is on the page. */
 const fields = new WeakMap<FieldModel, PhoneField>()
@@ -31,6 +35,13 @@ const states = new WeakMap<FieldModel, FieldState>()
  * field, so the removed ones are looked for from time to time.
  */
 const live = new Set<PhoneField>()
+
+/**
+ * The input of the last render of every model. A field waits for the texts
+ * of its language, and it can be rendered again meanwhile: only the last
+ * render gets the field.
+ */
+const rendered = new WeakMap<FieldModel, HTMLInputElement>()
 
 function destroyGone (): void {
   for (const field of live) {
@@ -72,6 +83,28 @@ function create (model: FieldModel, element: ParentNode): void {
     return
   }
 
+  rendered.set(model, input)
+
+  // The texts of the country list in the language of the page are a
+  // separate file. Until it arrives the field is a plain phone input.
+  const locale = input.dataset.locale
+
+  if (!textsReady(locale)) {
+    void loadTexts(locale).then(() => {
+      // The field could be rendered again meanwhile, into the same element
+      // or into a new one (Ninja Forms makes a new view when a field is shown
+      // again): that render waits for the texts itself, and the input of
+      // this one is not on the page any more. The element may be out of the
+      // page for another reason (a popup that is not open), as it may be when
+      // a field is rendered: the field is created all the same.
+      if (rendered.get(model) === input && element.contains(input) && !fields.has(model)) {
+        createKeepingFocus(model, element, input)
+      }
+    })
+
+    return
+  }
+
   const hidden = element.querySelector<HTMLInputElement>('input[type="hidden"]')
   // The number can be built only when the phone utilities are loaded.
   const field: PhoneField = new PhoneField(model, input, hidden, stateOf(model), () => { remember(model, field) })
@@ -83,6 +116,35 @@ function create (model: FieldModel, element: ParentNode): void {
   // A field can be rendered with a value: a default one or what was typed
   // before. The element may be not on the page yet at this moment.
   remember(model, field)
+}
+
+/**
+ * Create the field of an input the visitor could already use. The library
+ * moves the input into its own element, which takes the focus away: a visitor
+ * who is typing would lose the rest of the number.
+ */
+function createKeepingFocus (model: FieldModel, element: ParentNode, input: HTMLInputElement): void {
+  const focused = document.activeElement === input
+  const start = input.selectionStart
+  const fromEnd = input.value.length - (input.selectionEnd ?? input.value.length)
+
+  create(model, element)
+
+  if (!focused || !input.isConnected) {
+    return
+  }
+
+  input.focus({ preventScroll: true })
+
+  try {
+    // The value could be formatted meanwhile: the end of the number is the
+    // place the visitor types at.
+    const end = Math.max(0, input.value.length - fromEnd)
+
+    input.setSelectionRange(fromEnd === 0 ? end : Math.min(start ?? end, end), end)
+  } catch {
+    // The browser does not let a script move the caret of this input.
+  }
 }
 
 /** Ninja Forms has rendered a Smart Phone field (for the first time or again). */
@@ -192,8 +254,15 @@ function onValidate (model: FieldModel): void {
   // A field that is not on the page (hidden by Conditional Logic, another
   // part of the form) or was not initialized does not block the submission.
   if (field?.validity() === 'invalid') {
-    nfRadio.channel('fields').request('add:error', id, ERROR_ID, ERROR_MESSAGE)
-    field.input.addEventListener('change', removeError, { once: true })
+    // Ninja Forms keeps the text of an error it already shows, and what is
+    // wrong with the number can be another thing now.
+    removeError()
+    nfRadio.channel('fields').request('add:error', id, ERROR_ID, escapeHtml(field.errorMessage()))
+
+    // The number is changed by another country too.
+    for (const event of ['change', 'countrychange']) {
+      field.input.addEventListener(event, removeError, { once: true })
+    }
   } else {
     // Also an error of the field that was hidden after it was shown.
     removeError()

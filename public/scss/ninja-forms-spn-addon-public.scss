@@ -34,4 +34,25 @@
     .iti__country-list {
         z-index: 3;
     }
+
+    // A browser gives an <input> its own small font (13.33px), so the search
+    // box was lower than the rows of the list under it: take the font and the
+    // line height of the list, and drop the size a theme gives to an input.
+    // Its look (borders, the focus ring) is left to the theme.
+    .iti__search-input {
+        min-height: 0;
+        height: auto;
+        margin: 0;
+        font: inherit;
+        line-height: inherit;
+    }
+}
+
+// On a phone the country list is a popup at the end of <body>, out of the
+// form: the same for its search box. The font is left to the library there,
+// which keeps it at 16px, so iOS does not zoom the page in.
+.iti--detached-country-selector .iti__search-input {
+    min-height: 0;
+    height: auto;
+    margin: 0;
 }

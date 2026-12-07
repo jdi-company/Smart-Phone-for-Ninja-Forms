@@ -16,7 +16,8 @@ const {
   openPage,
   phoneField,
   submitForm,
-  submitInvalid
+  submitInvalid,
+  withUtils
 } = require('./helpers.js')
 
 /**
@@ -209,7 +210,7 @@ test.describe('several fields in one form', () => {
     await phoneField(page, 1).type('12')
     await submitInvalid(page, submits)
 
-    await expect(phoneField(page, 1).error).toHaveText('Invalid number')
+    await expect(phoneField(page, 1).error).toHaveText('The number is too short')
     await expect(phoneField(page, 0).error).toHaveCount(0)
     await expect(phoneField(page, 2).error).toHaveCount(0)
   })
@@ -330,6 +331,29 @@ test.describe('display settings of Ninja Forms', () => {
     await openPage(page, 'spn-display-settings')
 
     await expect(phoneField(page, 5).input).toHaveClass(/spn-test-element/)
+  })
+
+  test('the key of the IP lookup is not printed while the lookup is off', async ({ page }) => {
+    await openPage(page, 'spn-display-settings')
+
+    const input = phoneField(page, 10).input
+
+    await expect(input).toBeVisible()
+    await expect(input).not.toHaveAttribute('data-ip-lookup-api-key')
+    await expect(input).not.toHaveAttribute('data-allow-ip-lookup')
+    await expect(input).not.toHaveAttribute('data-separate-dial-code')
+  })
+
+  test('a setting with quotes in it stays inside its attribute', async ({ page }) => {
+    const { problems } = await openPage(page, 'spn-display-settings')
+    const field = phoneField(page, 9)
+
+    await expect(field.container.locator('.iti')).toBeAttached()
+    await expect(field.input).not.toHaveAttribute('data-injected')
+    // A text is kept as it is, a key loses what a key can't have.
+    await expect(field.input).toHaveAttribute('data-ip-lookup-api-key', 'key" data-injected="1')
+    await expect(field.input).toHaveAttribute('data-validation-type', /^[\w-]*$/)
+    expect(problems).toEqual([])
   })
 
   test('the disabled input is disabled', async ({ page }) => {
@@ -695,7 +719,7 @@ test.describe('phone utilities (formatting and validation)', () => {
     await page.route(UTILS, route => route.abort())
     await openPage(page, 'spn-display-settings')
 
-    // The last field of the form shows the dial code of the US next to the input.
+    // This field shows the dial code of the US next to the input.
     const field = phoneField(page, 8)
 
     await expect(field.dialCode).toHaveText('+1')
@@ -839,5 +863,545 @@ test.describe('validation on the server', () => {
     for (const value of rejected) {
       expect(await send(value), `rejected: ${JSON.stringify(value)}`).toEqual(ERROR)
     }
+  })
+
+  test('a number of a country the field does not accept is refused by the server too', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-server-countries')
+    /** The fields of the form, by their order in dev/matrix.js. */
+    const FIELDS = { excluded: 0, only: 1, european: 2, legacy: 3 }
+    const ids = []
+
+    for (const index of Object.values(FIELDS)) {
+      ids.push(await phoneField(page, index).id())
+    }
+
+    await phoneField(page, FIELDS.excluded).type('+18765550123')
+    await submitForm(page)
+
+    const send = async (index, value) => {
+      const response = await page.request.post('/wp-admin/admin-ajax.php', {
+        headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        data: withValue(submits[0], ids[index], value)
+      })
+
+      return (await response.json()).errors?.fields?.[ids[index]]?.message ?? null
+    }
+    const refusal = country => `Numbers of this country are not accepted: ${country}`
+
+    const cases = [
+      // "Exclude Countries": the US and Germany.
+      [FIELDS.excluded, SAMPLES.de.e164, refusal('Germany (Deutschland)')],
+      [FIELDS.excluded, '+49 1512 3456789', refusal('Germany (Deutschland)')],
+      [FIELDS.excluded, '+۴۹۱۵۱۲۳۴۵۶۷۸۹', refusal('Germany (Deutschland)')],
+      [FIELDS.excluded, SAMPLES.us.e164, refusal('United States')],
+      [FIELDS.excluded, '+1 (201) 555-0123', refusal('United States')],
+      // Manitoba, Jamaica, a toll-free number of the whole plan.
+      [FIELDS.excluded, '+12045550123', null],
+      [FIELDS.excluded, '+18765550123', null],
+      [FIELDS.excluded, '+18005550123', null],
+      [FIELDS.excluded, SAMPLES.ua.e164, null],
+      // Without the country code the country is not known.
+      [FIELDS.excluded, SAMPLES.us.national, null],
+      [FIELDS.excluded, '4915123456789', null],
+      // "Only Countries": the US. The texts of the form.
+      [FIELDS.only, SAMPLES.ua.e164, 'Not from Ukraine (Україна) &lt;b&gt;please&lt;/b&gt;'],
+      [FIELDS.only, SAMPLES.us.e164, null],
+      // A country that shares the country code is not refused, as before 2.0.0.
+      [FIELDS.only, '+12045550123', null],
+      // "European countries" without Poland.
+      [FIELDS.european, SAMPLES.de.e164, null],
+      [FIELDS.european, SAMPLES.pl.e164, refusal('Poland (Polska)')],
+      [FIELDS.european, SAMPLES.us.e164, refusal('United States')],
+      // Saved by 1.4.0: the countries are a text.
+      [FIELDS.legacy, SAMPLES.pl.e164, null],
+      [FIELDS.legacy, SAMPLES.de.e164, refusal('Germany (Deutschland)')]
+    ]
+
+    for (const [index, value, message] of cases) {
+      expect(await send(index, value), `field ${index}: ${value}`).toBe(message)
+    }
+  })
+})
+
+test.describe('fields saved by 1.4.0', () => {
+  test('"Preferred Countries" are at the top of the list, in their order', async ({ page }) => {
+    const { problems } = await openPage(page, 'spn-legacy')
+
+    expect((await phoneField(page, 0).countries()).slice(0, 2)).toEqual(['pl', 'de'])
+    expect(problems).toEqual([])
+  })
+
+  test('"Exclude country code from the submission" still submits the digits as they were typed', async ({ page }) => {
+    await openPage(page, 'spn-legacy')
+
+    await phoneField(page, 1).type(SAMPLES.ua.national)
+    await phoneField(page, 2).type(SAMPLES.ua.national)
+
+    const { values, response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
+    expect(values[await phoneField(page, 1).id()]).toBe(SAMPLES.ua.national)
+    expect(values[await phoneField(page, 2).id()]).toBe(SAMPLES.ua.e164)
+  })
+
+  test('work as before: strict typing, an example number, the general kinds of numbers', async ({ page }) => {
+    await openPage(page, 'spn-legacy')
+
+    const field = phoneField(page, 2)
+
+    // The example is there when the field has been in view.
+    await field.input.scrollIntoViewIfNeeded()
+    await expect(field.input).toHaveAttribute('placeholder', /\d{3}/)
+    await expect(field.input).toHaveAttribute('data-number-types', 'mobile,fixed_line')
+    await field.type('5x0y1')
+    await expect(field.input).toHaveValue(/^[\d ()+-]+$/)
+  })
+})
+
+test.describe('options added in 2.0.0', () => {
+  /** The fields of the "spn-options" form, by their order in dev/matrix.js. */
+  const FIELDS = { errors: 0, tollFree: 1, anyKind: 2, defaultKinds: 3, international: 4, national: 5, notStrict: 6, noPlaceholder: 7 }
+  const US_TOLL_FREE = '8002345678'
+
+  test('the form has its own texts of the errors', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.errors)
+
+    await field.type('12')
+    await submitInvalid(page, submits)
+    // The text is shown as it is written, not as HTML.
+    await expect(field.error).toHaveText('Add <b>more</b> digits')
+    await expect(field.error.locator('b')).toHaveCount(0)
+
+    // A number of a correct length that does not exist ("precise" validation).
+    await field.type(SAMPLES.ua.possibleNational)
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('Such a number does not exist')
+  })
+
+  test('the default texts name what is wrong with the number', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.notStrict)
+
+    await field.type('12')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too short')
+
+    // Without "Strict Mode" more digits than a number has can be typed.
+    await field.type(SAMPLES.ua.national + '1234')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too long')
+  })
+
+  test('the national format keeps the country code of a number of another country', async ({ page }) => {
+    /** Submit a number typed into the field of the national format. */
+    const submitted = async (number, country) => {
+      await openPage(page, 'spn-options')
+
+      const field = phoneField(page, FIELDS.national)
+
+      if (country) {
+        await field.selectCountry(country)
+      }
+
+      await field.type(number)
+
+      const { values, response } = await submitForm(page)
+
+      // The server accepts both.
+      expect(response.errors).toEqual([])
+
+      return values[await field.id()]
+    }
+
+    // The default country: Ukraine.
+    expect(await submitted(SAMPLES.ua.national)).toBe('050 123 4567')
+    expect(await submitted(SAMPLES.pl.national, 'pl')).toBe('+48 512 345 678')
+    // Typed with the country code: the library selects the country.
+    expect(await submitted(SAMPLES.pl.e164)).toBe('+48 512 345 678')
+    // A number the library has no format for.
+    expect((await submitted(SAMPLES.pl.possibleNational, 'pl')).replace(/ /g, '')).toBe(SAMPLES.pl.possibleE164)
+  })
+
+  test('a number of an excluded country is not accepted, with the text of the form', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.errors)
+
+    // Germany is excluded: the number itself is correct.
+    await field.type(SAMPLES.de.e164)
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('We call only <b>some</b> countries')
+    await expect(field.error.locator('b')).toHaveCount(0)
+
+    // A number of a country that is not excluded is accepted.
+    await field.type(SAMPLES.pl.e164)
+    await expect(field.error).toHaveCount(0)
+    await expect.poll(() => field.country()).toBe('pl')
+  })
+
+  test('a number of a country the field does not offer is not accepted', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-conflicts')
+    // "Exclude Countries": the US and Canada, which share "+1" with other countries.
+    const excluded = phoneField(page, 0)
+    // "Only Countries": Poland and Germany, the default value is Ukrainian.
+    const only = phoneField(page, 9)
+
+    await excluded.type(SAMPLES.us.e164)
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted: United States')
+    await expect(only.error).toHaveText('Numbers of this country are not accepted: Ukraine')
+
+    // Manitoba.
+    await excluded.type('+12045550123')
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted: Canada')
+
+    // Jamaica has the same country code and is not excluded.
+    await excluded.type('+18765550123')
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveCount(0)
+
+    // A national number of the selected country.
+    await excluded.selectCountry('jm')
+    await excluded.type('8765550123')
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveCount(0)
+
+    // The area code of New Jersey under the flag of Jamaica: the text names the country.
+    await excluded.type(SAMPLES.us.national)
+    await submitInvalid(page, submits)
+    await expect(excluded.error).toHaveText('Numbers of this country are not accepted: United States')
+  })
+
+  test('the text of the error follows the number when only the country is changed', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.notStrict)
+
+    await field.type('0501234')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too short')
+
+    // The Falkland Islands have numbers of five digits. The input is not touched.
+    await field.selectCountry('fk')
+    await expect(field.error).toHaveCount(0)
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too long')
+  })
+
+  test('"Valid Number Types" decide which kinds of numbers are accepted', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+
+    // A toll free number is not a mobile or a fixed line one.
+    await phoneField(page, FIELDS.defaultKinds).type(US_TOLL_FREE)
+    await submitInvalid(page, submits)
+    await expect(phoneField(page, FIELDS.defaultKinds).error).toHaveText('Invalid number')
+    await phoneField(page, FIELDS.defaultKinds).type('')
+
+    // And the other way round.
+    await phoneField(page, FIELDS.tollFree).type(SAMPLES.us.national)
+    await submitInvalid(page, submits)
+    await expect(phoneField(page, FIELDS.tollFree).error).toHaveText('Invalid number')
+
+    await phoneField(page, FIELDS.tollFree).type(US_TOLL_FREE)
+    await phoneField(page, FIELDS.anyKind).type(US_TOLL_FREE)
+
+    const { values, response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
+    expect(values[await phoneField(page, FIELDS.tollFree).id()]).toBe('+1' + US_TOLL_FREE)
+    expect(values[await phoneField(page, FIELDS.anyKind).id()]).toBe('+1' + US_TOLL_FREE)
+  })
+
+  test('"Number Format" decides how the number is submitted', async ({ page }) => {
+    await openPage(page, 'spn-options')
+
+    await phoneField(page, FIELDS.international).type(SAMPLES.ua.national)
+    await phoneField(page, FIELDS.national).type(SAMPLES.ua.e164)
+
+    const { values, response } = await submitForm(page)
+
+    // The server accepts the formatted numbers too.
+    expect(response.errors).toEqual([])
+    expect(values[await phoneField(page, FIELDS.international).id()]).toBe('+380 50 123 4567')
+    expect(values[await phoneField(page, FIELDS.national).id()]).toBe('050 123 4567')
+  })
+
+  test('a national number the phone library does not know is submitted as it was typed', async ({ page }) => {
+    await openPage(page, 'spn-options')
+
+    // A number of a correct length that is in no range the library knows. It
+    // has no format for one: only the digits without the national prefix "0".
+    await phoneField(page, FIELDS.national).type(SAMPLES.ua.possibleNational)
+
+    const { values, response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
+    expect(values[await phoneField(page, FIELDS.national).id()]).toBe(SAMPLES.ua.possibleNational)
+  })
+
+  test('"No placeholder" removes the placeholder of the field too', async ({ page }) => {
+    // An example number would appear when the phone utilities are loaded.
+    await withUtils(page, async () => {
+      await openPage(page, 'spn-options')
+      await phoneField(page, FIELDS.noPlaceholder).input.scrollIntoViewIfNeeded()
+    })
+
+    await expect(phoneField(page, FIELDS.noPlaceholder).container.locator('.iti')).toBeVisible()
+    await expect(phoneField(page, FIELDS.noPlaceholder).input).not.toHaveAttribute('placeholder')
+  })
+
+  test('a number with an extension is not accepted without Strict Mode', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.notStrict)
+
+    // The library itself refuses only an extension written with letters.
+    await field.type(SAMPLES.ua.national + ' #12')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('Invalid number')
+  })
+})
+
+test.describe('language of the country list', () => {
+  /** The files with the texts of the country list that the page has asked for. */
+  function watchTexts (page) {
+    const files = []
+
+    page.on('request', request => {
+      const match = request.url().match(/\/dist\/locale\/([\w-]+)\.js/)
+
+      if (match) {
+        files.push(match[1])
+      }
+    })
+
+    return files
+  }
+
+  test('an English page loads no texts', async ({ page }) => {
+    const files = watchTexts(page)
+
+    await openPage(page, 'spn-default')
+
+    const field = phoneField(page)
+
+    await field.selected.click()
+    await expect(field.container.locator('.iti__country[data-iso2="ua"] .iti__country-name')).toContainText('Ukraine')
+    expect(files).toEqual([])
+  })
+
+  test('the countries and the search are in the language of the page', async ({ page }) => {
+    const files = watchTexts(page)
+    const { problems } = await openPage(page, 'spn-default', { query: '?spn_locale=uk' })
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+    await field.selected.click()
+
+    const search = field.container.locator('.iti__search-input')
+
+    await expect(search).toHaveAttribute('placeholder', 'Шукати')
+    await expect(field.container.locator('.iti__country[data-iso2="de"] .iti__country-name')).toContainText('Німеччина')
+
+    // The search looks in the names the visitor sees.
+    await search.fill('Польща')
+    await expect(field.container.locator('.iti__country:visible')).toHaveCount(1)
+    await field.container.locator('.iti__country:visible').click()
+    await expect.poll(() => field.country()).toBe('pl')
+
+    await field.type(SAMPLES.pl.national)
+
+    const { values, response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
+    expect(values[await field.id()]).toBe(SAMPLES.pl.e164)
+    expect(files).toEqual(['uk'])
+    expect(problems).toEqual([])
+  })
+
+  test('a regional locale uses the texts of its language', async ({ page }) => {
+    const files = watchTexts(page)
+
+    await openPage(page, 'spn-default', { query: '?spn_locale=de-AT' })
+
+    const field = phoneField(page)
+
+    await field.selected.click()
+    await expect(field.container.locator('.iti__country[data-iso2="de"] .iti__country-name')).toContainText('Deutschland')
+    await expect(field.container.locator('.iti__search-input')).toHaveAttribute('placeholder', 'Suchen')
+    expect(files).toEqual(['de'])
+  })
+
+  test('the countries are sorted as the language of the page does it, not the one of the browser', async ({ page }) => {
+    await openPage(page, 'spn-default', { query: '?spn_locale=sv-SE' })
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+
+    // Swedish: "Å" and "Ö" come after "Z". The browser of the tests is English.
+    const order = await field.countries()
+    const place = code => order.indexOf(code)
+
+    expect(place('al')).toBeLessThan(place('zm'))
+    expect(place('zm')).toBeLessThan(place('ax'))
+    expect(place('ax')).toBeLessThan(place('at'))
+    expect(order).toHaveLength(new Set(order).size)
+  })
+
+  test('a page written from right to left by its styles has the list of a right-to-left page', async ({ page }) => {
+    // The direction comes from the styles, there is no "dir" attribute.
+    await page.addInitScript(() => {
+      const add = () => {
+        if (!document.documentElement || document.getElementById('spn-test-rtl')) {
+          return
+        }
+
+        const style = document.createElement('style')
+
+        style.id = 'spn-test-rtl'
+        style.textContent = 'body { direction: rtl; }'
+        document.documentElement.append(style)
+      }
+
+      new MutationObserver(add).observe(document, { childList: true })
+      add()
+    })
+
+    await openPage(page, 'spn-default')
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+    await expect(page.locator('html')).not.toHaveAttribute('dir', 'rtl')
+    // The library keeps the number itself from left to right on such a page.
+    await expect(field.container.locator('.iti')).toHaveAttribute('dir', 'ltr')
+    await field.selected.click()
+    await expect(field.container.locator('.iti__country-selector')).toHaveAttribute('dir', 'rtl')
+  })
+
+  test('a field rendered again while the texts load is the one that works', async ({ page }) => {
+    let release
+    const held = new Promise(resolve => { release = resolve })
+
+    await page.route(/\/dist\/locale\/uk\.js/, async route => {
+      await held
+      await route.continue()
+    })
+
+    // Not the whole page: it is not loaded until the texts arrive.
+    const asked = page.waitForRequest(/\/dist\/locale\/uk\.js/)
+
+    await page.goto('/spn-default/?spn_locale=uk', { waitUntil: 'domcontentloaded' })
+    await asked
+
+    // What Conditional Logic does: Ninja Forms renders a field that is shown
+    // again into a new element.
+    await page.evaluate(() => {
+      const model = window.nfRadio.channel('app').request('get:forms').models[0].get('fields').models.find(field => field.get('type') === 'spn')
+
+      model.set('visible', false)
+      model.set('visible', true)
+    })
+    release()
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+    await field.type(SAMPLES.gb.national)
+
+    const { values, response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
+    expect(values[await field.id()]).toBe(SAMPLES.gb.e164)
+  })
+
+  test('a visitor who types while the texts load keeps the focus', async ({ page }) => {
+    let release
+    const held = new Promise(resolve => { release = resolve })
+
+    await page.route(/\/dist\/locale\/uk\.js/, async route => {
+      await held
+      await route.continue()
+    })
+
+    // Not the whole page: it is not loaded until the texts arrive.
+    const asked = page.waitForRequest(/\/dist\/locale\/uk\.js/)
+
+    await page.goto('/spn-default/?spn_locale=uk', { waitUntil: 'domcontentloaded' })
+    await asked
+
+    const input = page.locator('.nf-form-cont input[type="tel"]')
+
+    await input.click()
+    await page.keyboard.type('0740')
+    release()
+    await expect(page.locator('.nf-form-cont .iti')).toBeVisible()
+    await expect(input).toBeFocused()
+    await page.keyboard.type('0')
+    await expect(input).toHaveValue(/^0740 ?0$/)
+  })
+
+  test('a form that is out of the page while the texts load still gets its fields', async ({ page }) => {
+    // A popup script: takes the form out of the page as soon as it is
+    // rendered and puts it back when the texts have arrived and were handled.
+    await page.addInitScript(() => {
+      const rendered = new MutationObserver(() => {
+        const form = document.querySelector('.nf-form-cont')
+
+        if (!form?.querySelector('input[type="tel"]')) {
+          return
+        }
+
+        rendered.disconnect()
+
+        const parent = form.parentNode
+        const next = form.nextSibling
+
+        form.remove()
+
+        new PerformanceObserver((list, loaded) => {
+          if (list.getEntries().some(entry => entry.name.includes('/dist/locale/'))) {
+            loaded.disconnect()
+            setTimeout(() => {
+              parent.insertBefore(form, next)
+              window.spnTestFormWasOut = true
+            }, 300)
+          }
+        }).observe({ type: 'resource', buffered: true })
+      })
+
+      rendered.observe(document, { childList: true, subtree: true })
+    })
+
+    const { submits } = await openPage(page, 'spn-default', { query: '?spn_locale=uk' })
+    const field = phoneField(page)
+
+    await expect.poll(() => page.evaluate(() => window.spnTestFormWasOut)).toBe(true)
+    await expect(field.container.locator('.iti')).toBeVisible()
+    // And the number is validated in the browser.
+    await field.type('12')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText('The number is too short')
+  })
+
+  test('a field works in English when the texts fail to load or the locale is unknown', async ({ page }) => {
+    await page.route(/\/dist\/locale\//, route => route.abort())
+    await openPage(page, 'spn-default', { query: '?spn_locale=uk' })
+
+    const field = phoneField(page)
+
+    await expect(field.container.locator('.iti')).toBeVisible()
+    await field.selected.click()
+    await expect(field.container.locator('.iti__search-input')).toHaveAttribute('placeholder', 'Search')
+    // The names do not need the file: the browser knows them.
+    await expect(field.container.locator('.iti__country[data-iso2="de"] .iti__country-name')).toContainText('Німеччина')
+
+    await openPage(page, 'spn-default', { query: '?spn_locale=not%20a%20locale' })
+    await expect(phoneField(page).container.locator('.iti')).toBeVisible()
+    await phoneField(page).type(SAMPLES.gb.national)
+
+    const { response } = await submitForm(page)
+
+    expect(response.errors).toEqual([])
   })
 })

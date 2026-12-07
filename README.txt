@@ -32,7 +32,7 @@ This section describes how to install the plugin and get it working.
 4. Go to Ninja Forms > Add New.
 5. Press the ‘Add new field‘ button.
 6. Select ‘Smart Phone‘ field.
-7. Change the settings in the Restrictions section to suit your needs (play with [Storybook](https://intl-tel-input.com/storybook/?path=/docs/intltelinput--vanilla)).
+7. Change the settings in the Restrictions and Advanced sections to suit your needs. The [playground of intl-tel-input](https://intl-tel-input.com/playground) shows what most of them do.
 
 == Frequently Asked Questions ==
 

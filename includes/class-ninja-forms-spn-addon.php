@@ -50,6 +50,7 @@ class Ninja_Forms_Spn_Addon {
 		// The field and its templates.
 		add_filter( 'ninja_forms_register_fields', array( $this, 'register_fields' ) );
 		add_filter( 'ninja_forms_field_template_file_paths', array( $this, 'register_template_path' ) );
+		add_filter( 'ninja_forms_localize_field_settings_spn', array( $this, 'prepare_field_settings' ) );
 		add_action( 'ninja_forms_builder_templates', array( $this, 'print_builder_templates' ) );
 
 		// The form: Ninja Forms runs this action only on the pages with a form,
@@ -102,14 +103,28 @@ class Ninja_Forms_Spn_Addon {
 	}
 
 	/**
-	 * Print the template of the "select-multiple" setting in the form builder:
-	 * Ninja Forms has no setting to select several options.
+	 * Prepare the settings of a Smart Phone field for the form on the site.
+	 *
+	 * @since 2.0.0
+	 * @param array<string, mixed> $settings Settings of the field.
+	 * @return array<string, mixed>
+	 */
+	public function prepare_field_settings( $settings ) {
+		// The class of the field is loaded when Ninja Forms registers its fields.
+		return class_exists( 'SPN_Field' ) ? SPN_Field::settings_for_display( $settings ) : $settings;
+	}
+
+	/**
+	 * Print the templates of the "select-multiple" and "spn-country-order"
+	 * settings in the form builder: Ninja Forms has no setting to select
+	 * several options or to put them in order.
 	 *
 	 * @since 1.0.0
 	 * @return void
 	 */
 	public function print_builder_templates() {
 		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/select-multiple.html.php' );
+		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/country-order.html.php' );
 	}
 
 	/**
@@ -163,7 +178,11 @@ class Ninja_Forms_Spn_Addon {
 			return;
 		}
 
-		wp_enqueue_script( self::HANDLE, plugin_dir_url( $this->file ) . 'dist/admin.js', $asset['dependencies'], $asset['version'], true );
+		$dist_url = plugin_dir_url( $this->file ) . 'dist/';
+
+		wp_enqueue_style( self::HANDLE, $dist_url . 'admin.css', array(), $asset['version'] );
+		// "Country Order" tells a screen reader what was moved.
+		wp_enqueue_script( self::HANDLE, $dist_url . 'admin.js', array_merge( array( 'wp-a11y' ), $asset['dependencies'] ), $asset['version'], true );
 	}
 
 	/**

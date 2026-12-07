@@ -17,7 +17,8 @@ const {
   submitForm,
   submitInvalid,
   numberToType,
-  expectedValue
+  expectSubmitted,
+  withUtils
 } = require('./helpers.js')
 
 /**
@@ -98,14 +99,28 @@ for (const [slug, form] of Object.entries(forms)) {
     })
 
     test('renders the input attributes', async ({ page }) => {
-      await openPage(page, slug)
-
       const field = phoneField(page)
 
-      if (settings.placeholder) {
+      // An example number appears when the phone utilities are loaded, which
+      // waits for the field to be in view: a check that there is none has to
+      // wait for them too.
+      await withUtils(page, async () => {
+        await openPage(page, slug)
+        await field.input.scrollIntoViewIfNeeded()
+      })
+
+      if (settings.placeholder_type === 'none') {
+        await expect(field.input).not.toHaveAttribute('placeholder')
+      } else if (settings.placeholder) {
         await expect(field.input).toHaveAttribute('placeholder', settings.placeholder)
+      } else if (settings.placeholder_type === 'custom') {
+        // Only the own text is shown, and there is none.
+        await expect(field.input).not.toHaveAttribute('placeholder', /\d/)
       } else {
-        // An example number of the selected country.
+        // An example number of the selected country. It is there when the
+        // phone utilities are loaded, which waits for the field to be in view:
+        // the menu of the theme can be long enough to push it out.
+        await field.input.scrollIntoViewIfNeeded()
         await expect(field.input).toHaveAttribute('placeholder', /\d{3}/)
       }
 
@@ -125,8 +140,23 @@ for (const [slug, form] of Object.entries(forms)) {
       const { values, response } = await submitForm(page)
 
       expect(response.errors).toEqual([])
-      expect(values[await field.id()]).toBe(expectedValue(settings, country, typed))
+      expectSubmitted(values[await field.id()], settings, country, typed)
       await expect(page.locator('.nf-response-msg')).toContainText('Submitted')
+    })
+
+    test('limits what can be typed as "Strict Mode" says', async ({ page }) => {
+      await openPage(page, slug)
+
+      const field = phoneField(page)
+
+      await pickCountry(field, settings)
+      await field.type('5x0y1')
+
+      if (Number(settings.strict_mode)) {
+        await expect(field.input).toHaveValue(/^[\d ()+-]+$/)
+      } else {
+        await expect(field.input).toHaveValue(/x.*y/)
+      }
     })
 
     test('rejects an invalid number', async ({ page }) => {
@@ -137,7 +167,7 @@ for (const [slug, form] of Object.entries(forms)) {
       await field.type('12')
       await submitInvalid(page, submits)
 
-      await expect(field.error).toHaveText('Invalid number')
+      await expect(field.error).toHaveText('The number is too short')
     })
 
     test('handles an empty field as the "required" setting says', async ({ page }) => {
@@ -173,7 +203,7 @@ for (const [slug, form] of Object.entries(forms)) {
       const { values, response } = await submitForm(page)
 
       expect(response.errors).toEqual([])
-      expect(values[await field.id()]).toBe(expectedValue(settings, country, typed, 'possible'))
+      expectSubmitted(values[await field.id()], settings, country, typed, 'possible')
     })
   })
 }

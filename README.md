@@ -1,7 +1,7 @@
 # Ninja Forms SPN Addon
 Wordpress plugin for entering and validating international telephone numbers based on [International Telephone Input.](https://github.com/jackocnr/intl-tel-input) It adds new field to [Ninja Forms](https://ninjaforms.com/), a (searchable) country dropdown to any input, detects the user's country, displays a relevant placeholder number, formats the number as you type, and provides comprehensive validation methods.
 
-<img alt="International Telephone Input" width="238" height="276" src="https://camo.githubusercontent.com/4bb218ca834ec5acca43c965432c1014cab16f6d32119d469e1242d47d449d5d/68747470733a2f2f7261772e6769746875622e636f6d2f6a61636b6f636e722f696e746c2d74656c2d696e7075742f6d61737465722f73637265656e73686f74732f76616e696c6c612d7365617263682e706e67">
+<img alt="Smart Phone field with the list of countries" width="620" src="docs/screenshots/field.png">
 
 ## Installation
 1. Install using the WordPress built-in Plugin installer, or Extract the zip file and drop the contents in the wp-content/plugins/ directory of your WordPress installation.
@@ -10,57 +10,44 @@ Wordpress plugin for entering and validating international telephone numbers bas
 4. Go to Ninja Forms > Add New.
 5. Press the ‘Add new field‘ button.
 6. Select ‘Smart Phone‘ field.
-7. Change the settings in the Restrictions section to suit your needs (play with [Storybook](https://intl-tel-input.com/storybook/?path=/docs/intltelinput--vanilla)).
+7. Change the settings in the Restrictions and Advanced sections to suit your needs. The [playground of intl-tel-input](https://intl-tel-input.com/playground) shows what most of them do.
 
-<img width="911" alt="Smart Phone" src="https://user-images.githubusercontent.com/46939084/204000296-ba449c62-6d09-4fab-bd84-cbc657b7a9ce.png">
+<img alt="Settings of the Smart Phone field in the form builder" width="600" src="docs/screenshots/settings.png">
 
-## Features
-* **Allow IP Lookup**
+## Settings of the field
 
-<img width="600" alt="IP Lookup" src="https://user-images.githubusercontent.com/46939084/204006934-5ac1d6df-848f-436d-82ac-dd0e62f67b03.png">
+In the **Restrictions** section:
 
-Change default country depends on user IP
-* **Show Selected Dial Code**
+| Setting | What it does |
+| --- | --- |
+| **Allow IP Lookup** | Selects the country of the visitor by their IP address (ipinfo.io). **IP Lookup API Key** [raises the limit of the lookups](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup) |
+| **Show Selected Dial Code** | Shows the dial code of the country next to the selected flag |
+| **Default Country** | The country that is selected at first |
+| **Country Order** | The countries at the top of the list, in the order you set with the arrows. The other ones follow alphabetically, as the language of the page orders them |
+| **Only Countries** | The list has only these countries. "European countries" is a ready choice. A number with a country code that none of them has is not accepted |
+| **Exclude Countries** | The list has every country except these. A number of an excluded country is not accepted: the visitor sees an error that names the country. Countries that share a country code (`+1`: the US, Canada and others) are told apart by the area code. An area code the plugin does not know yet (a new one) counts as a code of the main country of the country code, the US for `+1`: keep the plugin up to date. The server checks it too, for a number submitted with its country code |
+| **Allow Dropdown** | Without it the country can't be changed: the flag is only a mark of the country |
+| **National Mode** | Visitors type a national number and don't have to think about the dial code |
+| **Format On Display** | Shows a number that is already in the field (a default value) with spaces |
+| **Validation Type** | Practical checks the length of the number, Precise checks it against the rules of every country and area code. These rules change every month, so keep the plugin up to date with Precise |
+| **Strict Mode** | Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has. On by default |
+| **Placeholder** | An example number of the selected country (default), only the "Placeholder" text of the field, or nothing |
+| **Valid Number Types** | Which kinds of numbers the validation accepts: mobile and fixed line by default; toll free, premium rate, VoIP and others can be added. With nothing selected a number of any kind is accepted. The kinds are told apart by the **Precise** validation: the practical one checks only the length |
 
-<img alt="Show Selected Dial Code" width="257" height="46" src="https://camo.githubusercontent.com/0d223e231ced86183d286196d3cab6e411f677f6695efa625dabdd44d0b4f65e/68747470733a2f2f7261772e6769746875622e636f6d2f6a61636b6f636e722f696e746c2d74656c2d696e7075742f6d61737465722f73637265656e73686f74732f73657061726174654469616c436f64652e706e67">
+In the **Advanced** section:
 
-Display the country dial code next to the selected flag. Play with this option on [Storybook](https://intl-tel-input.com/storybook/?path=/docs/intltelinput--separateDialCode) (using the React component).
+| Setting | What it does |
+| --- | --- |
+| **Number Format** | How the number is submitted and saved: E.164 `+380501234567` (default), international `+380 50 123 4567`, national `050 123 4567`, or the digits without the country code `0501234567`. In the national format only the numbers of the **Default Country** are national: a number of another country keeps its country code, `+48 512 345 678` (when the field has no default country, or does not offer it, every number is national). For a form that takes numbers of several countries choose E.164 or the international format: every number then looks the same. The digits do not tell the country of the number: they suit a form for one country |
+| **Error: ...** | The texts of the five validation errors: an invalid number, a too short one, a too long one, an invalid country code, a number of a country the field does not accept (**Exclude Countries**, **Only Countries**; `{country}` in this text is replaced with the name of the country). An empty one uses the default text, which is translated to the language of the site |
 
-* **Default Country**
+The names of the countries, the search and the other texts of the list follow the language of the site (of the visitor, when a multilingual plugin switches it). The `ninja_forms_spn_addon_locale` filter changes it: return a BCP 47 tag such as `uk` or `pt-BR`.
 
-<img width="600" alt="Default Country" src="https://user-images.githubusercontent.com/46939084/204008019-65500e12-06ae-4503-b0a5-a42a0fbc78ed.png">
+The number is also checked on the server. The `ninja_forms_spn_addon_is_valid_number` filter replaces that check with your own.
 
-Country in the input by default
-* **Preferred Countries**
+### Fields saved by version 1.x
 
-<img width="600" alt="Preferred Countries" src="https://user-images.githubusercontent.com/46939084/204008199-69d512ee-2652-4375-8302-6ca3c4940a2d.png">
-
-Specify the countries to appear at the top of the list.
-* **Only Countries**
-
-<img width="600" alt="Only Countries" src="https://user-images.githubusercontent.com/46939084/204008692-8ee05c63-5743-4386-8027-4dd4460f22ea.png">
-
-In the dropdown, display only the countries you specify
-* **Allow Dropdown**
-
-<img width="600" alt="Allow Dropdown" src="https://user-images.githubusercontent.com/46939084/204009492-6ea4550a-f9db-49bc-abd7-b08ad00c1eec.png">
-
-Whether or not to allow the dropdown. If disabled, there is no dropdown arrow, and the selected flag is not clickable. Also we display the selected flag on the right instead because it is just a marker of state.
-* **National Mode**
-
-<img width="600" alt="National Mode" src="https://user-images.githubusercontent.com/46939084/204010304-f3e80ac5-d6ec-4e6f-b405-6e99758e4937.png">
-
-Allow users to enter national numbers (and not have to think about international dial codes).
-* **Exclude Countries**
-
-<img width="600" alt="Exclude Countries" src="https://user-images.githubusercontent.com/46939084/204010658-4e66abcb-453a-4382-9ded-70bb950e332d.png">
-
-In the dropdown, display all countries except the ones you specify here.
-* **Format On Display**
-
-<img width="600" alt="Format On Display" src="https://user-images.githubusercontent.com/46939084/204010814-64c5bb1d-7ee7-4df2-ba72-f93fd1d9f36d.png">
-
-Format the input value (according to the National Mode option) 
+A form made with an older version keeps working without being saved again: "Preferred Countries" is read as **Country Order**, and "Exclude country code from the submission" as the **Number Format** without the country code. When such a form is opened in the builder, the values are moved to the new settings and saved with the form: version 1.x does not read them, so after a downgrade these two settings have to be set again.
 
 ## Compatibility with Ninja Forms addons
 - Ninja Forms: OK | v3.16.2
@@ -82,6 +69,7 @@ npm run env:start  # build dist/, start WordPress with Ninja Forms and this plug
 | Command | Description |
 | --- | --- |
 | `npm run build` | Production build: minified |
+| `npm run build:countries` | Writes `includes/phone-countries.php`, the country codes and area codes the server checks a number by, from the data of intl-tel-input. Run it after the library is updated: a unit test fails until then |
 | `npm run dev` | Development build: not minified, with source maps |
 | `npm run watch` | Development build that rebuilds on every change |
 | `npm run lint` | Check the JavaScript and TypeScript: see [Code quality and security](#code-quality-and-security) |
@@ -89,9 +77,11 @@ npm run env:start  # build dist/, start WordPress with Ninja Forms and this plug
 The site runs at http://localhost:8891 (admin: `admin` / `password`). The front page lists the demo forms created by [`dev/seed.php`](dev/seed.php) from [`dev/matrix.js`](dev/matrix.js):
 
 - **Settings matrix**: forms with one Smart Phone field each. Their settings are a pairwise combination of every setting of the field: every value of every setting meets every value of every other setting in at least one form. This shows that one setting does not break another one.
-- **Scenarios**: what a combination of settings can't express: other field types of Ninja Forms next to ours, several fields and forms on one page, hidden containers, conflicting settings, the IP lookup, a form that stays after the submission, the form builder.
+- **Scenarios**: what a combination of settings can't express: other field types of Ninja Forms next to ours, several fields and forms on one page, hidden containers, conflicting settings, the IP lookup, a form that stays after the submission, fields as version 1.4.0 saved them, the form builder.
 
 Add a value to `FACTORS` in `dev/matrix.js` when you add or change a field setting, or a scenario when the case needs its own form. `npm run env:seed` creates the changed forms again.
+
+[`dev/mu-plugins/spn-dev.php`](dev/mu-plugins/spn-dev.php) is loaded only on this local site: `?spn_locale=uk` in the address of a page shows its country lists in that language, which is how the tests check the localisation.
 
 To test on other versions, pass them to `env:start`. Any of the three can be left out:
 
@@ -118,8 +108,9 @@ npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
 | `admin/ninja-forms-fields/class-spn-field.php` | The field and its settings in the builder |
 | `public/ninja-forms-fields/templates/fields-spn.html` | Template of the field on the front end |
 | `admin/ninja-forms-builder-templates/templates/select-multiple.html.php` | Template of a setting with several choices in the builder |
+| `admin/ninja-forms-builder-templates/templates/country-order.html.php` | Template of the "Country Order" setting in the builder |
 
-The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`).
+The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`). A setting that is replaced keeps its old key readable: `SPN_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
 
 `npm run make-pot` updates `languages/ninja-forms-spn-addon.pot` (the local site has to be running).
 
@@ -134,7 +125,8 @@ The script of the form is written in TypeScript, in [`public/js`](public/js), wi
 | `countries.ts` | Which countries a field offers and which one is selected at first |
 | `ip-lookup.ts` | The country of the visitor from ipinfo.io |
 | `utils-loader.ts` | Loads the utilities of intl-tel-input (formatting, validation, placeholders) when a field needs them |
-| `number.ts` | The rules of the number to submit: the dial code, "Exclude country code from the submission", a number the library could not format |
+| `number.ts` | The rules of the number to submit: the dial code, the "Number Format", a number the library could not format |
+| `locale.ts` | The language of the country list: the names of the countries (from the browser, `Intl.DisplayNames`) and the texts of intl-tel-input, one file per language in `dist/locale/`, loaded only for the language of the page |
 | `european-countries.ts` | The "European countries" choice of "Only Countries", shared with the builder |
 | `types.d.ts` | The part of the Ninja Forms API the plugin uses |
 
@@ -148,8 +140,9 @@ The script of the form builder is in [`admin/js`](admin/js). It is loaded only w
 
 | File | What it does |
 | --- | --- |
-| `index.ts` | Listens to the builder: a setting is rendered or changed. Disables the options that are pointless now and removes the choices that stopped making sense |
-| `country-rules.ts` | The rules themselves: only the countries of "Only Countries" can be excluded, preferred or set as the default one; an excluded country can't be preferred; "All" and a list of countries replace each other |
+| `index.ts` | Listens to the builder: a setting is rendered or changed. Disables the options that are pointless now, removes the choices that stopped making sense and moves the settings of the fields saved by 1.x to the new ones |
+| `country-order.ts` | The "Country Order" setting: a list of countries with the buttons to move and to remove them |
+| `country-rules.ts` | The rules themselves: only the countries of "Only Countries" can be excluded, ordered or set as the default one; an excluded country can't be in the order; "All" and a list of countries replace each other |
 
 ### Unit tests
 
@@ -167,7 +160,7 @@ npm run test:e2e
 
 | File | What it checks |
 | --- | --- |
-| `matrix.spec.js` | The same eight checks for every form of the settings matrix: initialization, the list of countries, the dial code, the input attributes, a valid, an invalid, an empty and a non-existent number |
+| `matrix.spec.js` | The same nine checks for every form of the settings matrix: initialization, the list of countries, the dial code, the input attributes (the placeholder included), a valid number, "Strict Mode", an invalid, an empty and a non-existent number |
 | `scenarios.spec.js` | The scenario forms |
 | `builder.spec.js` | The field settings in the form builder, and that what is saved there works on the front end |
 

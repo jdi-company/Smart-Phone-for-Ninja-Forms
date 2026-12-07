@@ -6,11 +6,14 @@
  */
 
 import intlTelInput from 'intl-tel-input'
-import type { Iti } from 'intl-tel-input'
+import type { Iti, NumberType, SomeOptions } from 'intl-tel-input'
 import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
-import { buildNumber } from './number'
+import { countryNameLocale, languageOf, textsOf } from './locale'
+import { buildNumber, refusedCountry, toNumberFormat } from './number'
+import { orderByName } from './order'
+import type { NumberCountry, NumberFormat } from './number'
 import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
 
@@ -29,9 +32,78 @@ export interface FieldState {
 /** Result of the validation of a field. */
 export type Validity = 'valid' | 'invalid' | 'unknown'
 
+/** A validation error the form can have its own text for. */
+export type ErrorKind = 'invalid' | 'tooShort' | 'tooLong' | 'countryCode' | 'countryNotAccepted'
+
+/** The text of an error when the page gives none. */
+const ERROR_FALLBACK = 'Invalid number'
+
+/** The kinds of numbers "Valid Number Types" can name, as the library calls them. */
+const NUMBER_TYPES: readonly NumberType[] = [
+  'MOBILE', 'FIXED_LINE', 'TOLL_FREE', 'PREMIUM_RATE', 'SHARED_COST', 'VOIP', 'PERSONAL_NUMBER', 'PAGER', 'UAN', 'VOICEMAIL'
+]
+
 /** A setting rendered into a data attribute: "1", "true", "0", "false" or nothing. */
 function isOn (value: string | undefined): boolean {
   return value !== undefined && !['', '0', 'false'].includes(value)
+}
+
+/**
+ * What the settings "Placeholder" and "Valid Number Types" mean for the library.
+ *
+ * A field rendered without one of them (a page cached before the update)
+ * works as the library does by default, which is how it worked before.
+ */
+function placeholderAndTypes (data: DOMStringMap): SomeOptions {
+  const options: SomeOptions = {}
+
+  if (data.placeholderType === 'custom' || data.placeholderType === 'none') {
+    options.placeholderNumberPolicy = 'OFF'
+  }
+
+  if (data.numberTypes === undefined) {
+    return options
+  }
+
+  const named = parseList(data.numberTypes).map(type => type.toUpperCase())
+  const types = NUMBER_TYPES.filter(type => named.includes(type))
+
+  // Nothing selected: a number of any kind is valid.
+  options.allowedNumberTypes = types.length > 0 ? types : null
+
+  // The example in the placeholder has to be a number the field accepts.
+  const [first] = types
+
+  if (types.length > 0 && !types.includes('MOBILE')) {
+    options.placeholderNumberType = first
+  }
+
+  return options
+}
+
+/**
+ * Tell the library that the field is on a page written from right to left.
+ *
+ * The library looks for it once, when the field is created, and only in the
+ * "dir" attributes above the input. It finds none when the direction is set
+ * by the styles of the theme, or when Ninja Forms renders the field before it
+ * puts the form on the page (a popup, a form loaded later): the attribute is
+ * then given to the element of the field itself.
+ */
+function markDirection (input: HTMLInputElement): void {
+  const parent = input.parentElement
+
+  if (!parent || input.closest('[dir=rtl]')) {
+    return
+  }
+
+  // Out of the page an element has no direction of its own yet: unless it
+  // is given one, it gets the direction of the page.
+  const from = input.isConnected ? parent : input.closest('[dir]') ? null : (document.body as HTMLElement | null) ?? document.documentElement
+
+  if (from && getComputedStyle(from).direction === 'rtl') {
+    parent.setAttribute('dir', 'rtl')
+  }
 }
 
 export class PhoneField {
@@ -42,6 +114,12 @@ export class PhoneField {
   private touched = false
   private destroyed = false
   private wasOnPage = false
+  /** The countries the field offers. */
+  private offered: readonly Iso2[] = []
+  /** "Exclude Countries". */
+  private excluded: readonly string[] = []
+  /** "Default Country", when the field offers it: the country of the national numbers. */
+  private home: string | undefined
 
   constructor (
     private readonly model: FieldModel,
@@ -64,11 +142,24 @@ export class PhoneField {
     const allowed = allowedCountries(parseList(data.onlyCountries), parseList(data.excludeCountries))
     const preferred = onlyKnown(parseList(data.countryOrder))
     const country = initialCountry(this.state.country ?? data.defaultCountry, allowed, preferred)
+    const texts = textsOf(data.locale)
+    const nameLocale = countryNameLocale(data.locale)
+
+    this.offered = allowed.codes
+    this.excluded = parseList(data.excludeCountries)
+    this.home = allowed.codes.find(code => code === data.defaultCountry?.trim().toLowerCase())
+
+    if (data.placeholderType === 'none') {
+      this.input.removeAttribute('placeholder')
+    }
 
     try {
+      markDirection(this.input)
+
       this.iti = intlTelInput(this.input, {
         initialCountry: country,
-        countryOrder: preferred,
+        // Every country: the names are sorted as the language of the page does it.
+        countryOrder: orderByName(allowed.codes, preferred, nameLocale, texts?.countryNames, languageOf(data.locale)),
         // "Exclude Countries" is already applied to the list.
         onlyCountries: allowed.codes.length < knownCountries().length ? allowed.codes : [],
         countrySelectorMode: isOn(data.allowDropdown) ? 'AUTO' : 'OFF',
@@ -77,7 +168,11 @@ export class PhoneField {
         numberDisplayFormat: isOn(data.nationalMode) ? 'NATIONAL' : isOn(data.formatOnDisplay) ? 'INTERNATIONAL' : 'E164',
         separateDialCode: isOn(data.separateDialCode),
         // Only digits and a leading plus can be typed, up to the longest number of the country.
-        strictMode: true
+        strictMode: data.strictMode === undefined || isOn(data.strictMode),
+        // The names of the countries, which the search looks in, and the texts of the list.
+        countryNameLocale: nameLocale,
+        ...(texts ? { uiTranslations: texts } : {}),
+        ...placeholderAndTypes(data)
       })
     } catch (error) {
       console.warn('Smart Phone Addon for Ninja Forms: failed to initialize the phone field.', error)
@@ -147,13 +242,51 @@ export class PhoneField {
       return null
     }
 
+    // A page cached before 2.0.0 has the setting that "digits" has replaced.
+    const format = isOn(this.input.dataset.excludeCountryCodeFromSubmission) ? 'digits' : toNumberFormat(this.input.dataset.numberFormat)
+    const ready = utilsReady()
+    const country = this.country()
+    // The national format does not tell the country: a number of another
+    // country than the default one keeps its country code.
+    const foreign = format === 'national' && this.home !== undefined && country !== undefined && country !== this.home
+
     return buildNumber({
       typed: this.input.value,
       dialCode: this.iti.getSelectedCountry()?.dialCode,
-      formatted: utilsReady() ? this.iti.getNumber() : null,
-      withoutCode: isOn(this.input.dataset.excludeCountryCodeFromSubmission),
-      separateDialCode: isOn(this.input.dataset.separateDialCode)
+      formatted: ready ? this.iti.getNumber() : null,
+      format,
+      display: this.display(foreign ? 'international' : format),
+      separateDialCode: isOn(this.input.dataset.separateDialCode),
+      foreign
     })
+  }
+
+  /**
+   * The typed number as the "international" or the "national" format of the
+   * field shows it. Empty for the other formats and without the utilities.
+   *
+   * The library has a national format only for a number it knows. Of another
+   * one, a new range that the "Practical" validation lets through, it gives
+   * the digits without the national prefix: "101234567" for "0101234567".
+   * That is not the number any more, so it is not used: see buildNumber().
+   */
+  private display (format: NumberFormat): string {
+    const utils = intlTelInput.utils
+
+    if (!this.iti || !utils) {
+      return ''
+    }
+
+    if (format === 'international') {
+      return this.iti.getNumber('INTERNATIONAL')
+    }
+
+    if (format !== 'national') {
+      return ''
+    }
+
+    // A number of any kind: "Valid Number Types" is a matter of the validation.
+    return utils.isValidNumberPrecise(this.iti.getNumber(), this.country()) ? this.iti.getNumber('NATIONAL') : ''
   }
 
   /**
@@ -171,11 +304,114 @@ export class PhoneField {
       return 'valid'
     }
 
+    // An extension ("#12", ";3") is not a part of a phone number the field
+    // submits. It can be typed without "Strict Mode" only, and the library
+    // refuses only the ones written with letters ("ext. 12").
+    // The utilities give nothing for a number without one, whatever the types say.
+    const extension: unknown = this.iti.getExtension()
+
+    if (typeof extension === 'string' && extension !== '') {
+      return 'invalid'
+    }
+
+    // A correct number of a country the form does not accept. The library
+    // refuses it only when no offered country has the same country code.
+    if (this.refusedCountry()) {
+      return 'invalid'
+    }
+
     const valid = this.input.dataset.validationType === 'precise'
       ? this.iti.isValidNumberPrecise()
       : this.iti.isValidNumber()
 
     return valid ? 'valid' : 'invalid'
+  }
+
+  /**
+   * The text of the error of an invalid number: the one of the form, or the
+   * default one in the language of the site.
+   */
+  errorMessage (): string {
+    const data = this.input.dataset
+    const texts: Record<ErrorKind, string | undefined> = {
+      invalid: data.errorInvalid,
+      tooShort: data.errorTooShort,
+      tooLong: data.errorTooLong,
+      countryCode: data.errorCountryCode,
+      countryNotAccepted: data.errorCountryNotAccepted
+    }
+
+    const text = texts[this.errorKind()] || texts.invalid || ERROR_FALLBACK
+    const refused = this.refusedCountry()
+
+    // The library shows the flag of the first offered country that has the
+    // country code of a refused number: the text says which country is meant.
+    return refused ? text.replace(/\{country\}/g, () => this.nameOf(refused)) : text
+  }
+
+  /** The name of a country in the language of the page. */
+  private nameOf (country: NumberCountry): string {
+    // The name the list shows: the texts of some languages bring their own.
+    const bundled = textsOf(this.input.dataset.locale)?.countryNames as Partial<Record<string, string>> | undefined
+    const name = bundled?.[country.iso2]
+
+    if (name) {
+      return name
+    }
+
+    try {
+      const names = new Intl.DisplayNames([countryNameLocale(this.input.dataset.locale)], { type: 'region' })
+
+      return names.of(country.iso2.toUpperCase()) ?? country.name
+    } catch {
+      // The browser does not know the code.
+      return country.name
+    }
+  }
+
+  /** What is wrong with the typed number. */
+  private errorKind (): ErrorKind {
+    if (this.refusedCountry()) {
+      return 'countryNotAccepted'
+    }
+
+    let error: string | null = null
+
+    try {
+      error = this.iti && utilsReady() ? this.iti.getValidationError() : null
+    } catch {
+      // The reason is unknown: the general text is shown.
+    }
+
+    switch (error) {
+      case 'TOO_SHORT':
+      case 'IS_POSSIBLE_LOCAL_ONLY':
+        return 'tooShort'
+      case 'TOO_LONG':
+        return 'tooLong'
+      case 'INVALID_COUNTRY_CODE':
+        // Without a selected country the library says the same of a number
+        // typed with no country code at all.
+        return this.input.value.trim().startsWith('+') ? 'countryCode' : 'invalid'
+      default:
+        return 'invalid'
+    }
+  }
+
+  /**
+   * The country of the typed number when the field does not accept it
+   * ("Exclude Countries", "Only Countries"): see refusedCountry().
+   *
+   * The whole number is checked, as the server does it: a national number
+   * with the area code of an excluded country ("201…" typed under the flag
+   * of Canada) is a number of that country.
+   */
+  private refusedCountry (): NumberCountry | null {
+    if (!this.iti || !utilsReady() || this.offered.length === knownCountries().length) {
+      return null
+    }
+
+    return refusedCountry(this.iti.getNumber(), intlTelInput.getAllCountries(), this.offered, this.excluded)
   }
 
   /** Forget the input: it was removed from the page or rendered again. */

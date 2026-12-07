@@ -272,6 +272,210 @@ class Ninja_Forms_Spn_Addon_Countries {
 	);
 
 	/**
+	 * The toll-free codes of the North American plan: they belong to no
+	 * country. The same list as in public/js/number.ts.
+	 *
+	 * @var string
+	 */
+	const REGIONLESS_NANP = '/^1(?:800|822|833|844|855|866|877|88\d)/';
+
+	/**
+	 * The phone numbers of the countries: includes/phone-countries.php.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return array{countries: array<string, array{0: string, 1: int, 2: array<int, string>}>, european: array<int, string>}
+	 */
+	private static function data() {
+		static $data = null;
+
+		if ( null === $data ) {
+			$data = require __DIR__ . '/phone-countries.php';
+		}
+
+		return $data;
+	}
+
+	/**
+	 * A setting with a list of countries as lowercase codes. It is saved as
+	 * a list or, by an old version, as a comma separated text.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param mixed $value Value of the setting.
+	 * @return array<int, string>
+	 */
+	public static function to_list( $value ) {
+		if ( is_scalar( $value ) ) {
+			$value = explode( ',', (string) $value );
+		}
+
+		$codes = array();
+
+		foreach ( is_array( $value ) ? $value : array() as $code ) {
+			$code = is_scalar( $code ) ? strtolower( trim( (string) $code ) ) : '';
+
+			if ( '' !== $code ) {
+				$codes[] = $code;
+			}
+		}
+
+		return $codes;
+	}
+
+	/**
+	 * The countries a field offers: "Only Countries" without "Exclude
+	 * Countries". The same rules as allowedCountries() of public/js/countries.ts.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param array<int, string> $only    "Only Countries": codes, "all" or "european".
+	 * @param array<int, string> $exclude "Exclude Countries".
+	 * @return array<int, string> ISO2 codes.
+	 */
+	public static function offered( $only, $exclude ) {
+		$data  = self::data();
+		$known = array_map( 'strval', array_keys( $data['countries'] ) );
+		$base  = $known;
+
+		if ( ! empty( $only ) && ! in_array( 'all', $only, true ) ) {
+			$listed = array();
+
+			foreach ( $only as $code ) {
+				$listed = array_merge( $listed, 'european' === $code ? $data['european'] : array( $code ) );
+			}
+
+			$base = array_values( array_intersect( array_unique( $listed ), $known ) );
+		}
+
+		$codes = array_values( array_diff( $base, $exclude ) );
+
+		// Settings that leave no country at all: the field has to stay usable.
+		if ( empty( $codes ) ) {
+			return empty( $base ) ? $known : $base;
+		}
+
+		return $codes;
+	}
+
+	/**
+	 * The country of a number the field does not accept, or null.
+	 *
+	 * The same rules as refusedCountry() of public/js/number.ts, which tells
+	 * them: a number whose country code no offered country has, or a number
+	 * of an excluded country that shares its country code with an offered one.
+	 * Only a number written with its country code tells its country.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $number  The submitted number.
+	 * @param mixed  $only    The setting "Only Countries".
+	 * @param mixed  $exclude The setting "Exclude Countries".
+	 * @return string|null ISO2 code of the country.
+	 */
+	public static function refused( $number, $only, $exclude ) {
+		$data      = self::data();
+		$countries = $data['countries'];
+		$exclude   = self::to_list( $exclude );
+		$offered   = array_fill_keys( self::offered( self::to_list( $only ), $exclude ), true );
+
+		if ( count( $offered ) === count( $countries ) ) {
+			return null;
+		}
+
+		// The digits of the Arabic and the Persian keyboards.
+		$digits = array( '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' );
+		$text   = trim( str_replace( $digits, str_split( '01234567890123456789' ), $number ) );
+
+		if ( '' === $text || '+' !== $text[0] ) {
+			return null;
+		}
+
+		$digits = (string) preg_replace( '/\D/', '', $text );
+
+		// The countries of the country code of the number, the main one first.
+		// No country code is the beginning of another one.
+		$sharing = array();
+
+		foreach ( $countries as $iso2 => $country ) {
+			if ( 0 === strpos( $digits, $country[0] ) ) {
+				$sharing[ (string) $iso2 ] = $country[1];
+			}
+		}
+
+		asort( $sharing );
+		$sharing = array_map( 'strval', array_keys( $sharing ) );
+
+		$not_offered = array();
+
+		foreach ( $sharing as $iso2 ) {
+			if ( ! isset( $offered[ $iso2 ] ) ) {
+				$not_offered[] = $iso2;
+			}
+		}
+
+		// Also not a country code at all, which is another error.
+		if ( empty( $not_offered ) ) {
+			return null;
+		}
+
+		$national = substr( $digits, strlen( $countries[ $sharing[0] ][0] ) );
+		// The countries the area code of the number names.
+		$named   = array();
+		$longest = 0;
+
+		foreach ( $sharing as $iso2 ) {
+			foreach ( $countries[ $iso2 ][2] as $code ) {
+				$longest = max( $longest, strlen( $code ) );
+
+				if ( 0 === strpos( $national, $code ) && ! in_array( $iso2, $named, true ) ) {
+					$named[] = $iso2;
+				}
+			}
+		}
+
+		if ( count( $not_offered ) === count( $sharing ) ) {
+			return empty( $named ) ? $sharing[0] : $named[0];
+		}
+
+		// Some countries of this country code are offered and some are not: only
+		// the excluded ones are refused. An excluded country is offered when
+		// the settings leave no other.
+		$excluded = array_values( array_intersect( $not_offered, $exclude ) );
+		$main     = 0 === $countries[ $sharing[0] ][1] ? $sharing[0] : null;
+
+		if ( null === $main || empty( $excluded ) || 1 === preg_match( self::REGIONLESS_NANP, $digits ) || strlen( $national ) < $longest ) {
+			return null;
+		}
+
+		// The main country is every number that is not of the other ones, so
+		// each of them has to be known by its area codes.
+		foreach ( $sharing as $iso2 ) {
+			if ( $iso2 !== $main && empty( $countries[ $iso2 ][2] ) ) {
+				return null;
+			}
+		}
+
+		if ( ! empty( $named ) ) {
+			return empty( array_diff( $named, $excluded ) ) ? $named[0] : null;
+		}
+
+		return in_array( $main, $excluded, true ) ? $main : null;
+	}
+
+	/**
+	 * The name of a country, as the form builder shows it.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $iso2 ISO2 code.
+	 * @return string
+	 */
+	public static function name( $iso2 ) {
+		return isset( self::NAMES[ $iso2 ] ) ? self::NAMES[ $iso2 ] : strtoupper( $iso2 );
+	}
+
+	/**
 	 * The countries as the options of a select of the form builder.
 	 *
 	 * @return array<int, array{label: string, value: string}>

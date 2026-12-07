@@ -33,5 +33,10 @@
 /webpack.config.js
 /tsconfig.json
 /admin/js
+/admin/scss
 /public/js
 /public/scss
+
+# Documentation of the repository: WordPress.org reads README.txt
+/docs
+/README.md
