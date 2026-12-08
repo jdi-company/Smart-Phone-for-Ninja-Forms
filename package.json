@@ -27,7 +27,7 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "intl-tel-input": "^29.5.12"
+    "intl-tel-input": "^29.5.13"
   },
   "engines": {
     "node": ">=24"
