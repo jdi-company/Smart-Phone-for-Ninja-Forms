@@ -116,8 +116,9 @@ jobs:
         uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
           build-dir: ./build/smart-phone-addon-for-ninja-forms
-          # The text domain of the plugin is not its slug yet. Remove when it is.
-          ignore-codes: 'WordPress.WP.I18n.TextDomainMismatch,textdomain_mismatch,PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound'
+          # load_plugin_textdomain() is what loads the translations that come
+          # with the plugin (languages/) on WordPress before 6.8.
+          ignore-codes: 'PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound'
 
   e2e:
     name: End-to-end tests (WordPress ${{ matrix.wp }})

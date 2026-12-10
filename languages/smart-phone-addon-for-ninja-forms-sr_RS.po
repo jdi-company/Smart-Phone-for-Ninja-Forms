@@ -194,11 +194,11 @@ msgstr "Приказује са размацима број који је већ
 
 #: admin/ninja-forms-fields/class-spn-field.php:561
 msgid "Practical (default)"
-msgstr "Практично (подразумевано)"
+msgstr "Практична (подразумевано)"
 
 #: admin/ninja-forms-fields/class-spn-field.php:565
 msgid "Precise (updates every month)"
-msgstr "Прецизно (ажурира се сваког месеца)"
+msgstr "Прецизна (ажурира се сваког месеца)"
 
 #: admin/ninja-forms-fields/class-spn-field.php:570
 msgid ""
@@ -206,8 +206,8 @@ msgid ""
 "            - Precise: Check if the current number is valid using precise matching rules for each country/area code.\n"
 "            Note that these rules change each month for various countries around the world, so you need to be careful to keep the plugin up-to-date else you will start rejecting valid numbers.<br><br>\n"
 "            <a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Click to open example</a>"
-msgstr "- Практично: проверава да ли је број важећи на основу његове дужине<br>\n"
-"- Прецизно: проверава да ли је број важећи помоћу прецизних правила за сваку државу/област.\n"
+msgstr "- Практична: проверава да ли је број важећи на основу његове дужине<br>\n"
+"- Прецизна: проверава да ли је број важећи помоћу прецизних правила за сваку државу/област.\n"
 "Имајте на уму да се та правила сваког месеца мењају за разне државе света, зато одржавајте додатак ажурним, иначе ћете почети да одбијате важеће бројеве.<br><br>\n"
 "<a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Кликните да отворите пример</a>"
 

@@ -9,8 +9,12 @@ const LANGUAGES = path.resolve(__dirname, '..', 'languages')
 const DOMAIN = 'smart-phone-addon-for-ninja-forms'
 
 /** The text of a quoted string of a .po file, without the quotes and the escapes. */
-function unquote (line) {
-  return JSON.parse(line.trim())
+function unquote (line, file) {
+  try {
+    return JSON.parse(line.trim())
+  } catch {
+    throw new Error(`${path.basename(file)}: not a quoted string: ${line.trim()}`)
+  }
 }
 
 /**
@@ -27,17 +31,23 @@ function readPo (file) {
     let field = null
 
     for (const line of block.split('\n')) {
+      if (/^(msgctxt|msgid_plural|msgstr\[)/.test(line)) {
+        // The plugin has no such strings. With them an entry is more than an
+        // original and a text: teach this reader first.
+        throw new Error(`${path.basename(file)}: contexts and plurals are not read yet: ${line}`)
+      }
+
       if (line.startsWith('#,')) {
         entry.flags.push(...line.slice(2).split(',').map(flag => flag.trim()))
       } else if (line.startsWith('msgid ')) {
         field = 'id'
-        entry.id = unquote(line.slice(6))
+        entry.id = unquote(line.slice(6), file)
       } else if (line.startsWith('msgstr ')) {
         field = 'text'
-        entry.text = unquote(line.slice(7))
+        entry.text = unquote(line.slice(7), file)
       } else if (line.startsWith('"') && field) {
         // A long string goes on in the next lines.
-        entry[field] += unquote(line)
+        entry[field] += unquote(line, file)
       }
     }
 

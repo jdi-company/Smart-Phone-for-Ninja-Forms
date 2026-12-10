@@ -84,6 +84,12 @@ class Ninja_Forms_Spn_Addon {
 		require_once $this->path( 'includes/class-ninja-forms-spn-addon-countries.php' );
 		require_once $this->path( 'admin/ninja-forms-fields/class-spn-field.php' );
 
+		// Ninja Forms before 3.8.21 creates the fields earlier than "init":
+		// without this the labels of the settings stay in English.
+		if ( ! did_action( 'init' ) ) {
+			$this->load_textdomain();
+		}
+
 		$fields['spn'] = new SPN_Field();
 
 		return $fields;
