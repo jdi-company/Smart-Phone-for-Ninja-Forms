@@ -21,7 +21,7 @@
     "@playwright/test": "^1.65.2",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
-    "@wordpress/env": "^12.2.0",
+    "@wordpress/env": "^12.3.0",
     "@wordpress/scripts": "^35.0.0",
     "eslint": "^8.57.1",
     "sass": "^1.108.2",
