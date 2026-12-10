@@ -1,0 +1,349 @@
+# Copyright (C) 2026 JDI
+# This file is distributed under the GPL-2.0+.
+msgid ""
+msgstr ""
+"Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
+"Last-Translator: \n"
+"Language-Team: Lithuanian\n"
+"Language: lt_LT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-10T09:23:39+00:00\n"
+"PO-Revision-Date: 2026-12-10 12:00+0000\n"
+"Plural-Forms: nplurals=3; plural=(n % 10 == 1 && (n % 100 < 11 || n % 100 > 19)) ? 0 : ((n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? 1 : 2);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: smart-phone-addon-for-ninja-forms\n"
+
+#. Plugin Name of the plugin
+#: ninja-forms-spn-addon.php
+msgid "Smart Phone Addon for Ninja Forms"
+msgstr "Smart Phone Addon for Ninja Forms"
+
+#. Plugin URI of the plugin
+#: ninja-forms-spn-addon.php
+msgid "https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms"
+msgstr "https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms"
+
+#. Description of the plugin
+#: ninja-forms-spn-addon.php
+msgid "Smart Phone Addon for Ninja Forms is a plugin to add country flag to the Phone Number field."
+msgstr "Smart Phone Addon for Ninja Forms prideda šalies vėliavą prie telefono numerio lauko."
+
+#. Author of the plugin
+#: ninja-forms-spn-addon.php
+msgid "JDI"
+msgstr "JDI"
+
+#. Author URI of the plugin
+#: ninja-forms-spn-addon.php
+msgid "https://jdi.company"
+msgstr "https://jdi.company"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:21
+msgid "Move up"
+msgstr "Perkelti aukštyn"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:22
+msgid "Move down"
+msgstr "Perkelti žemyn"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:23
+msgid "Remove"
+msgstr "Pašalinti"
+
+#. translators: read by a screen reader. 1: name of a country, 2: its place in the list, 3: number of the countries in the list.
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:25
+#, php-format
+msgid "%1$s added, position %2$d of %3$d"
+msgstr "Pridėta: %1$s, pozicija %2$d iš %3$d"
+
+#. translators: read by a screen reader. 1: name of a country, 2: its new place in the list, 3: number of the countries in the list.
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:27
+#, php-format
+msgid "%1$s moved to position %2$d of %3$d"
+msgstr "Perkelta: %1$s, pozicija %2$d iš %3$d"
+
+#. translators: read by a screen reader. %1$s: name of a country.
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:29
+#, php-format
+msgid "%1$s removed"
+msgstr "Pašalinta: %1$s"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:36
+msgid "Add a country…"
+msgstr "Pridėti šalį…"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:41
+msgid "Add"
+msgstr "Pridėti"
+
+#: admin/ninja-forms-fields/class-spn-field.php:75
+msgid "Smart Phone"
+msgstr "Smart Phone"
+
+#: admin/ninja-forms-fields/class-spn-field.php:191
+msgid "Invalid number"
+msgstr "Neteisingas numeris"
+
+#: admin/ninja-forms-fields/class-spn-field.php:192
+msgid "The number is too short"
+msgstr "Numeris per trumpas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:193
+msgid "The number is too long"
+msgstr "Numeris per ilgas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:194
+msgid "Invalid country code"
+msgstr "Neteisingas šalies kodas"
+
+#. translators: {country} is replaced with the name of the country: keep it as it is.
+#: admin/ninja-forms-fields/class-spn-field.php:196
+msgid "Numbers of this country are not accepted: {country}"
+msgstr "Šios šalies numeriai nepriimami: {country}"
+
+#: admin/ninja-forms-fields/class-spn-field.php:385
+msgid "Allow IP Lookup"
+msgstr "Leisti IP paiešką"
+
+#: admin/ninja-forms-fields/class-spn-field.php:388
+msgid "Automatically select the user's current country using an IP lookup."
+msgstr "Automatiškai pasirinkti dabartinę vartotojo šalį naudojant IP paiešką."
+
+#: admin/ninja-forms-fields/class-spn-field.php:401
+msgid "IP Lookup API Key"
+msgstr "IP paieškos API raktas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:404
+msgid "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Increase limit of the IP Lookup</a>"
+msgstr "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Padidinti IP paieškos limitą</a>"
+
+#: admin/ninja-forms-fields/class-spn-field.php:421
+msgid "Show Selected Dial Code"
+msgstr "Rodyti pasirinktą šalies kodą"
+
+#: admin/ninja-forms-fields/class-spn-field.php:424
+msgid "Display the country dial code next to the selected flag. Try this option in the <a href=\"https://intl-tel-input.com/playground\" target=\"_blank\" rel=\"noopener\">playground of intl-tel-input</a> (separateDialCode)."
+msgstr "Rodyti šalies telefono kodą šalia pasirinktos vėliavos. Išbandykite šią parinktį <a href=\"https://intl-tel-input.com/playground\" target=\"_blank\" rel=\"noopener\">intl-tel-input žaidimų aikštelėje</a> (separateDialCode)."
+
+#: admin/ninja-forms-fields/class-spn-field.php:436
+msgid "Default Country"
+msgstr "Numatytoji šalis"
+
+#: admin/ninja-forms-fields/class-spn-field.php:440
+msgid "Set the initial country selection by specifying its country code."
+msgstr "Nustatykite pradinį šalies pasirinkimą nurodydami jos kodą."
+
+#: admin/ninja-forms-fields/class-spn-field.php:454
+msgid "Country Order"
+msgstr "Šalių tvarka"
+
+#: admin/ninja-forms-fields/class-spn-field.php:458
+msgid "The countries at the top of the list, in this order. The other ones follow alphabetically."
+msgstr "Šalys sąrašo viršuje šia tvarka. Kitos eina abėcėlės tvarka."
+
+#: admin/ninja-forms-fields/class-spn-field.php:469
+msgid "All"
+msgstr "Visos"
+
+#: admin/ninja-forms-fields/class-spn-field.php:473
+msgid "European countries"
+msgstr "Europos šalys"
+
+#: admin/ninja-forms-fields/class-spn-field.php:481
+msgid "Only Countries"
+msgstr "Tik pasirinktos šalys"
+
+#: admin/ninja-forms-fields/class-spn-field.php:485
+msgid "In the dropdown, display only the countries you specify. A number with a country code that none of them has is not accepted."
+msgstr "Išskleidžiamajame sąraše rodyti tik jūsų nurodytas šalis. Numeris su šalies kodu, kurio nė viena iš jų neturi, nepriimamas."
+
+#: admin/ninja-forms-fields/class-spn-field.php:497
+msgid "Allow Dropdown"
+msgstr "Leisti išskleidžiamąjį sąrašą"
+
+#: admin/ninja-forms-fields/class-spn-field.php:500
+msgid "Whether or not to allow the dropdown"
+msgstr "Ar leisti išskleidžiamąjį sąrašą"
+
+#: admin/ninja-forms-fields/class-spn-field.php:512
+msgid "National Mode"
+msgstr "Nacionalinis režimas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:515
+msgid "Allow users to enter national numbers (and not have to think about international dial codes)."
+msgstr "Leisti vartotojams įvesti nacionalinius numerius (negalvojant apie tarptautinius telefono kodus)."
+
+#: admin/ninja-forms-fields/class-spn-field.php:531
+msgid "Exclude Countries"
+msgstr "Neįtraukiamos šalys"
+
+#: admin/ninja-forms-fields/class-spn-field.php:535
+msgid "In the dropdown, display all countries except the ones you specify here. A number of an excluded country is not accepted."
+msgstr "Išskleidžiamajame sąraše rodyti visas šalis, išskyrus čia nurodytas. Neįtrauktos šalies numeris nepriimamas."
+
+#: admin/ninja-forms-fields/class-spn-field.php:547
+msgid "Format On Display"
+msgstr "Formatuoti rodant"
+
+#: admin/ninja-forms-fields/class-spn-field.php:550
+msgid "Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it."
+msgstr "Rodyti jau lauke esantį numerį (numatytąją reikšmę) su tarpais. Tik kai Nacionalinis režimas išjungtas. Numeris visada formatuojamas, kai lankytojas jį renka."
+
+#: admin/ninja-forms-fields/class-spn-field.php:561
+msgid "Practical (default)"
+msgstr "Praktinis (numatytasis)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:565
+msgid "Precise (updates every month)"
+msgstr "Tikslus (atnaujinamas kas mėnesį)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:570
+msgid ""
+"- Practical: Check if the current number is valid based on its length<br>\n"
+"            - Precise: Check if the current number is valid using precise matching rules for each country/area code.\n"
+"            Note that these rules change each month for various countries around the world, so you need to be careful to keep the plugin up-to-date else you will start rejecting valid numbers.<br><br>\n"
+"            <a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Click to open example</a>"
+msgstr ""
+"- Praktinis: patikrina, ar dabartinis numeris yra tinkamas pagal jo ilgį<br>\n"
+"- Tikslus: patikrina, ar dabartinis numeris yra tinkamas, naudodamas tikslias atitikties taisykles kiekvienai šaliai ir regiono kodui.\n"
+"Atkreipkite dėmesį, kad šios taisyklės kas mėnesį keičiasi daugelyje pasaulio šalių, todėl laikykite įskiepį atnaujintą, kitaip pradėsite atmesti tinkamus numerius.<br><br>\n"
+"<a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Spustelėkite, kad atidarytumėte pavyzdį</a>"
+
+#: admin/ninja-forms-fields/class-spn-field.php:581
+msgid "Validation Type"
+msgstr "Patikros tipas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:596
+msgid "Strict Mode"
+msgstr "Griežtasis režimas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:599
+msgid "Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has."
+msgstr "Galima įvesti tik skaitmenis ir pliuso ženklą pradžioje, ne daugiau skaitmenų, nei turi ilgiausias šalies numeris."
+
+#: admin/ninja-forms-fields/class-spn-field.php:611
+msgid "Placeholder"
+msgstr "Vietos žymeklis"
+
+#: admin/ninja-forms-fields/class-spn-field.php:616
+msgid "Example number (default)"
+msgstr "Pavyzdinis numeris (numatytasis)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:620
+msgid "Custom text"
+msgstr "Pasirinktinis tekstas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:624
+msgid "No placeholder"
+msgstr "Be vietos žymeklio"
+
+#: admin/ninja-forms-fields/class-spn-field.php:628
+msgid "- Example number: a number of the selected country. The \"Placeholder\" text of the field, when it is filled in, is shown instead.<br>- Custom text: only the \"Placeholder\" text of the field.<br>- No placeholder: the field is empty."
+msgstr "- Pavyzdinis numeris: pasirinktos šalies numeris. Jei lauko tekstas „Vietos žymeklis“ užpildytas, rodomas jis.<br>- Pasirinktinis tekstas: tik lauko tekstas „Vietos žymeklis“.<br>- Be vietos žymeklio: laukas tuščias."
+
+#: admin/ninja-forms-fields/class-spn-field.php:640
+msgid "Valid Number Types"
+msgstr "Tinkami numerių tipai"
+
+#: admin/ninja-forms-fields/class-spn-field.php:645
+msgid "Mobile"
+msgstr "Mobilusis"
+
+#: admin/ninja-forms-fields/class-spn-field.php:649
+msgid "Fixed line"
+msgstr "Fiksuotasis"
+
+#: admin/ninja-forms-fields/class-spn-field.php:653
+msgid "Toll free"
+msgstr "Nemokamas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:657
+msgid "Premium rate"
+msgstr "Mokamas (didesnio tarifo)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:661
+msgid "Shared cost"
+msgstr "Dalijamų kaštų"
+
+#: admin/ninja-forms-fields/class-spn-field.php:665
+msgid "VoIP"
+msgstr "VoIP"
+
+#: admin/ninja-forms-fields/class-spn-field.php:669
+msgid "Personal number"
+msgstr "Asmeninis numeris"
+
+#: admin/ninja-forms-fields/class-spn-field.php:673
+msgid "Pager"
+msgstr "Pranešimų gaviklis"
+
+#: admin/ninja-forms-fields/class-spn-field.php:677
+msgid "Universal access number (UAN)"
+msgstr "Universalus prieigos numeris (UAN)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:681
+msgid "Voicemail"
+msgstr "Balso paštas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:685
+msgid "Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted. The kinds are told apart by the \"Precise\" validation: the \"Practical\" one checks only the length, which is often the same for all of them."
+msgstr "Kokius numerių tipus patikra priima. Pagal numatytąją – mobiliuosius ir fiksuotuosius. Jei nieko nepasirinkta, priimamas bet kokio tipo numeris. Tipus atskiria „Tikslus“ patikra: „Praktinis“ tikrina tik ilgį, kuris dažnai būna vienodas visiems."
+
+#: admin/ninja-forms-fields/class-spn-field.php:700
+msgid "Number Format"
+msgstr "Numerio formatas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:705
+msgid "E.164: +380501234567 (default)"
+msgstr "E.164: +380501234567 (numatytasis)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:709
+msgid "International: +380 50 123 4567"
+msgstr "Tarptautinis: +380 50 123 4567"
+
+#: admin/ninja-forms-fields/class-spn-field.php:713
+msgid "National: 050 123 4567"
+msgstr "Nacionalinis: 050 123 4567"
+
+#: admin/ninja-forms-fields/class-spn-field.php:717
+msgid "Without the country code, digits only: 0501234567"
+msgstr "Be šalies kodo, tik skaitmenys: 0501234567"
+
+#: admin/ninja-forms-fields/class-spn-field.php:721
+msgid "How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. In the national format only the numbers of the Default Country are national: a number of another country keeps its country code (+48 512 345 678). For a form that takes numbers of several countries choose E.164 or the international format: every number then looks the same. The digits do not tell the country of the number: they suit a form for one country."
+msgstr "Kaip numeris pateikiamas ir išsaugomas. E.164 yra formatas, kurio tikisi kitos sistemos (CRM, SMS paslaugos). Nacionaliniu formatu nacionaliniai yra tik Numatytosios šalies numeriai: kitos šalies numeris išsaugo savo šalies kodą (+48 512 345 678). Jei formoje priimami kelių šalių numeriai, rinkitės E.164 arba tarptautinį formatą: tada visi numeriai atrodo vienodai. Skaitmenys nenurodo numerio šalies, todėl tinka vienos šalies formai."
+
+#: admin/ninja-forms-fields/class-spn-field.php:731
+msgid "Error: invalid number"
+msgstr "Klaida: neteisingas numeris"
+
+#: admin/ninja-forms-fields/class-spn-field.php:732
+msgid "Error: the number is too short"
+msgstr "Klaida: numeris per trumpas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:733
+msgid "Error: the number is too long"
+msgstr "Klaida: numeris per ilgas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:734
+msgid "Error: invalid country code"
+msgstr "Klaida: neteisingas šalies kodas"
+
+#: admin/ninja-forms-fields/class-spn-field.php:735
+msgid "Error: the country is not accepted"
+msgstr "Klaida: šalis nepriimama"
+
+#: admin/ninja-forms-fields/class-spn-field.php:747
+msgid "The text shown under the field for a number of a country the field does not accept (Exclude Countries, Only Countries). {country} is replaced with the name of the country. Leave it empty to use the default text, which is translated to the language of the site."
+msgstr "Tekstas, rodomas po lauku numeriui iš šalies, kurios laukas nepriima (Neįtraukiamos šalys, Tik pasirinktos šalys). {country} pakeičiamas šalies pavadinimu. Palikite tuščią, kad būtų naudojamas numatytasis tekstas, išverstas į svetainės kalbą."
+
+#: admin/ninja-forms-fields/class-spn-field.php:748
+msgid "The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site."
+msgstr "Tekstas, rodomas po lauku. Palikite tuščią, kad būtų naudojamas numatytasis tekstas, išverstas į svetainės kalbą."
+
+#: includes/class-ninja-forms-spn-addon.php:204
+msgid "Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run \"npm ci && npm run build\" in the plugin folder."
+msgstr "Smart Phone Addon for Ninja Forms: trūksta sukompiliuotų failų, todėl telefono laukas veikia kaip įprastas įvesties laukas. Įdiekite įskiepį iš WordPress.org arba įskiepio aplanke paleiskite „npm ci && npm run build“."

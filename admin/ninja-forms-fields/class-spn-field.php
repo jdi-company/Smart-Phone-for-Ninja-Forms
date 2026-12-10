@@ -72,7 +72,7 @@ class SPN_Field extends NF_Fields_Phone {
 	public function __construct() {
 		parent::__construct();
 
-		$this->_nicename = __( 'Smart Phone', 'ninja-forms-spn-addon' );
+		$this->_nicename = __( 'Smart Phone', 'smart-phone-addon-for-ninja-forms' );
 
 		$this->add_options();
 
@@ -188,12 +188,12 @@ class SPN_Field extends NF_Fields_Phone {
 	 */
 	public static function default_messages() {
 		return array(
-			'error_invalid'              => __( 'Invalid number', 'ninja-forms-spn-addon' ),
-			'error_too_short'            => __( 'The number is too short', 'ninja-forms-spn-addon' ),
-			'error_too_long'             => __( 'The number is too long', 'ninja-forms-spn-addon' ),
-			'error_country_code'         => __( 'Invalid country code', 'ninja-forms-spn-addon' ),
+			'error_invalid'              => __( 'Invalid number', 'smart-phone-addon-for-ninja-forms' ),
+			'error_too_short'            => __( 'The number is too short', 'smart-phone-addon-for-ninja-forms' ),
+			'error_too_long'             => __( 'The number is too long', 'smart-phone-addon-for-ninja-forms' ),
+			'error_country_code'         => __( 'Invalid country code', 'smart-phone-addon-for-ninja-forms' ),
 			/* translators: {country} is replaced with the name of the country: keep it as it is. */
-			'error_country_not_accepted' => __( 'Numbers of this country are not accepted: {country}', 'ninja-forms-spn-addon' ),
+			'error_country_not_accepted' => __( 'Numbers of this country are not accepted: {country}', 'smart-phone-addon-for-ninja-forms' ),
 		);
 	}
 
@@ -382,10 +382,10 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['allow_ip_lookup'] = array(
 			'name'  => 'allow_ip_lookup',
 			'type'  => 'toggle',
-			'label' => esc_html__( 'Allow IP Lookup', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'Allow IP Lookup', 'smart-phone-addon-for-ninja-forms' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => esc_html__( 'Automatically select the user\'s current country using an IP lookup.', 'ninja-forms-spn-addon' ),
+			'help'  => esc_html__( 'Automatically select the user\'s current country using an IP lookup.', 'smart-phone-addon-for-ninja-forms' ),
 			'value' => false,
 		);
 
@@ -398,10 +398,10 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['ip_lookup_api_key'] = array(
 			'name'  => 'ip_lookup_api_key',
 			'type'  => 'textbox',
-			'label' => esc_html__( 'IP Lookup API Key', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'IP Lookup API Key', 'smart-phone-addon-for-ninja-forms' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => wp_kses_post( __( '<a href="https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup" target="_blank" rel="noopener">Increase limit of the IP Lookup</a>', 'ninja-forms-spn-addon' ) ),
+			'help'  => wp_kses_post( __( '<a href="https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup" target="_blank" rel="noopener">Increase limit of the IP Lookup</a>', 'smart-phone-addon-for-ninja-forms' ) ),
 			'value' => '',
 			'deps'  => array(
 				'allow_ip_lookup' => 1,
@@ -418,10 +418,10 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['show_selected_dial_code'] = array(
 			'name'  => 'show_selected_dial_code',
 			'type'  => 'toggle',
-			'label' => esc_html__( 'Show Selected Dial Code', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'Show Selected Dial Code', 'smart-phone-addon-for-ninja-forms' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => wp_kses_post( __( 'Display the country dial code next to the selected flag. Try this option in the <a href="https://intl-tel-input.com/playground" target="_blank" rel="noopener">playground of intl-tel-input</a> (separateDialCode).', 'ninja-forms-spn-addon' ) ),
+			'help'  => wp_kses_post( __( 'Display the country dial code next to the selected flag. Try this option in the <a href="https://intl-tel-input.com/playground" target="_blank" rel="noopener">playground of intl-tel-input</a> (separateDialCode).', 'smart-phone-addon-for-ninja-forms' ) ),
 			'value' => false,
 		);
 
@@ -433,11 +433,11 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['default_country'] = array(
 			'name'    => 'default_country',
 			'type'    => 'select',
-			'label'   => esc_html__( 'Default Country', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Default Country', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $country_selection_options,
-			'help'    => esc_html__( 'Set the initial country selection by specifying its country code.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'Set the initial country selection by specifying its country code.', 'smart-phone-addon-for-ninja-forms' ),
 			'value'   => 'gb',
 		);
 
@@ -451,11 +451,11 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['country_order'] = array(
 			'name'    => 'country_order',
 			'type'    => 'spn-country-order',
-			'label'   => esc_html__( 'Country Order', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Country Order', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $country_selection_options,
-			'help'    => esc_html__( 'The countries at the top of the list, in this order. The other ones follow alphabetically.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'The countries at the top of the list, in this order. The other ones follow alphabetically.', 'smart-phone-addon-for-ninja-forms' ),
 			'value'   => '',
 		);
 
@@ -466,11 +466,11 @@ class SPN_Field extends NF_Fields_Phone {
 		 */
 		$custom_options = array(
 			array(
-				'label' => esc_html__( 'All', 'ninja-forms-spn-addon' ),
+				'label' => esc_html__( 'All', 'smart-phone-addon-for-ninja-forms' ),
 				'value' => 'all',
 			),
 			array(
-				'label' => esc_html__( 'European countries', 'ninja-forms-spn-addon' ),
+				'label' => esc_html__( 'European countries', 'smart-phone-addon-for-ninja-forms' ),
 				'value' => 'european',
 			),
 		);
@@ -478,11 +478,11 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['only_countries'] = array(
 			'name'    => 'only_countries',
 			'type'    => 'select-multiple',
-			'label'   => esc_html__( 'Only Countries', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Only Countries', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => array_merge( $custom_options, $country_selection_options ),
-			'help'    => esc_html__( 'In the dropdown, display only the countries you specify. A number with a country code that none of them has is not accepted.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'In the dropdown, display only the countries you specify. A number with a country code that none of them has is not accepted.', 'smart-phone-addon-for-ninja-forms' ),
 			'value'   => 'all',
 		);
 
@@ -494,10 +494,10 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['allow_dropdown'] = array(
 			'name'  => 'allow_dropdown',
 			'type'  => 'toggle',
-			'label' => esc_html__( 'Allow Dropdown', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'Allow Dropdown', 'smart-phone-addon-for-ninja-forms' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => esc_html__( 'Whether or not to allow the dropdown', 'ninja-forms-spn-addon' ),
+			'help'  => esc_html__( 'Whether or not to allow the dropdown', 'smart-phone-addon-for-ninja-forms' ),
 			'value' => true,
 		);
 
@@ -509,10 +509,10 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['national_mode'] = array(
 			'name'  => 'national_mode',
 			'type'  => 'toggle',
-			'label' => esc_html__( 'National Mode', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'National Mode', 'smart-phone-addon-for-ninja-forms' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => esc_html__( 'Allow users to enter national numbers (and not have to think about international dial codes).', 'ninja-forms-spn-addon' ),
+			'help'  => esc_html__( 'Allow users to enter national numbers (and not have to think about international dial codes).', 'smart-phone-addon-for-ninja-forms' ),
 			'value' => true,
 		);
 
@@ -528,11 +528,11 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['exclude_countries'] = array(
 			'name'    => 'exclude_countries',
 			'type'    => 'select-multiple',
-			'label'   => esc_html__( 'Exclude Countries', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Exclude Countries', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $country_selection_options,
-			'help'    => esc_html__( 'In the dropdown, display all countries except the ones you specify here. A number of an excluded country is not accepted.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'In the dropdown, display all countries except the ones you specify here. A number of an excluded country is not accepted.', 'smart-phone-addon-for-ninja-forms' ),
 			'value'   => '',
 		);
 
@@ -544,10 +544,10 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['format_on_display'] = array(
 			'name'  => 'format_on_display',
 			'type'  => 'toggle',
-			'label' => esc_html__( 'Format On Display', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'Format On Display', 'smart-phone-addon-for-ninja-forms' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => esc_html__( 'Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it.', 'ninja-forms-spn-addon' ),
+			'help'  => esc_html__( 'Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it.', 'smart-phone-addon-for-ninja-forms' ),
 			'value' => true,
 		);
 
@@ -558,11 +558,11 @@ class SPN_Field extends NF_Fields_Phone {
 		 */
 		$validation_options = array(
 			array(
-				'label' => esc_html__( 'Practical (default)', 'ninja-forms-spn-addon' ),
+				'label' => esc_html__( 'Practical (default)', 'smart-phone-addon-for-ninja-forms' ),
 				'value' => 'practical',
 			),
 			array(
-				'label' => esc_html__( 'Precise (updates every month)', 'ninja-forms-spn-addon' ),
+				'label' => esc_html__( 'Precise (updates every month)', 'smart-phone-addon-for-ninja-forms' ),
 				'value' => 'precise',
 			),
 		);
@@ -572,13 +572,13 @@ class SPN_Field extends NF_Fields_Phone {
             - Precise: Check if the current number is valid using precise matching rules for each country/area code.
             Note that these rules change each month for various countries around the world, so you need to be careful to keep the plugin up-to-date else you will start rejecting valid numbers.<br><br>
             <a href="https://intl-tel-input.com/examples/vanilla-javascript/validation" target="_blank" rel="noopener">Click to open example</a>',
-			'ninja-forms-spn-addon'
+			'smart-phone-addon-for-ninja-forms'
 		);
 
 		$this->_settings['validation_type'] = array(
 			'name'    => 'validation_type',
 			'type'    => 'select',
-			'label'   => esc_html__( 'Validation Type', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Validation Type', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => $validation_options,
@@ -593,10 +593,10 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['strict_mode'] = array(
 			'name'  => 'strict_mode',
 			'type'  => 'toggle',
-			'label' => esc_html__( 'Strict Mode', 'ninja-forms-spn-addon' ),
+			'label' => esc_html__( 'Strict Mode', 'smart-phone-addon-for-ninja-forms' ),
 			'width' => 'full',
 			'group' => 'restrictions',
-			'help'  => esc_html__( 'Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has.', 'ninja-forms-spn-addon' ),
+			'help'  => esc_html__( 'Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has.', 'smart-phone-addon-for-ninja-forms' ),
 			'value' => true,
 		);
 
@@ -608,24 +608,24 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['placeholder_type'] = array(
 			'name'    => 'placeholder_type',
 			'type'    => 'select',
-			'label'   => esc_html__( 'Placeholder', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Placeholder', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => array(
 				array(
-					'label' => esc_html__( 'Example number (default)', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Example number (default)', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'example',
 				),
 				array(
-					'label' => esc_html__( 'Custom text', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Custom text', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'custom',
 				),
 				array(
-					'label' => esc_html__( 'No placeholder', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'No placeholder', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'none',
 				),
 			),
-			'help'    => wp_kses_post( __( '- Example number: a number of the selected country. The "Placeholder" text of the field, when it is filled in, is shown instead.<br>- Custom text: only the "Placeholder" text of the field.<br>- No placeholder: the field is empty.', 'ninja-forms-spn-addon' ) ),
+			'help'    => wp_kses_post( __( '- Example number: a number of the selected country. The "Placeholder" text of the field, when it is filled in, is shown instead.<br>- Custom text: only the "Placeholder" text of the field.<br>- No placeholder: the field is empty.', 'smart-phone-addon-for-ninja-forms' ) ),
 			'value'   => 'example',
 		);
 
@@ -637,52 +637,52 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['valid_number_types'] = array(
 			'name'    => 'valid_number_types',
 			'type'    => 'select-multiple',
-			'label'   => esc_html__( 'Valid Number Types', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Valid Number Types', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
 			'options' => array(
 				array(
-					'label' => esc_html__( 'Mobile', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Mobile', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'mobile',
 				),
 				array(
-					'label' => esc_html__( 'Fixed line', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Fixed line', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'fixed_line',
 				),
 				array(
-					'label' => esc_html__( 'Toll free', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Toll free', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'toll_free',
 				),
 				array(
-					'label' => esc_html__( 'Premium rate', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Premium rate', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'premium_rate',
 				),
 				array(
-					'label' => esc_html__( 'Shared cost', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Shared cost', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'shared_cost',
 				),
 				array(
-					'label' => esc_html__( 'VoIP', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'VoIP', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'voip',
 				),
 				array(
-					'label' => esc_html__( 'Personal number', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Personal number', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'personal_number',
 				),
 				array(
-					'label' => esc_html__( 'Pager', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Pager', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'pager',
 				),
 				array(
-					'label' => esc_html__( 'Universal access number (UAN)', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Universal access number (UAN)', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'uan',
 				),
 				array(
-					'label' => esc_html__( 'Voicemail', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Voicemail', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'voicemail',
 				),
 			),
-			'help'    => esc_html__( 'Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted. The kinds are told apart by the "Precise" validation: the "Practical" one checks only the length, which is often the same for all of them.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted. The kinds are told apart by the "Precise" validation: the "Practical" one checks only the length, which is often the same for all of them.', 'smart-phone-addon-for-ninja-forms' ),
 			'value'   => 'mobile,fixed_line',
 		);
 
@@ -697,28 +697,28 @@ class SPN_Field extends NF_Fields_Phone {
 		$this->_settings['number_format'] = array(
 			'name'    => 'number_format',
 			'type'    => 'select',
-			'label'   => esc_html__( 'Number Format', 'ninja-forms-spn-addon' ),
+			'label'   => esc_html__( 'Number Format', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'advanced',
 			'options' => array(
 				array(
-					'label' => esc_html__( 'E.164: +380501234567 (default)', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'E.164: +380501234567 (default)', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'e164',
 				),
 				array(
-					'label' => esc_html__( 'International: +380 50 123 4567', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'International: +380 50 123 4567', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'international',
 				),
 				array(
-					'label' => esc_html__( 'National: 050 123 4567', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'National: 050 123 4567', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'national',
 				),
 				array(
-					'label' => esc_html__( 'Without the country code, digits only: 0501234567', 'ninja-forms-spn-addon' ),
+					'label' => esc_html__( 'Without the country code, digits only: 0501234567', 'smart-phone-addon-for-ninja-forms' ),
 					'value' => 'digits',
 				),
 			),
-			'help'    => esc_html__( 'How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. In the national format only the numbers of the Default Country are national: a number of another country keeps its country code (+48 512 345 678). For a form that takes numbers of several countries choose E.164 or the international format: every number then looks the same. The digits do not tell the country of the number: they suit a form for one country.', 'ninja-forms-spn-addon' ),
+			'help'    => esc_html__( 'How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. In the national format only the numbers of the Default Country are national: a number of another country keeps its country code (+48 512 345 678). For a form that takes numbers of several countries choose E.164 or the international format: every number then looks the same. The digits do not tell the country of the number: they suit a form for one country.', 'smart-phone-addon-for-ninja-forms' ),
 			'value'   => 'e164',
 		);
 
@@ -728,11 +728,11 @@ class SPN_Field extends NF_Fields_Phone {
 		 * @since    2.0.0
 		 */
 		$error_labels = array(
-			'error_invalid'              => __( 'Error: invalid number', 'ninja-forms-spn-addon' ),
-			'error_too_short'            => __( 'Error: the number is too short', 'ninja-forms-spn-addon' ),
-			'error_too_long'             => __( 'Error: the number is too long', 'ninja-forms-spn-addon' ),
-			'error_country_code'         => __( 'Error: invalid country code', 'ninja-forms-spn-addon' ),
-			'error_country_not_accepted' => __( 'Error: the country is not accepted', 'ninja-forms-spn-addon' ),
+			'error_invalid'              => __( 'Error: invalid number', 'smart-phone-addon-for-ninja-forms' ),
+			'error_too_short'            => __( 'Error: the number is too short', 'smart-phone-addon-for-ninja-forms' ),
+			'error_too_long'             => __( 'Error: the number is too long', 'smart-phone-addon-for-ninja-forms' ),
+			'error_country_code'         => __( 'Error: invalid country code', 'smart-phone-addon-for-ninja-forms' ),
+			'error_country_not_accepted' => __( 'Error: the country is not accepted', 'smart-phone-addon-for-ninja-forms' ),
 		);
 
 		foreach ( self::default_messages() as $key => $text ) {
@@ -744,8 +744,8 @@ class SPN_Field extends NF_Fields_Phone {
 				'group'       => 'advanced',
 				'placeholder' => esc_attr( $text ),
 				'help'        => 'error_country_not_accepted' === $key
-					? esc_html__( 'The text shown under the field for a number of a country the field does not accept (Exclude Countries, Only Countries). {country} is replaced with the name of the country. Leave it empty to use the default text, which is translated to the language of the site.', 'ninja-forms-spn-addon' )
-					: esc_html__( 'The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site.', 'ninja-forms-spn-addon' ),
+					? esc_html__( 'The text shown under the field for a number of a country the field does not accept (Exclude Countries, Only Countries). {country} is replaced with the name of the country. Leave it empty to use the default text, which is translated to the language of the site.', 'smart-phone-addon-for-ninja-forms' )
+					: esc_html__( 'The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site.', 'smart-phone-addon-for-ninja-forms' ),
 				'value'       => '',
 			);
 		}

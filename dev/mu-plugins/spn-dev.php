@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Smart Phone Addon for Ninja Forms: development helpers
- * Description: Loaded only by the local environment (wp-env). Lets the end-to-end tests open a page in another language: /page/?spn_locale=uk.
+ * Description: Loaded only by the local environment (wp-env). Lets the end-to-end tests open a page in another language: /page/?spn_locale=uk for the phone field alone, /page/?spn_site_locale=uk for the whole site.
  *
  * @package Ninja_Forms_Spn_Addon
  */
@@ -18,4 +18,40 @@ add_filter(
 
 		return '' !== $wanted ? $wanted : $locale;
 	}
+);
+
+/**
+ * The language of the site for one request: /page/?spn_site_locale=ar.
+ *
+ * @return string The locale ("uk", "pt_BR"), or an empty string.
+ */
+function spn_dev_site_locale() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A development site, the value only names a language.
+	$wanted = isset( $_GET['spn_site_locale'] ) ? sanitize_text_field( wp_unslash( $_GET['spn_site_locale'] ) ) : '';
+
+	return preg_match( '/^[A-Za-z_]{2,10}$/', $wanted ) ? $wanted : '';
+}
+
+foreach ( array( 'locale', 'pre_determine_locale' ) as $spn_dev_hook ) {
+	add_filter(
+		$spn_dev_hook,
+		static function ( $locale ) {
+			$wanted = spn_dev_site_locale();
+
+			return '' !== $wanted ? $wanted : $locale;
+		}
+	);
+}
+
+// The local site has no translations of WordPress itself, which tell it
+// that a language is written from right to left.
+add_filter(
+	'gettext_with_context',
+	static function ( $translation, $text, $context ) {
+		$rtl = in_array( substr( spn_dev_site_locale(), 0, 2 ), array( 'ar', 'he', 'fa', 'ur' ), true );
+
+		return $rtl && 'ltr' === $text && 'text direction' === $context ? 'rtl' : $translation;
+	},
+	10,
+	3
 );

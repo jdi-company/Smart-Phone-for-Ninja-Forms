@@ -15,7 +15,7 @@
  * Author URI:        https://jdi.company
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
- * Text Domain:       ninja-forms-spn-addon
+ * Text Domain:       smart-phone-addon-for-ninja-forms
  * Domain Path:       /languages
  * Requires at least: 6.5
  * Requires PHP:      7.4
