@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @since 1.0.0
  */
-class SPN_Field extends NF_Fields_Phone {
+class Ninja_Forms_Spn_Addon_Field extends NF_Fields_Phone {
 
 	/**
 	 * Type of the field, as it is saved in the forms.
@@ -750,4 +750,10 @@ class SPN_Field extends NF_Fields_Phone {
 			);
 		}
 	}
+}
+
+// The name of the class before 2.0.0: the code of other authors that extends
+// the field or checks its type keeps working. Not for new code.
+if ( ! class_exists( 'SPN_Field', false ) ) {
+	class_alias( 'Ninja_Forms_Spn_Addon_Field', 'SPN_Field' );
 }

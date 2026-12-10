@@ -38,7 +38,6 @@
 		<properties>
 			<property name="prefixes" type="array">
 				<element value="ninja_forms_spn_addon"/>
-				<element value="spn_field"/>
 				<element value="spn_dev"/>
 			</property>
 		</properties>
@@ -46,7 +45,7 @@
 
 	<!-- The field class overrides the properties of Ninja Forms, which are named this way. -->
 	<rule ref="PSR2.Classes.PropertyDeclaration.Underscore">
-		<exclude-pattern>admin/ninja-forms-fields/class-spn-field\.php</exclude-pattern>
+		<exclude-pattern>admin/ninja-forms-fields/class-ninja-forms-spn-addon-field\.php</exclude-pattern>
 	</rule>
 
 	<!-- A template of the form builder, named as the templates of Ninja Forms are. -->

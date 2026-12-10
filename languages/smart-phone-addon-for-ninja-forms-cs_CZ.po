@@ -4,14 +4,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
+"POT-Creation-Date: 2026-12-10T13:13:34+00:00\n"
+"PO-Revision-Date: 2026-12-10 12:00+0000\n"
 "Last-Translator: \n"
-"Language: cs_CZ\n"
 "Language-Team: Czech\n"
+"Language: cs_CZ\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T09:23:39+00:00\n"
-"PO-Revision-Date: 2026-12-10 12:00+0000\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smart-phone-addon-for-ninja-forms\n"
@@ -79,128 +79,128 @@ msgstr "Přidat zemi…"
 msgid "Add"
 msgstr "Přidat"
 
-#: admin/ninja-forms-fields/class-spn-field.php:75
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:75
 msgid "Smart Phone"
 msgstr "Smart Phone"
 
-#: admin/ninja-forms-fields/class-spn-field.php:191
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:191
 msgid "Invalid number"
 msgstr "Neplatné číslo"
 
-#: admin/ninja-forms-fields/class-spn-field.php:192
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:192
 msgid "The number is too short"
 msgstr "Číslo je příliš krátké"
 
-#: admin/ninja-forms-fields/class-spn-field.php:193
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:193
 msgid "The number is too long"
 msgstr "Číslo je příliš dlouhé"
 
-#: admin/ninja-forms-fields/class-spn-field.php:194
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:194
 msgid "Invalid country code"
 msgstr "Neplatná předvolba země"
 
 #. translators: {country} is replaced with the name of the country: keep it as it is.
-#: admin/ninja-forms-fields/class-spn-field.php:196
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:196
 msgid "Numbers of this country are not accepted: {country}"
 msgstr "Čísla z této země nejsou přijímána: {country}"
 
-#: admin/ninja-forms-fields/class-spn-field.php:385
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:385
 msgid "Allow IP Lookup"
 msgstr "Zjišťovat zemi podle IP"
 
-#: admin/ninja-forms-fields/class-spn-field.php:388
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:388
 msgid "Automatically select the user's current country using an IP lookup."
 msgstr "Automaticky vybere zemi návštěvníka podle jeho IP adresy."
 
-#: admin/ninja-forms-fields/class-spn-field.php:401
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:401
 msgid "IP Lookup API Key"
 msgstr "API klíč pro zjišťování podle IP"
 
-#: admin/ninja-forms-fields/class-spn-field.php:404
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:404
 msgid "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Increase limit of the IP Lookup</a>"
 msgstr "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Jak zvýšit limit zjišťování podle IP</a>"
 
-#: admin/ninja-forms-fields/class-spn-field.php:421
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:421
 msgid "Show Selected Dial Code"
 msgstr "Zobrazit předvolbu vybrané země"
 
-#: admin/ninja-forms-fields/class-spn-field.php:424
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:424
 msgid "Display the country dial code next to the selected flag. Try this option in the <a href=\"https://intl-tel-input.com/playground\" target=\"_blank\" rel=\"noopener\">playground of intl-tel-input</a> (separateDialCode)."
 msgstr "Zobrazí předvolbu země vedle vybrané vlajky. Tuto volbu si můžete vyzkoušet na <a href=\"https://intl-tel-input.com/playground\" target=\"_blank\" rel=\"noopener\">zkušební stránce intl-tel-input</a> (separateDialCode)."
 
-#: admin/ninja-forms-fields/class-spn-field.php:436
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:436
 msgid "Default Country"
 msgstr "Výchozí země"
 
-#: admin/ninja-forms-fields/class-spn-field.php:440
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:440
 msgid "Set the initial country selection by specifying its country code."
 msgstr "Země vybraná na začátku. Zadejte její kód."
 
-#: admin/ninja-forms-fields/class-spn-field.php:454
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:454
 msgid "Country Order"
 msgstr "Pořadí zemí"
 
-#: admin/ninja-forms-fields/class-spn-field.php:458
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:458
 msgid "The countries at the top of the list, in this order. The other ones follow alphabetically."
 msgstr "Země na začátku seznamu v tomto pořadí. Ostatní následují abecedně."
 
-#: admin/ninja-forms-fields/class-spn-field.php:469
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:469
 msgid "All"
 msgstr "Všechny"
 
-#: admin/ninja-forms-fields/class-spn-field.php:473
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:473
 msgid "European countries"
 msgstr "Evropské země"
 
-#: admin/ninja-forms-fields/class-spn-field.php:481
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:481
 msgid "Only Countries"
 msgstr "Pouze vybrané země"
 
-#: admin/ninja-forms-fields/class-spn-field.php:485
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:485
 msgid "In the dropdown, display only the countries you specify. A number with a country code that none of them has is not accepted."
 msgstr "V rozbalovacím seznamu se zobrazí jen zadané země. Číslo s kódem země, která v seznamu není, není přijato."
 
-#: admin/ninja-forms-fields/class-spn-field.php:497
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:497
 msgid "Allow Dropdown"
 msgstr "Rozbalovací seznam"
 
-#: admin/ninja-forms-fields/class-spn-field.php:500
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:500
 msgid "Whether or not to allow the dropdown"
 msgstr "Zda zobrazit rozbalovací seznam zemí"
 
-#: admin/ninja-forms-fields/class-spn-field.php:512
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:512
 msgid "National Mode"
 msgstr "Národní režim"
 
-#: admin/ninja-forms-fields/class-spn-field.php:515
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:515
 msgid "Allow users to enter national numbers (and not have to think about international dial codes)."
 msgstr "Umožní zadávat čísla v národním formátu, aniž by bylo nutné myslet na mezinárodní předvolby."
 
-#: admin/ninja-forms-fields/class-spn-field.php:531
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:531
 msgid "Exclude Countries"
 msgstr "Vyloučit země"
 
-#: admin/ninja-forms-fields/class-spn-field.php:535
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:535
 msgid "In the dropdown, display all countries except the ones you specify here. A number of an excluded country is not accepted."
 msgstr "V rozbalovacím seznamu se zobrazí všechny země kromě zde zadaných. Číslo vyloučené země není přijato."
 
-#: admin/ninja-forms-fields/class-spn-field.php:547
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:547
 msgid "Format On Display"
 msgstr "Formátovat při zobrazení"
 
-#: admin/ninja-forms-fields/class-spn-field.php:550
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:550
 msgid "Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it."
 msgstr "Zobrazí číslo, které už je v poli (výchozí hodnotu), s mezerami. Pouze bez národního režimu. Číslo, které návštěvník píše, se formátuje vždy."
 
-#: admin/ninja-forms-fields/class-spn-field.php:561
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:561
 msgid "Practical (default)"
 msgstr "Praktická (výchozí)"
 
-#: admin/ninja-forms-fields/class-spn-field.php:565
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:565
 msgid "Precise (updates every month)"
 msgstr "Přesná (aktualizuje se každý měsíc)"
 
-#: admin/ninja-forms-fields/class-spn-field.php:570
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:570
 msgid ""
 "- Practical: Check if the current number is valid based on its length<br>\n"
 "            - Precise: Check if the current number is valid using precise matching rules for each country/area code.\n"
@@ -212,138 +212,138 @@ msgstr ""
 "            Tato pravidla se v různých zemích mění každý měsíc, proto plugin pravidelně aktualizujte, jinak začnete odmítat platná čísla.<br><br>\n"
 "            <a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Otevřít příklad</a>"
 
-#: admin/ninja-forms-fields/class-spn-field.php:581
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:581
 msgid "Validation Type"
 msgstr "Typ ověření"
 
-#: admin/ninja-forms-fields/class-spn-field.php:596
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:596
 msgid "Strict Mode"
 msgstr "Přísný režim"
 
-#: admin/ninja-forms-fields/class-spn-field.php:599
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:599
 msgid "Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has."
 msgstr "Lze zadat jen číslice a na začátku plus, a to nejvýše tolik číslic, kolik má nejdelší číslo dané země."
 
-#: admin/ninja-forms-fields/class-spn-field.php:611
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:611
 msgid "Placeholder"
 msgstr "Zástupný text"
 
-#: admin/ninja-forms-fields/class-spn-field.php:616
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:616
 msgid "Example number (default)"
 msgstr "Ukázkové číslo (výchozí)"
 
-#: admin/ninja-forms-fields/class-spn-field.php:620
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:620
 msgid "Custom text"
 msgstr "Vlastní text"
 
-#: admin/ninja-forms-fields/class-spn-field.php:624
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:624
 msgid "No placeholder"
 msgstr "Bez zástupného textu"
 
-#: admin/ninja-forms-fields/class-spn-field.php:628
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:628
 msgid "- Example number: a number of the selected country. The \"Placeholder\" text of the field, when it is filled in, is shown instead.<br>- Custom text: only the \"Placeholder\" text of the field.<br>- No placeholder: the field is empty."
 msgstr "- Ukázkové číslo: číslo vybrané země. Pokud je vyplněn „Zástupný text“ pole, zobrazí se místo něj.<br>- Vlastní text: pouze „Zástupný text“ pole.<br>- Bez zástupného textu: pole je prázdné."
 
-#: admin/ninja-forms-fields/class-spn-field.php:640
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:640
 msgid "Valid Number Types"
 msgstr "Platné typy čísel"
 
-#: admin/ninja-forms-fields/class-spn-field.php:645
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:645
 msgid "Mobile"
 msgstr "Mobilní"
 
-#: admin/ninja-forms-fields/class-spn-field.php:649
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:649
 msgid "Fixed line"
 msgstr "Pevná linka"
 
-#: admin/ninja-forms-fields/class-spn-field.php:653
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:653
 msgid "Toll free"
 msgstr "Bezplatné"
 
-#: admin/ninja-forms-fields/class-spn-field.php:657
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:657
 msgid "Premium rate"
 msgstr "Zvýšená tarifikace"
 
-#: admin/ninja-forms-fields/class-spn-field.php:661
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:661
 msgid "Shared cost"
 msgstr "Sdílená cena"
 
-#: admin/ninja-forms-fields/class-spn-field.php:665
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:665
 msgid "VoIP"
 msgstr "VoIP"
 
-#: admin/ninja-forms-fields/class-spn-field.php:669
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:669
 msgid "Personal number"
 msgstr "Osobní číslo"
 
-#: admin/ninja-forms-fields/class-spn-field.php:673
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:673
 msgid "Pager"
 msgstr "Pager"
 
-#: admin/ninja-forms-fields/class-spn-field.php:677
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:677
 msgid "Universal access number (UAN)"
 msgstr "Univerzální přístupové číslo (UAN)"
 
-#: admin/ninja-forms-fields/class-spn-field.php:681
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:681
 msgid "Voicemail"
 msgstr "Hlasová schránka"
 
-#: admin/ninja-forms-fields/class-spn-field.php:685
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:685
 msgid "Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted. The kinds are told apart by the \"Precise\" validation: the \"Practical\" one checks only the length, which is often the same for all of them."
 msgstr "Které typy čísel ověření přijímá. Ve výchozím nastavení mobilní a pevné linky. Pokud není nic vybráno, je přijato číslo jakéhokoli typu. Typy rozlišuje ověření „Přesná“: „Praktická“ kontroluje jen délku, která bývá u všech stejná."
 
-#: admin/ninja-forms-fields/class-spn-field.php:700
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:700
 msgid "Number Format"
 msgstr "Formát čísla"
 
-#: admin/ninja-forms-fields/class-spn-field.php:705
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:705
 msgid "E.164: +380501234567 (default)"
 msgstr "E.164: +380501234567 (výchozí)"
 
-#: admin/ninja-forms-fields/class-spn-field.php:709
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:709
 msgid "International: +380 50 123 4567"
 msgstr "Mezinárodní: +380 50 123 4567"
 
-#: admin/ninja-forms-fields/class-spn-field.php:713
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:713
 msgid "National: 050 123 4567"
 msgstr "Národní: 050 123 4567"
 
-#: admin/ninja-forms-fields/class-spn-field.php:717
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:717
 msgid "Without the country code, digits only: 0501234567"
 msgstr "Bez předvolby země, jen číslice: 0501234567"
 
-#: admin/ninja-forms-fields/class-spn-field.php:721
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:721
 msgid "How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. In the national format only the numbers of the Default Country are national: a number of another country keeps its country code (+48 512 345 678). For a form that takes numbers of several countries choose E.164 or the international format: every number then looks the same. The digits do not tell the country of the number: they suit a form for one country."
 msgstr "Jak se číslo odesílá a ukládá. E.164 je formát, který očekávají jiné systémy (CRM, SMS služby). V národním formátu jsou národní jen čísla Výchozí země: číslo jiné země si ponechá předvolbu (+48 512 345 678). Pro formulář přijímající čísla z více zemí zvolte E.164 nebo mezinárodní formát: všechna čísla pak vypadají stejně. Podle číslic nelze poznat zemi čísla, proto se hodí pro formulář jedné země."
 
-#: admin/ninja-forms-fields/class-spn-field.php:731
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:731
 msgid "Error: invalid number"
 msgstr "Chyba: neplatné číslo"
 
-#: admin/ninja-forms-fields/class-spn-field.php:732
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:732
 msgid "Error: the number is too short"
 msgstr "Chyba: číslo je příliš krátké"
 
-#: admin/ninja-forms-fields/class-spn-field.php:733
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:733
 msgid "Error: the number is too long"
 msgstr "Chyba: číslo je příliš dlouhé"
 
-#: admin/ninja-forms-fields/class-spn-field.php:734
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:734
 msgid "Error: invalid country code"
 msgstr "Chyba: neplatná předvolba země"
 
-#: admin/ninja-forms-fields/class-spn-field.php:735
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:735
 msgid "Error: the country is not accepted"
 msgstr "Chyba: země není přijímána"
 
-#: admin/ninja-forms-fields/class-spn-field.php:747
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:747
 msgid "The text shown under the field for a number of a country the field does not accept (Exclude Countries, Only Countries). {country} is replaced with the name of the country. Leave it empty to use the default text, which is translated to the language of the site."
 msgstr "Text zobrazený pod polem u čísla země, kterou pole nepřijímá (Vyloučit země, Pouze vybrané země). {country} se nahradí názvem země. Nechte prázdné, chcete-li použít výchozí text přeložený do jazyka webu."
 
-#: admin/ninja-forms-fields/class-spn-field.php:748
+#: admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php:748
 msgid "The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site."
 msgstr "Text zobrazený pod polem. Nechte prázdné, chcete-li použít výchozí text přeložený do jazyka webu."
 
-#: includes/class-ninja-forms-spn-addon.php:204
+#: includes/class-ninja-forms-spn-addon.php:210
 msgid "Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run \"npm ci && npm run build\" in the plugin folder."
 msgstr "Smart Phone Addon for Ninja Forms: chybí soubory sestavení, proto pole pro telefon funguje jako běžné pole. Nainstalujte plugin z WordPress.org nebo ve složce pluginu spusťte „npm ci && npm run build“."
