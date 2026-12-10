@@ -105,12 +105,12 @@ npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
 | `ninja-forms-spn-addon.php` | Plugin header (versions, the required Ninja Forms) and the start of the plugin |
 | `includes/class-ninja-forms-spn-addon.php` | All the hooks: registers the field and its templates, loads the scripts of the form and of the builder |
 | `includes/class-ninja-forms-spn-addon-countries.php` | The countries the settings of the field offer |
-| `admin/ninja-forms-fields/class-spn-field.php` | The field and its settings in the builder |
+| `admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php` | The field and its settings in the builder. `SPN_Field`, the name of the class before 2.0.0, stays as an alias |
 | `public/ninja-forms-fields/templates/fields-spn.html` | Template of the field on the front end |
 | `admin/ninja-forms-builder-templates/templates/select-multiple.html.php` | Template of a setting with several choices in the builder |
 | `admin/ninja-forms-builder-templates/templates/country-order.html.php` | Template of the "Country Order" setting in the builder |
 
-The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`). A setting that is replaced keeps its old key readable: `SPN_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
+The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`). A setting that is replaced keeps its old key readable: `Ninja_Forms_Spn_Addon_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
 
 ### Translations
 

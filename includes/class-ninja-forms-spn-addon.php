@@ -82,7 +82,7 @@ class Ninja_Forms_Spn_Addon {
 	public function register_fields( $fields ) {
 		// The field extends the phone field of Ninja Forms, which exists only now.
 		require_once $this->path( 'includes/class-ninja-forms-spn-addon-countries.php' );
-		require_once $this->path( 'admin/ninja-forms-fields/class-spn-field.php' );
+		require_once $this->path( 'admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php' );
 
 		// Ninja Forms before 3.8.21 creates the fields earlier than "init":
 		// without this the labels of the settings stay in English.
@@ -90,7 +90,7 @@ class Ninja_Forms_Spn_Addon {
 			$this->load_textdomain();
 		}
 
-		$fields['spn'] = new SPN_Field();
+		$fields['spn'] = new Ninja_Forms_Spn_Addon_Field();
 
 		return $fields;
 	}
@@ -117,7 +117,7 @@ class Ninja_Forms_Spn_Addon {
 	 */
 	public function prepare_field_settings( $settings ) {
 		// The class of the field is loaded when Ninja Forms registers its fields.
-		return class_exists( 'SPN_Field' ) ? SPN_Field::settings_for_display( $settings ) : $settings;
+		return class_exists( 'Ninja_Forms_Spn_Addon_Field' ) ? Ninja_Forms_Spn_Addon_Field::settings_for_display( $settings ) : $settings;
 	}
 
 	/**

@@ -52,7 +52,7 @@ function read (field: FieldModel): CountrySettings {
 /**
  * Is a toggle of the builder on? It is saved as 1 or 0. A form made by code
  * or imported can have a text, which is read as the form on the site reads
- * it (SPN_Field::is_on()): "false" is off.
+ * it (Ninja_Forms_Spn_Addon_Field::is_on()): "false" is off.
  */
 function isOn (value: unknown): boolean {
   if (typeof value === 'string') {
@@ -67,7 +67,7 @@ function isOn (value: unknown): boolean {
  * "Country Order" and "Exclude country code from the submission" to "Number
  * Format". The old settings are emptied, so the new ones can be changed
  * freely afterwards. The form on the site reads the old ones the same way
- * until the form is saved (SPN_Field::with_current_settings()).
+ * until the form is saved (Ninja_Forms_Spn_Addon_Field::with_current_settings()).
  */
 function migrate (field: FieldModel): void {
   const preferred = toList(field.get(LEGACY_PREFERRED))
