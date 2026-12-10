@@ -8,6 +8,7 @@
 
 const { test, expect } = require('@playwright/test')
 const { forms } = require('../../dev/matrix.js')
+const { translation } = require('../../dev/po.js')
 const {
   ALL_COUNTRIES,
   EUROPEAN_COUNTRIES,
@@ -1404,4 +1405,80 @@ test.describe('language of the country list', () => {
 
     expect(response.errors).toEqual([])
   })
+})
+
+test.describe('the language of the site', () => {
+  test('the errors of the field are in the language of the site', async ({ page }) => {
+    const { submits, problems } = await openPage(page, 'spn-default', { query: '?spn_site_locale=uk' })
+    const field = phoneField(page)
+
+    await field.type('12')
+    await submitInvalid(page, submits)
+    await expect(field.error).toHaveText(translation('uk', 'The number is too short'))
+    expect(problems).toEqual([])
+  })
+
+  test('a text with a placeholder is in the language of the site too', async ({ page }) => {
+    const { problems } = await openPage(page, 'spn-server-countries', { query: '?spn_site_locale=de_DE' })
+    const text = await page.evaluate(() => window.nfForms.flatMap(form => form.fields).find(field => field.type === 'spn').error_country_not_accepted)
+
+    // The first field of the form has no text of its own.
+    expect(text).toBe(translation('de_DE', 'Numbers of this country are not accepted: {country}'))
+    expect(problems).toEqual([])
+  })
+
+  for (const locale of ['ar', 'he_IL']) {
+    test(`a page written from right to left (${locale}) keeps the number readable`, async ({ page }, testInfo) => {
+      const { submits, problems } = await openPage(page, 'spn-default', { query: `?spn_site_locale=${locale}` })
+      const field = phoneField(page)
+      const wrapper = field.container.locator('.iti')
+
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+      await expect(wrapper).toBeVisible()
+      // A phone number is read from left to right in every language.
+      await expect(wrapper).toHaveAttribute('dir', 'ltr')
+
+      await field.type(SAMPLES.ua.e164)
+      await expect.poll(() => field.country()).toBe('ua')
+
+      // The flag stays before the number, inside the field.
+      const flag = await field.selected.boundingBox()
+      const input = await field.input.boundingBox()
+
+      expect(flag.x).toBeGreaterThanOrEqual(input.x - 1)
+      expect(flag.x + flag.width).toBeLessThan(input.x + input.width / 2)
+
+      await field.selected.click()
+
+      const list = field.container.locator('.iti__country-selector')
+      const row = list.locator('.iti__country[data-iso2="ua"]')
+
+      await expect(list).toHaveAttribute('dir', 'rtl')
+      await expect(row).toBeVisible()
+
+      // In the list the flag is at the right, the name follows it to the left,
+      // and the country code keeps its plus in front.
+      const rowFlag = await row.locator('.iti__flag').boundingBox()
+      const rowName = await row.locator('.iti__country-name').boundingBox()
+
+      expect(rowFlag.x).toBeGreaterThan(rowName.x)
+      await expect(row.locator('.iti__dial-code')).toHaveAttribute('dir', 'ltr')
+      await expect(row.locator('.iti__dial-code')).toHaveText('(+380)')
+
+      // The list does not go out of the page.
+      const box = await list.boundingBox()
+
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width)
+
+      await testInfo.attach(`rtl-list-${locale}`, { body: await page.screenshot(), contentType: 'image/png' })
+      await page.keyboard.press('Escape')
+
+      await field.type('12')
+      await submitInvalid(page, submits)
+      await expect(field.error).toHaveText(translation(locale, 'The number is too short'))
+      await testInfo.attach(`rtl-error-${locale}`, { body: await page.screenshot(), contentType: 'image/png' })
+      expect(problems).toEqual([])
+    })
+  }
 })

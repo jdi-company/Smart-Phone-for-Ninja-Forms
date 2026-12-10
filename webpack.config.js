@@ -26,8 +26,22 @@ const rules = defaultConfig.module.rules.map(rule =>
   typeof rule.generator?.filename === 'string' && rule.generator.filename.startsWith('images/') ? { ...rule, generator: { ...rule.generator, filename: imageName } } : rule
 )
 
+/**
+ * No *-rtl.css files: the plugin's own styles have nothing to mirror, and the
+ * phone library handles a right-to-left page itself ([dir=rtl] rules in its
+ * styles, the number stays left-to-right). Mirrored a second time, its styles
+ * would put the flag and the paddings on the wrong side.
+ */
+const plugins = defaultConfig.plugins.filter(plugin => plugin.constructor.name !== 'RtlCssPlugin')
+
+// The plugin of @wordpress/scripts was renamed or removed: look at this again.
+if (plugins.length !== defaultConfig.plugins.length - 1) {
+  throw new Error('webpack.config.js: the plugin that makes the *-rtl.css files was not found.')
+}
+
 module.exports = {
   ...defaultConfig,
+  plugins,
   module: {
     ...defaultConfig.module,
     rules
