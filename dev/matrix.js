@@ -16,12 +16,14 @@
  * - "scenario" forms: hand-written cases that a combination of settings cannot
  *   express (other field types next to ours, several fields and forms on one
  *   page, hidden containers, conflicting settings, IP lookup).
+ * - "showcase" forms: what the screenshots of the plugin show (dev/showcase.js).
  *
  * Usage: node dev/matrix.js (writes dev/matrix.json for dev/seed.php)
  */
 
 const fs = require('fs')
 const path = require('path')
+const showcase = require('./showcase.js')
 
 /**
  * Plugin defaults of the Smart Phone field: what a field has right after it
@@ -437,6 +439,19 @@ Object.assign(forms, {
 })
 
 /**
+ * Showcase: the forms the screenshots of the plugin are taken from
+ * (dev/showcase.js, npm run screenshots). One field per example.
+ */
+for (const category of showcase.categories) {
+  forms[category.slug] = {
+    group: 'showcase',
+    title: `SPN showcase: ${category.title}`,
+    intro: category.lead,
+    fields: category.examples.map((example, index) => spn('Phone', { ...example.settings, custom_name_attribute: `phone_${index + 1}` }))
+  }
+}
+
+/**
  * Pages with their own content. `{form:<slug>}` is replaced by the shortcode
  * of the form. Every form without `page: false` also gets a page of its own.
  */
@@ -460,7 +475,7 @@ if (require.main === module) {
   const file = path.join(__dirname, 'matrix.json')
 
   fs.writeFileSync(file, JSON.stringify(matrix, null, 2) + '\n')
-  console.log(`${cases.length} matrix forms and ${Object.keys(forms).length - cases.length} scenario forms written to ${path.relative(process.cwd(), file)}.`)
+  console.log(`${cases.length} matrix forms and ${Object.keys(forms).length - cases.length} other forms written to ${path.relative(process.cwd(), file)}.`)
 }
 
 module.exports = { ...matrix, spn, legacySpn, pairwise }

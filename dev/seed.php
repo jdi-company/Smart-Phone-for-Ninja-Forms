@@ -220,6 +220,7 @@ $spn_dev_home = '';
 
 foreach (
 	array(
+		'showcase' => 'Showcase: what the screenshots of the plugin show',
 		'scenario' => 'Scenarios',
 		'matrix'   => 'Settings matrix: every value of every setting meets every value of every other setting',
 	) as $spn_dev_group => $spn_dev_heading

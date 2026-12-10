@@ -22,6 +22,21 @@ class Ninja_Forms_Spn_Addon {
 	const HANDLE = 'ninja-forms-spn-addon';
 
 	/**
+	 * How to add the field to a form and what its settings do.
+	 */
+	const DOCS_URL = 'https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms#readme';
+
+	/**
+	 * Support forum of the plugin on WordPress.org.
+	 */
+	const SUPPORT_URL = 'https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/';
+
+	/**
+	 * Reviews of the plugin on WordPress.org, with the form to add one.
+	 */
+	const REVIEWS_URL = 'https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post';
+
+	/**
 	 * Main file of the plugin.
 	 *
 	 * @var string
@@ -60,6 +75,11 @@ class Ninja_Forms_Spn_Addon {
 		// The form builder.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_builder_script' ) );
 		add_action( 'admin_notices', array( $this, 'missing_build_notice' ) );
+
+		// The row of the plugin on the "Plugins" page.
+		add_filter( 'plugin_action_links_' . plugin_basename( $this->file ), array( $this, 'add_action_links' ) );
+		add_filter( 'network_admin_plugin_action_links_' . plugin_basename( $this->file ), array( $this, 'add_action_links' ) );
+		add_filter( 'plugin_row_meta', array( $this, 'add_row_meta' ), 10, 2 );
 	}
 
 	/**
@@ -209,6 +229,52 @@ class Ninja_Forms_Spn_Addon {
 			'<div class="notice notice-error"><p>%s</p></div>',
 			esc_html__( 'Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run "npm ci && npm run build" in the plugin folder.', 'smart-phone-addon-for-ninja-forms' )
 		);
+	}
+
+	/**
+	 * Add the link to the documentation next to "Deactivate" on the "Plugins"
+	 * page, of a site and of the network.
+	 *
+	 * @since 2.0.0
+	 * @param array<int|string, string> $links Links of the plugin.
+	 * @return array<int|string, string>
+	 */
+	public function add_action_links( $links ) {
+		$links['spn-how-to-use'] = $this->link( self::DOCS_URL, __( 'How to use?', 'smart-phone-addon-for-ninja-forms' ) );
+
+		return $links;
+	}
+
+	/**
+	 * Add the links to the support forum and to the reviews to the row of the
+	 * plugin on the "Plugins" page, after its version and author.
+	 *
+	 * @since 2.0.0
+	 * @param array<int|string, string> $links Links of a plugin.
+	 * @param string                    $file  Main file of that plugin, relative to the plugins folder.
+	 * @return array<int|string, string>
+	 */
+	public function add_row_meta( $links, $file ) {
+		if ( plugin_basename( $this->file ) !== $file ) {
+			return $links;
+		}
+
+		$links['spn-support'] = $this->link( self::SUPPORT_URL, __( 'Support', 'smart-phone-addon-for-ninja-forms' ) );
+		$links['spn-rate-us'] = $this->link( self::REVIEWS_URL, __( 'Rate us', 'smart-phone-addon-for-ninja-forms' ) );
+
+		return $links;
+	}
+
+	/**
+	 * A link of the row of the plugin. As the links WordPress prints there, it
+	 * opens in the same tab: a new one is not announced by a screen reader.
+	 *
+	 * @param string $url  Address of the page.
+	 * @param string $text Text of the link.
+	 * @return string
+	 */
+	private function link( $url, $text ) {
+		return sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $text ) );
 	}
 
 	/**

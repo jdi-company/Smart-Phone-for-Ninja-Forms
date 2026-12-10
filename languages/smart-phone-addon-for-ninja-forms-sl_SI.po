@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
-"POT-Creation-Date: 2026-12-10T13:13:34+00:00\n"
+"POT-Creation-Date: 2026-12-10T13:40:17+00:00\n"
 "PO-Revision-Date: 2026-12-10 12:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Slovenian\n"
@@ -344,6 +344,18 @@ msgstr "Besedilo, prikazano pod poljem za številko države, ki je polje ne spre
 msgid "The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site."
 msgstr "Besedilo, prikazano pod poljem. Pustite prazno za privzeto besedilo, prevedeno v jezik strani."
 
-#: includes/class-ninja-forms-spn-addon.php:210
+#: includes/class-ninja-forms-spn-addon.php:230
 msgid "Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run \"npm ci && npm run build\" in the plugin folder."
 msgstr "Smart Phone Addon for Ninja Forms: manjkajo datoteke gradnje, zato polje za telefon deluje kot navadno vnosno polje. Namestite vtičnik z WordPress.org ali v mapi vtičnika zaženite »npm ci && npm run build«."
+
+#: includes/class-ninja-forms-spn-addon.php:243
+msgid "How to use?"
+msgstr "Kako uporabljati?"
+
+#: includes/class-ninja-forms-spn-addon.php:262
+msgid "Support"
+msgstr "Podpora"
+
+#: includes/class-ninja-forms-spn-addon.php:263
+msgid "Rate us"
+msgstr "Ocenite nas"

@@ -369,8 +369,36 @@ async function withUtils (page, action) {
   return result
 }
 
+/**
+ * Log in as the default administrator of wp-env, if the browser is not logged in yet.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function signIn (page) {
+  const signedIn = (await page.context().cookies()).some(cookie => cookie.name.startsWith('wordpress_logged_in'))
+
+  if (signedIn) {
+    return
+  }
+
+  // Not through the form of the login page: its script empties the password
+  // 200 ms after the page is loaded, which can be after the test has typed it.
+  const response = await page.request.post('/wp-login.php', {
+    form: {
+      log: process.env.WP_USERNAME || 'admin',
+      pwd: process.env.WP_PASSWORD || 'password'
+    },
+    // The dashboard it leads to is not needed.
+    maxRedirects: 0
+  })
+
+  // A refused login is the login page again, not a redirect.
+  expect(response.status(), 'the administrator is logged in').toBe(302)
+}
+
 module.exports = {
   withUtils,
+  signIn,
   ALL_COUNTRIES,
   EUROPEAN_COUNTRIES,
   SAMPLES,

@@ -35,6 +35,24 @@
         z-index: 3;
     }
 
+    // The library measures the list of the countries outside the form, where
+    // the styles of the form and the ones below do not reach, and gives the
+    // box that height. The search box is higher here, so the list came out of
+    // the box at the bottom: the list takes what the search box has left.
+    .iti__country-selector:not(.iti__hide) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .iti__search-input-wrapper {
+        flex: none;
+    }
+
+    .iti__country-list {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
     // A browser gives an <input> its own small font (13.33px), so the search
     // box was lower than the rows of the list under it: take the font and the
     // line height of the list, and drop the size a theme gives to an input.

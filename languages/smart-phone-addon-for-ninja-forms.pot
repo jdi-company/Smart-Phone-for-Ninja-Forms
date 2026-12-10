@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T13:13:34+00:00\n"
+"POT-Creation-Date: 2026-12-10T13:40:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smart-phone-addon-for-ninja-forms\n"
@@ -338,6 +338,18 @@ msgstr ""
 msgid "The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site."
 msgstr ""
 
-#: includes/class-ninja-forms-spn-addon.php:210
+#: includes/class-ninja-forms-spn-addon.php:230
 msgid "Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run \"npm ci && npm run build\" in the plugin folder."
+msgstr ""
+
+#: includes/class-ninja-forms-spn-addon.php:243
+msgid "How to use?"
+msgstr ""
+
+#: includes/class-ninja-forms-spn-addon.php:262
+msgid "Support"
+msgstr ""
+
+#: includes/class-ninja-forms-spn-addon.php:263
+msgid "Rate us"
 msgstr ""

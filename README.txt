@@ -52,10 +52,13 @@ Please report the issue on our [GitHub](https://github.com/JDI-company/Smart-Pho
 
 == Screenshots ==
 
-1. Screenshot 1. Front-end example. Default field (without changes).
-2. Screenshot 2. Ninja Forms Admin Dashboard. Where field is located.
-3. Screenshot 3. Front-end example. Modificated field by changing options from admin dashboard.
-4. Screenshot 4. Some options that exist in the 'Restrictions' section of the field.
+1. The list of countries: every country, your countries first, only the countries you work with, European countries, the search, the country of the visitor by the IP address.
+2. Typing a number: an example or your own placeholder, national and international numbers formatted while typing, the dial code next to the flag, a field without the list.
+3. Validation: too short, too long, not a number of the country, a country the form does not accept, your own error text.
+4. The names of the countries, the search and the errors in the language of the site, right-to-left languages included.
+5. Form builder: the "Restrictions" section of the Smart Phone field.
+6. Form builder: the "Advanced" section with the format of the saved number and the texts of the errors.
+7. The "Plugins" page: links to the documentation, the support forum and the reviews.
 
 == Changelog ==
 = 1.4.0 =
