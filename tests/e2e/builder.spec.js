@@ -504,38 +504,62 @@ test('the settings of the field are in the language of the site', async ({ page 
  */
 const PLUGIN_SLUG = 'smart-phone-addon-for-ninja-forms'
 
+const NEW_TAB = '(opens in a new tab)'
+
 const ROW_LINKS = [
-  { text: 'How to use?', place: '.row-actions', href: /^https:\/\/github\.com\/JDI-company\/Smart-Phone-for-Ninja-Forms#readme$/ },
-  { text: 'Support', place: '.plugin-version-author-uri', href: new RegExp(`^https://wordpress\\.org/support/plugin/${PLUGIN_SLUG}/$`) },
-  { text: 'Rate us', place: '.plugin-version-author-uri', href: new RegExp(`^https://wordpress\\.org/support/plugin/${PLUGIN_SLUG}/reviews/#new-post$`) }
+  { text: 'How to use?', place: '.row-actions', newTab: false, href: /^https:\/\/github\.com\/JDI-company\/Smart-Phone-for-Ninja-Forms#readme$/ },
+  { text: 'Support', place: '.plugin-version-author-uri', newTab: true, href: /^https:\/\/github\.com\/JDI-company\/Smart-Phone-for-Ninja-Forms\/issues$/ },
+  { text: 'Rate us', place: '.plugin-version-author-uri', newTab: true, href: new RegExp(`^https://wordpress\\.org/support/plugin/${PLUGIN_SLUG}/reviews/#new-post$`) }
 ]
 
 /** The row of the plugin on the "Plugins" page. */
 const pluginRow = page => page.locator(`tr[data-slug="${PLUGIN_SLUG}"]`)
 
-test('the row of the plugin has the links to the documentation, the support and the reviews', async ({ page }) => {
+/** The name of a link of the row as a screen reader says it, in a language of the site. */
+const linkName = ({ text, newTab }, locale) => {
+  const say = message => (locale ? translation(locale, message) : message)
+
+  return newTab ? `${say(text)} ${say(NEW_TAB)}` : say(text)
+}
+
+test('the row of the plugin has the links to the documentation, the issues and the reviews', async ({ page }) => {
   await signIn(page)
   await page.goto('/wp-admin/plugins.php')
 
-  for (const { text, place, href } of ROW_LINKS) {
-    const link = pluginRow(page).locator(place).getByRole('link', { name: text, exact: true })
+  for (const rowLink of ROW_LINKS) {
+    const { text, place, href, newTab } = rowLink
+    const link = pluginRow(page).locator(place).getByRole('link', { name: linkName(rowLink), exact: true })
 
     await expect(link, text).toHaveAttribute('href', href)
-    // As the links of WordPress in the row: a new tab is not announced by a screen reader.
-    await expect(link, text).not.toHaveAttribute('target')
+
+    if (newTab) {
+      // The links that leave the site open in a new tab, which the name of the link says.
+      await expect(link, text).toHaveAttribute('target', '_blank')
+      await expect(link, text).toHaveAttribute('rel', /noopener/)
+      // The words for a screen reader are not shown.
+      await expect(link, text).toHaveText(new RegExp(`^${text}\\s`))
+      await expect(link.locator('.screen-reader-text'), text).toHaveCSS('position', 'absolute')
+    } else {
+      await expect(link, text).not.toHaveAttribute('target')
+    }
   }
 
   // The rows of the other plugins are left as they are.
-  await expect(page.locator('#the-list').getByRole('link', { name: 'Rate us', exact: true })).toHaveCount(1)
+  await expect(page.locator('#the-list').getByRole('link', { name: linkName(ROW_LINKS[2]), exact: true })).toHaveCount(1)
 })
 
-test('the links are translated', async ({ page }) => {
+test('the links and the description of the plugin are translated', async ({ page }) => {
   await signIn(page)
   await page.goto('/wp-admin/plugins.php?spn_site_locale=uk')
 
-  for (const { text, place } of ROW_LINKS) {
-    await expect(pluginRow(page).locator(place).getByRole('link', { name: translation('uk', text), exact: true }), text).toBeVisible()
+  for (const rowLink of ROW_LINKS) {
+    await expect(pluginRow(page).locator(rowLink.place).getByRole('link', { name: linkName(rowLink, 'uk'), exact: true }), rowLink.text).toBeVisible()
   }
+
+  // The description says what the plugin does, not how it is called.
+  await expect(pluginRow(page).locator('.plugin-description')).toContainText('Ninja Forms')
+  await expect(pluginRow(page).locator('.plugin-description')).not.toContainText('Smart Phone Addon')
+  await expect(pluginRow(page).locator('.plugin-description')).not.toContainText('Adds the')
 })
 
 test('the plugin shows no notice in the admin area', async ({ page }) => {

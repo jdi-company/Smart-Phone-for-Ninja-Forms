@@ -27,9 +27,9 @@ class Ninja_Forms_Spn_Addon {
 	const DOCS_URL = 'https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms#readme';
 
 	/**
-	 * Support forum of the plugin on WordPress.org.
+	 * Issues of the plugin on GitHub: where its bugs and questions are answered.
 	 */
-	const SUPPORT_URL = 'https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/';
+	const SUPPORT_URL = 'https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues';
 
 	/**
 	 * Reviews of the plugin on WordPress.org, with the form to add one.
@@ -246,8 +246,9 @@ class Ninja_Forms_Spn_Addon {
 	}
 
 	/**
-	 * Add the links to the support forum and to the reviews to the row of the
-	 * plugin on the "Plugins" page, after its version and author.
+	 * Add the links to the issues on GitHub and to the reviews to the row of the
+	 * plugin on the "Plugins" page, after its version and author. Both lead
+	 * away from the site and open in a new tab.
 	 *
 	 * @since 2.0.0
 	 * @param array<int|string, string> $links Links of a plugin.
@@ -259,22 +260,32 @@ class Ninja_Forms_Spn_Addon {
 			return $links;
 		}
 
-		$links['spn-support'] = $this->link( self::SUPPORT_URL, __( 'Support', 'smart-phone-addon-for-ninja-forms' ) );
-		$links['spn-rate-us'] = $this->link( self::REVIEWS_URL, __( 'Rate us', 'smart-phone-addon-for-ninja-forms' ) );
+		$links['spn-support'] = $this->link( self::SUPPORT_URL, __( 'Support', 'smart-phone-addon-for-ninja-forms' ), true );
+		$links['spn-rate-us'] = $this->link( self::REVIEWS_URL, __( 'Rate us', 'smart-phone-addon-for-ninja-forms' ), true );
 
 		return $links;
 	}
 
 	/**
-	 * A link of the row of the plugin. As the links WordPress prints there, it
-	 * opens in the same tab: a new one is not announced by a screen reader.
+	 * A link of the row of the plugin.
 	 *
-	 * @param string $url  Address of the page.
-	 * @param string $text Text of the link.
+	 * @param string $url     Address of the page.
+	 * @param string $text    Text of the link.
+	 * @param bool   $new_tab Whether the link opens in a new tab. A screen reader is told so.
 	 * @return string
 	 */
-	private function link( $url, $text ) {
-		return sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $text ) );
+	private function link( $url, $text, $new_tab = false ) {
+		if ( ! $new_tab ) {
+			return sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $text ) );
+		}
+
+		return sprintf(
+			'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s<span class="screen-reader-text"> %3$s</span></a>',
+			esc_url( $url ),
+			esc_html( $text ),
+			/* translators: Hidden text of a link, read by a screen reader after the text of the link. */
+			esc_html__( '(opens in a new tab)', 'smart-phone-addon-for-ninja-forms' )
+		);
 	}
 
 	/**

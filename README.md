@@ -1,10 +1,12 @@
 # Smart Phone Addon for Ninja Forms
 
+<img alt="Smart Phone Addon for Ninja Forms: international phone field with a country list, formatting and validation" src=".wordpress-org/banner-1544x500.png">
+
 WordPress plugin for entering and validating international telephone numbers based on [International Telephone Input.](https://github.com/jackocnr/intl-tel-input) It adds a new field, **Smart Phone**, to [Ninja Forms](https://ninjaforms.com/), a (searchable) country dropdown to any input, detects the user's country, displays a relevant placeholder number, formats the number as you type, and provides comprehensive validation methods.
 
-[Plugin page on WordPress.org](https://wordpress.org/plugins/smart-phone-addon-for-ninja-forms/) · [Support forum](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/) · [Changelog](README.txt)
+[Plugin page on WordPress.org](https://wordpress.org/plugins/smart-phone-addon-for-ninja-forms/) · [WordPress Support Forum](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/) · [Rate us](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post) · [Changelog](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/releases)
 
-<img alt="Six Smart Phone fields with different lists of countries: every country, your countries first, only some countries, European countries, the search, the country of the visitor" width="800" src=".wordpress-org/screenshot-1.png">
+<img alt="Six Smart Phone fields with different lists of countries: every country, your countries first, only some countries, European countries, the search, the country of the visitor" width="800" src=".wordpress-org/screenshot-2.png">
 
 ## What the field can do
 
@@ -14,11 +16,11 @@ WordPress plugin for entering and validating international telephone numbers bas
 - **One format of the saved number**: E.164, international, national or only the digits.
 - **50 languages**: the names of the countries, the search and the errors follow the language of the site, right-to-left languages included.
 
-<img alt="Smart Phone fields while a number is typed: placeholders, national and international numbers, the dial code next to the flag, a field without the list" width="800" src=".wordpress-org/screenshot-2.png">
+<img alt="Smart Phone fields while a number is typed: placeholders, national and international numbers, the dial code next to the flag, a field without the list" width="800" src=".wordpress-org/screenshot-3.png">
 
-<img alt="Validation errors of the Smart Phone field: too short, too long, invalid number, a country that is not accepted, a custom text" width="800" src=".wordpress-org/screenshot-3.png">
+<img alt="Validation errors of the Smart Phone field: too short, too long, invalid number, a country that is not accepted, a custom text" width="800" src=".wordpress-org/screenshot-4.png">
 
-<img alt="The list of countries in Ukrainian, German, Spanish, Japanese and Arabic, and an error in French" width="800" src=".wordpress-org/screenshot-4.png">
+<img alt="The list of countries in Ukrainian, German, Spanish, Japanese and Arabic, and an error in French" width="800" src=".wordpress-org/screenshot-5.png">
 
 ## Installation
 1. Install using the WordPress built-in Plugin installer, or Extract the zip file and drop the contents in the wp-content/plugins/ directory of your WordPress installation.
@@ -29,7 +31,7 @@ WordPress plugin for entering and validating international telephone numbers bas
 6. Select ‘Smart Phone‘ field.
 7. Change the settings in the Restrictions and Advanced sections to suit your needs. The [playground of intl-tel-input](https://intl-tel-input.com/playground) shows what most of them do.
 
-<img alt="Settings of the Smart Phone field in the form builder: the Restrictions section" width="600" src=".wordpress-org/screenshot-5.png">
+<img alt="Settings of the Smart Phone field in the form builder: the Restrictions section" width="600" src=".wordpress-org/screenshot-6.png">
 
 ## Settings of the field
 
@@ -53,7 +55,7 @@ In the **Restrictions** section:
 
 In the **Advanced** section:
 
-<img alt="The Advanced section: the format of the number and the texts of the errors" width="600" src=".wordpress-org/screenshot-6.png">
+<img alt="The Advanced section: the format of the number and the texts of the errors" width="600" src=".wordpress-org/screenshot-7.png">
 
 | Setting | What it does |
 | --- | --- |
@@ -76,10 +78,10 @@ A form made with an older version keeps working without being saved again: "Pref
 
 ## Support
 
-- Questions and problems: the [support forum](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/) on WordPress.org or the [issues](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues) on GitHub.
+- Bugs, questions and ideas: the [issues](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues) on GitHub. The [WordPress Support Forum](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/) is read too.
 - If the plugin helps you, a [review](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post) helps it.
 
-The same links are in the row of the plugin on the "Plugins" page of your site.
+The row of the plugin on the "Plugins" page of your site links to the issues and to the reviews too.
 
 ## Contributing
 
@@ -87,4 +89,4 @@ How to run the plugin locally, how its code and tests are organized and how a re
 
 ## License
 
-[GPL-2.0-or-later](LICENSE). The phone data and the list of countries come from [intl-tel-input](https://github.com/jackocnr/intl-tel-input) (MIT).
+[GPL-2.0-or-later](LICENSE). Made by JAST DEVELOP InT OÜ. The phone data and the list of countries come from [intl-tel-input](https://github.com/jackocnr/intl-tel-input) (MIT).

@@ -60,9 +60,9 @@ The pictures in [`.wordpress-org`](../.wordpress-org) are shown by the plugin pa
 - The sheets with the examples of the field come from [`dev/showcase.js`](../dev/showcase.js): a category is a demo form and one picture, an example is a field of that form with its caption and the state to photograph it in. Add or change an example there, then run `npm run env:seed` and `npm run screenshots`.
 - The pictures of the admin area (the settings of the field in the builder, the row on the "Plugins" page) are described at the end of [`dev/screenshots.mjs`](../dev/screenshots.mjs).
 
-`npm run screenshots -- 2 5` takes only `screenshot-2.png` and `screenshot-5.png`. Take them again when the look of the field or of its settings changes, and before a release: the row of the plugin shows its version.
+`npm run screenshots -- 2 6` takes only `screenshot-2.png` and `screenshot-6.png`. `screenshot-1.png` is not taken: the script copies the banner to it. Take them again when the look of the field or of its settings changes, and before a release: the row of the plugin shows its version.
 
-The deploy copies the whole folder to the `assets` folder of the plugin on WordPress.org and removes from there what the folder does not have: the icon (`icon-256x256.png`) and the banner (`banner-772x250.png`, `banner-1544x500.png`) of the plugin belong here too.
+The deploy copies the whole folder to the `assets` folder of the plugin on WordPress.org and removes from there what the folder does not have: so the icon (`icon-256x256.png`, `icon-128x128.png`) and the banner (`banner-1544x500.png`, `banner-772x250.png`) of the plugin are kept here too; the smaller file of each is the larger one scaled down. [`social-preview.png`](social-preview.png) is the picture of the repository on GitHub, uploaded by hand in its settings.
 
 ### PHP code
 

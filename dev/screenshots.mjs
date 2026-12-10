@@ -5,13 +5,14 @@
  * - The showcase (dev/showcase.js): every example is a real field of a demo
  *   form, photographed alone in the state the example describes. The pictures
  *   of a category are then laid out on one sheet with their captions.
+ * - screenshot-1.png is a copy of the banner (banner-1544x500.png).
  * - The admin area: the settings of the field in the form builder and the row
  *   of the plugin on the "Plugins" page.
  *
  * Needs the running local site with the demo content (npm run env:start).
  *
  * Usage: npm run screenshots              all of them
- *        npm run screenshots -- 2 5       only screenshot-2.png and screenshot-5.png
+ *        npm run screenshots -- 2 6       only screenshot-2.png and screenshot-6.png
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -239,7 +240,7 @@ async function openFieldSettings (page, slug, index, groups) {
 /** The screenshots of the admin area: the file and how to take it. */
 const admin = [
   {
-    file: 'screenshot-5.png',
+    file: 'screenshot-6.png',
     viewport: { width: 1200, height: 1700 },
     async shoot (page) {
       await openFieldSettings(page, 'spn-showcase-countries', 1, [{ name: 'Restrictions', setting: '#default_country' }])
@@ -248,7 +249,7 @@ const admin = [
     }
   },
   {
-    file: 'screenshot-6.png',
+    file: 'screenshot-7.png',
     viewport: { width: 1200, height: 1130 },
     async shoot (page) {
       await openFieldSettings(page, 'spn-showcase-validation', 5, [{ name: 'Advanced', setting: '#number_format' }])
@@ -257,7 +258,7 @@ const admin = [
     }
   },
   {
-    file: 'screenshot-7.png',
+    file: 'screenshot-8.png',
     viewport: { width: 1280, height: 800 },
     async shoot (page) {
       await page.goto('/wp-admin/plugins.php')
@@ -273,6 +274,12 @@ const browser = await chromium.launch()
 fs.mkdirSync(OUTPUT, { recursive: true })
 
 try {
+  // The first screenshot is the banner of the plugin, which is drawn, not taken.
+  if (isWanted('screenshot-1.png')) {
+    fs.copyFileSync(path.join(OUTPUT, 'banner-1544x500.png'), path.join(OUTPUT, 'screenshot-1.png'))
+    console.log('screenshot-1.png: a copy of banner-1544x500.png')
+  }
+
   for (const category of categories.filter(category => isWanted(category.file))) {
     const shots = []
 

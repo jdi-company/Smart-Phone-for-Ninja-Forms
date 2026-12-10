@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
-"POT-Creation-Date: 2026-12-10T13:40:17+00:00\n"
+"POT-Creation-Date: 2026-12-10T16:11:47+00:00\n"
 "PO-Revision-Date: 2026-12-10 12:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Marathi\n"
@@ -28,13 +28,13 @@ msgstr "https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms"
 
 #. Description of the plugin
 #: ninja-forms-spn-addon.php
-msgid "Smart Phone Addon for Ninja Forms is a plugin to add country flag to the Phone Number field."
-msgstr "Smart Phone Addon for Ninja Forms हे फोन नंबर फील्डमध्ये देशाचा ध्वज जोडणारे प्लगइन आहे."
+msgid "Adds the Smart Phone field to Ninja Forms: a searchable list of countries with flags, an example number as the placeholder, formatting while typing and validation of international phone numbers."
+msgstr "Ninja Forms मध्ये Smart Phone फील्ड जोडते: ध्वजांसह शोधता येणारी देशांची यादी, प्लेसहोल्डर म्हणून उदाहरण क्रमांक, टाइप करताना फॉरमॅटिंग आणि आंतरराष्ट्रीय फोन क्रमांकांची पडताळणी."
 
 #. Author of the plugin
 #: ninja-forms-spn-addon.php
-msgid "JDI"
-msgstr "JDI"
+msgid "JAST DEVELOP InT OÜ"
+msgstr "JAST DEVELOP InT OÜ"
 
 #. Author URI of the plugin
 #: ninja-forms-spn-addon.php
@@ -352,10 +352,15 @@ msgstr "Smart Phone Addon for Ninja Forms: बिल्ड फाइल्स �
 msgid "How to use?"
 msgstr "कसे वापरावे?"
 
-#: includes/class-ninja-forms-spn-addon.php:262
+#: includes/class-ninja-forms-spn-addon.php:263
 msgid "Support"
 msgstr "साहाय्य"
 
-#: includes/class-ninja-forms-spn-addon.php:263
+#: includes/class-ninja-forms-spn-addon.php:264
 msgid "Rate us"
 msgstr "आम्हाला रेटिंग द्या"
+
+#. translators: Hidden text of a link, read by a screen reader after the text of the link.
+#: includes/class-ninja-forms-spn-addon.php:287
+msgid "(opens in a new tab)"
+msgstr "(नवीन टॅबमध्ये उघडते)"

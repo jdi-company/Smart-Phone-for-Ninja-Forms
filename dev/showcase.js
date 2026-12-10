@@ -20,7 +20,7 @@
 const categories = [
   {
     slug: 'spn-showcase-countries',
-    file: 'screenshot-1.png',
+    file: 'screenshot-2.png',
     title: 'The list of countries',
     lead: 'Which countries a visitor can choose, and which of them come first.',
     height: 366,
@@ -67,7 +67,7 @@ const categories = [
   },
   {
     slug: 'spn-showcase-input',
-    file: 'screenshot-2.png',
+    file: 'screenshot-3.png',
     title: 'Typing a number',
     lead: 'The field formats the number as it is typed and shows an example for the selected country.',
     height: 152,
@@ -110,7 +110,7 @@ const categories = [
   },
   {
     slug: 'spn-showcase-validation',
-    file: 'screenshot-3.png',
+    file: 'screenshot-4.png',
     title: 'Validation',
     lead: 'The number is checked in the browser and again on the server. Every error text can be replaced.',
     height: 204,
@@ -161,7 +161,7 @@ const categories = [
   },
   {
     slug: 'spn-showcase-languages',
-    file: 'screenshot-4.png',
+    file: 'screenshot-5.png',
     title: 'In the language of the site',
     lead: 'The names of the countries, the search and the errors are translated: 50 languages come with the plugin.',
     height: 366,

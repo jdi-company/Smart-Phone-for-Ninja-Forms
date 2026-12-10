@@ -52,13 +52,14 @@ Please report the issue on our [GitHub](https://github.com/JDI-company/Smart-Pho
 
 == Screenshots ==
 
-1. The list of countries: every country, your countries first, only the countries you work with, European countries, the search, the country of the visitor by the IP address.
-2. Typing a number: an example or your own placeholder, national and international numbers formatted while typing, the dial code next to the flag, a field without the list.
-3. Validation: too short, too long, not a number of the country, a country the form does not accept, your own error text.
-4. The names of the countries, the search and the errors in the language of the site, right-to-left languages included.
-5. Form builder: the "Restrictions" section of the Smart Phone field.
-6. Form builder: the "Advanced" section with the format of the saved number and the texts of the errors.
-7. The "Plugins" page: links to the documentation, the support forum and the reviews.
+1. Smart Phone Addon for Ninja Forms: an international phone field with a list of countries, formatting and validation.
+2. The list of countries: every country, your countries first, only the countries you work with, European countries, the search, the country of the visitor by the IP address.
+3. Typing a number: an example or your own placeholder, national and international numbers formatted while typing, the dial code next to the flag, a field without the list.
+4. Validation: too short, too long, not a number of the country, a country the form does not accept, your own error text.
+5. The names of the countries, the search and the errors in the language of the site, right-to-left languages included.
+6. Form builder: the "Restrictions" section of the Smart Phone field.
+7. Form builder: the "Advanced" section with the format of the saved number and the texts of the errors.
+8. The "Plugins" page: links to the documentation, the issues on GitHub and the reviews.
 
 == Changelog ==
 = 1.4.0 =
