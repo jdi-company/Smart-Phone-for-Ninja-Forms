@@ -34,6 +34,11 @@ const rules = defaultConfig.module.rules.map(rule =>
  */
 const plugins = defaultConfig.plugins.filter(plugin => plugin.constructor.name !== 'RtlCssPlugin')
 
+// The plugin of @wordpress/scripts was renamed or removed: look at this again.
+if (plugins.length !== defaultConfig.plugins.length - 1) {
+  throw new Error('webpack.config.js: the plugin that makes the *-rtl.css files was not found.')
+}
+
 module.exports = {
   ...defaultConfig,
   plugins,

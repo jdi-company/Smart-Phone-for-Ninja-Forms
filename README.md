@@ -112,7 +112,17 @@ npm run env:start -- --wp=6.5 --php=7.4 --nf=3.8.0
 
 The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`). A setting that is replaced keeps its old key readable: `SPN_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
 
-`npm run make-pot` updates `languages/smart-phone-addon-for-ninja-forms.pot` (the local site has to be running).
+### Translations
+
+The text domain is the slug of the plugin, `smart-phone-addon-for-ninja-forms`: WordPress loads the language packs of [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/smart-phone-addon-for-ninja-forms/) for it, and they win over the files of the plugin. The plugin itself comes with translations into 50 languages in [`languages`](languages), made by a machine: a `.po` file to edit and the `.mo` file WordPress reads. The scripts have no texts of their own: they get them from PHP.
+
+When a string is added or changed:
+
+1. `npm run make-pot` updates the template `languages/smart-phone-addon-for-ninja-forms.pot` (the local site has to be running).
+2. `npm run update-po` brings the new strings into every `.po` file (needs gettext: `brew install gettext`). Translate them.
+3. `npm run make-mo` checks the `.po` files and writes the `.mo` files.
+
+`npm run test:unit` fails while a string has no translation, a translation has lost a placeholder (`{country}`, `%1$s`) or a `.mo` file is missing.
 
 ### Front-end code
 

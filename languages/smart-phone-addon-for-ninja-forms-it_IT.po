@@ -1,0 +1,349 @@
+# Copyright (C) 2026 JDI
+# This file is distributed under the GPL-2.0+.
+msgid ""
+msgstr ""
+"Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
+"Last-Translator: \n"
+"Language-Team: Italian\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-10T09:23:39+00:00\n"
+"PO-Revision-Date: 2026-12-10 12:00+0000\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"Language: it_IT\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: smart-phone-addon-for-ninja-forms\n"
+
+#. Plugin Name of the plugin
+#: ninja-forms-spn-addon.php
+msgid "Smart Phone Addon for Ninja Forms"
+msgstr "Smart Phone Addon for Ninja Forms"
+
+#. Plugin URI of the plugin
+#: ninja-forms-spn-addon.php
+msgid "https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms"
+msgstr "https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms"
+
+#. Description of the plugin
+#: ninja-forms-spn-addon.php
+msgid "Smart Phone Addon for Ninja Forms is a plugin to add country flag to the Phone Number field."
+msgstr "Smart Phone Addon for Ninja Forms è un plugin che aggiunge la bandiera del paese al campo del numero di telefono."
+
+#. Author of the plugin
+#: ninja-forms-spn-addon.php
+msgid "JDI"
+msgstr "JDI"
+
+#. Author URI of the plugin
+#: ninja-forms-spn-addon.php
+msgid "https://jdi.company"
+msgstr "https://jdi.company"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:21
+msgid "Move up"
+msgstr "Sposta su"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:22
+msgid "Move down"
+msgstr "Sposta giù"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:23
+msgid "Remove"
+msgstr "Rimuovi"
+
+#. translators: read by a screen reader. 1: name of a country, 2: its place in the list, 3: number of the countries in the list.
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:25
+#, php-format
+msgid "%1$s added, position %2$d of %3$d"
+msgstr "%1$s aggiunto, posizione %2$d di %3$d"
+
+#. translators: read by a screen reader. 1: name of a country, 2: its new place in the list, 3: number of the countries in the list.
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:27
+#, php-format
+msgid "%1$s moved to position %2$d of %3$d"
+msgstr "%1$s spostato alla posizione %2$d di %3$d"
+
+#. translators: read by a screen reader. %1$s: name of a country.
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:29
+#, php-format
+msgid "%1$s removed"
+msgstr "%1$s rimosso"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:36
+msgid "Add a country…"
+msgstr "Aggiungi un paese…"
+
+#: admin/ninja-forms-builder-templates/templates/country-order.html.php:41
+msgid "Add"
+msgstr "Aggiungi"
+
+#: admin/ninja-forms-fields/class-spn-field.php:75
+msgid "Smart Phone"
+msgstr "Smart Phone"
+
+#: admin/ninja-forms-fields/class-spn-field.php:191
+msgid "Invalid number"
+msgstr "Numero non valido"
+
+#: admin/ninja-forms-fields/class-spn-field.php:192
+msgid "The number is too short"
+msgstr "Il numero è troppo corto"
+
+#: admin/ninja-forms-fields/class-spn-field.php:193
+msgid "The number is too long"
+msgstr "Il numero è troppo lungo"
+
+#: admin/ninja-forms-fields/class-spn-field.php:194
+msgid "Invalid country code"
+msgstr "Prefisso internazionale non valido"
+
+#. translators: {country} is replaced with the name of the country: keep it as it is.
+#: admin/ninja-forms-fields/class-spn-field.php:196
+msgid "Numbers of this country are not accepted: {country}"
+msgstr "I numeri di questo paese non sono accettati: {country}"
+
+#: admin/ninja-forms-fields/class-spn-field.php:385
+msgid "Allow IP Lookup"
+msgstr "Consenti ricerca IP"
+
+#: admin/ninja-forms-fields/class-spn-field.php:388
+msgid "Automatically select the user's current country using an IP lookup."
+msgstr "Seleziona automaticamente il paese attuale dell’utente tramite una ricerca IP."
+
+#: admin/ninja-forms-fields/class-spn-field.php:401
+msgid "IP Lookup API Key"
+msgstr "Chiave API della ricerca IP"
+
+#: admin/ninja-forms-fields/class-spn-field.php:404
+msgid "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Increase limit of the IP Lookup</a>"
+msgstr "<a href=\"https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/wiki/Increase-limit-of-the-IP-Lookup\" target=\"_blank\" rel=\"noopener\">Aumentare il limite della ricerca IP</a>"
+
+#: admin/ninja-forms-fields/class-spn-field.php:421
+msgid "Show Selected Dial Code"
+msgstr "Mostra il prefisso selezionato"
+
+#: admin/ninja-forms-fields/class-spn-field.php:424
+msgid "Display the country dial code next to the selected flag. Try this option in the <a href=\"https://intl-tel-input.com/playground\" target=\"_blank\" rel=\"noopener\">playground of intl-tel-input</a> (separateDialCode)."
+msgstr "Mostra il prefisso telefonico del paese accanto alla bandiera selezionata. Puoi provare questa opzione nel <a href=\"https://intl-tel-input.com/playground\" target=\"_blank\" rel=\"noopener\">playground di intl-tel-input</a> (separateDialCode)."
+
+#: admin/ninja-forms-fields/class-spn-field.php:436
+msgid "Default Country"
+msgstr "Paese predefinito"
+
+#: admin/ninja-forms-fields/class-spn-field.php:440
+msgid "Set the initial country selection by specifying its country code."
+msgstr "Imposta il paese selezionato inizialmente indicandone il codice."
+
+#: admin/ninja-forms-fields/class-spn-field.php:454
+msgid "Country Order"
+msgstr "Ordine dei paesi"
+
+#: admin/ninja-forms-fields/class-spn-field.php:458
+msgid "The countries at the top of the list, in this order. The other ones follow alphabetically."
+msgstr "I paesi in cima all’elenco, in quest’ordine. Gli altri seguono in ordine alfabetico."
+
+#: admin/ninja-forms-fields/class-spn-field.php:469
+msgid "All"
+msgstr "Tutti"
+
+#: admin/ninja-forms-fields/class-spn-field.php:473
+msgid "European countries"
+msgstr "Paesi europei"
+
+#: admin/ninja-forms-fields/class-spn-field.php:481
+msgid "Only Countries"
+msgstr "Solo questi paesi"
+
+#: admin/ninja-forms-fields/class-spn-field.php:485
+msgid "In the dropdown, display only the countries you specify. A number with a country code that none of them has is not accepted."
+msgstr "Nel menu a discesa mostra solo i paesi indicati. Un numero con un prefisso internazionale che nessuno di essi ha non viene accettato."
+
+#: admin/ninja-forms-fields/class-spn-field.php:497
+msgid "Allow Dropdown"
+msgstr "Consenti menu a discesa"
+
+#: admin/ninja-forms-fields/class-spn-field.php:500
+msgid "Whether or not to allow the dropdown"
+msgstr "Consentire o meno il menu a discesa"
+
+#: admin/ninja-forms-fields/class-spn-field.php:512
+msgid "National Mode"
+msgstr "Modalità nazionale"
+
+#: admin/ninja-forms-fields/class-spn-field.php:515
+msgid "Allow users to enter national numbers (and not have to think about international dial codes)."
+msgstr "Consente agli utenti di inserire numeri nazionali (senza dover pensare ai prefissi internazionali)."
+
+#: admin/ninja-forms-fields/class-spn-field.php:531
+msgid "Exclude Countries"
+msgstr "Escludi paesi"
+
+#: admin/ninja-forms-fields/class-spn-field.php:535
+msgid "In the dropdown, display all countries except the ones you specify here. A number of an excluded country is not accepted."
+msgstr "Nel menu a discesa mostra tutti i paesi tranne quelli indicati qui. Un numero di un paese escluso non viene accettato."
+
+#: admin/ninja-forms-fields/class-spn-field.php:547
+msgid "Format On Display"
+msgstr "Formatta alla visualizzazione"
+
+#: admin/ninja-forms-fields/class-spn-field.php:550
+msgid "Show a number that is already in the field (a default value) with spaces. Without National Mode only. A number is always formatted as the visitor types it."
+msgstr "Mostra con gli spazi un numero già presente nel campo (un valore predefinito). Solo senza la Modalità nazionale. Un numero viene sempre formattato mentre il visitatore lo digita."
+
+#: admin/ninja-forms-fields/class-spn-field.php:561
+msgid "Practical (default)"
+msgstr "Pratica (predefinita)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:565
+msgid "Precise (updates every month)"
+msgstr "Precisa (aggiornata ogni mese)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:570
+msgid ""
+"- Practical: Check if the current number is valid based on its length<br>\n"
+"            - Precise: Check if the current number is valid using precise matching rules for each country/area code.\n"
+"            Note that these rules change each month for various countries around the world, so you need to be careful to keep the plugin up-to-date else you will start rejecting valid numbers.<br><br>\n"
+"            <a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Click to open example</a>"
+msgstr ""
+"- Pratica: controlla se il numero inserito è valido in base alla sua lunghezza<br>\n"
+"- Precisa: controlla se il numero inserito è valido con regole precise per ogni paese o prefisso di zona.\n"
+"Tieni presente che queste regole cambiano ogni mese in vari paesi del mondo, quindi è necessario mantenere il plugin aggiornato; altrimenti si inizieranno a rifiutare numeri validi.<br><br>\n"
+"<a href=\"https://intl-tel-input.com/examples/vanilla-javascript/validation\" target=\"_blank\" rel=\"noopener\">Clicca per aprire un esempio</a>"
+
+#: admin/ninja-forms-fields/class-spn-field.php:581
+msgid "Validation Type"
+msgstr "Tipo di validazione"
+
+#: admin/ninja-forms-fields/class-spn-field.php:596
+msgid "Strict Mode"
+msgstr "Modalità rigorosa"
+
+#: admin/ninja-forms-fields/class-spn-field.php:599
+msgid "Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has."
+msgstr "Si possono digitare solo cifre e un più all’inizio, e non più cifre del numero più lungo del paese."
+
+#: admin/ninja-forms-fields/class-spn-field.php:611
+msgid "Placeholder"
+msgstr "Segnaposto"
+
+#: admin/ninja-forms-fields/class-spn-field.php:616
+msgid "Example number (default)"
+msgstr "Numero di esempio (predefinito)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:620
+msgid "Custom text"
+msgstr "Testo personalizzato"
+
+#: admin/ninja-forms-fields/class-spn-field.php:624
+msgid "No placeholder"
+msgstr "Nessun segnaposto"
+
+#: admin/ninja-forms-fields/class-spn-field.php:628
+msgid "- Example number: a number of the selected country. The \"Placeholder\" text of the field, when it is filled in, is shown instead.<br>- Custom text: only the \"Placeholder\" text of the field.<br>- No placeholder: the field is empty."
+msgstr "- Numero di esempio: un numero del paese selezionato. Se il testo «Segnaposto» del campo è compilato, viene mostrato quello al suo posto.<br>- Testo personalizzato: solo il testo «Segnaposto» del campo.<br>- Nessun segnaposto: il campo è vuoto."
+
+#: admin/ninja-forms-fields/class-spn-field.php:640
+msgid "Valid Number Types"
+msgstr "Tipi di numero validi"
+
+#: admin/ninja-forms-fields/class-spn-field.php:645
+msgid "Mobile"
+msgstr "Cellulare"
+
+#: admin/ninja-forms-fields/class-spn-field.php:649
+msgid "Fixed line"
+msgstr "Rete fissa"
+
+#: admin/ninja-forms-fields/class-spn-field.php:653
+msgid "Toll free"
+msgstr "Numero verde"
+
+#: admin/ninja-forms-fields/class-spn-field.php:657
+msgid "Premium rate"
+msgstr "Tariffa premium"
+
+#: admin/ninja-forms-fields/class-spn-field.php:661
+msgid "Shared cost"
+msgstr "Costo condiviso"
+
+#: admin/ninja-forms-fields/class-spn-field.php:665
+msgid "VoIP"
+msgstr "VoIP"
+
+#: admin/ninja-forms-fields/class-spn-field.php:669
+msgid "Personal number"
+msgstr "Numero personale"
+
+#: admin/ninja-forms-fields/class-spn-field.php:673
+msgid "Pager"
+msgstr "Cercapersone"
+
+#: admin/ninja-forms-fields/class-spn-field.php:677
+msgid "Universal access number (UAN)"
+msgstr "Numero di accesso universale (UAN)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:681
+msgid "Voicemail"
+msgstr "Segreteria telefonica"
+
+#: admin/ninja-forms-fields/class-spn-field.php:685
+msgid "Which kinds of numbers the validation accepts. Mobile and fixed line by default. With nothing selected a number of any kind is accepted. The kinds are told apart by the \"Precise\" validation: the \"Practical\" one checks only the length, which is often the same for all of them."
+msgstr "Quali tipi di numero accetta la validazione. Per impostazione predefinita, cellulare e rete fissa. Senza alcuna selezione, viene accettato un numero di qualsiasi tipo. I tipi si distinguono solo con la validazione «Precisa»: quella «Pratica» controlla solo la lunghezza, che spesso è la stessa per tutti."
+
+#: admin/ninja-forms-fields/class-spn-field.php:700
+msgid "Number Format"
+msgstr "Formato del numero"
+
+#: admin/ninja-forms-fields/class-spn-field.php:705
+msgid "E.164: +380501234567 (default)"
+msgstr "E.164: +380501234567 (predefinito)"
+
+#: admin/ninja-forms-fields/class-spn-field.php:709
+msgid "International: +380 50 123 4567"
+msgstr "Internazionale: +380 50 123 4567"
+
+#: admin/ninja-forms-fields/class-spn-field.php:713
+msgid "National: 050 123 4567"
+msgstr "Nazionale: 050 123 4567"
+
+#: admin/ninja-forms-fields/class-spn-field.php:717
+msgid "Without the country code, digits only: 0501234567"
+msgstr "Senza il prefisso del paese, solo cifre: 0501234567"
+
+#: admin/ninja-forms-fields/class-spn-field.php:721
+msgid "How the number is submitted and saved. E.164 is the format other systems (CRM, SMS services) expect. In the national format only the numbers of the Default Country are national: a number of another country keeps its country code (+48 512 345 678). For a form that takes numbers of several countries choose E.164 or the international format: every number then looks the same. The digits do not tell the country of the number: they suit a form for one country."
+msgstr "Come il numero viene inviato e salvato. E.164 è il formato che altri sistemi (CRM, servizi SMS) si aspettano. Nel formato nazionale solo i numeri del Paese predefinito sono nazionali: un numero di un altro paese mantiene il suo prefisso (+48 512 345 678). Per un modulo che accetta numeri di più paesi, scegli E.164 o il formato internazionale: così tutti i numeri hanno lo stesso aspetto. Le cifre non indicano il paese del numero: vanno bene per un modulo di un solo paese."
+
+#: admin/ninja-forms-fields/class-spn-field.php:731
+msgid "Error: invalid number"
+msgstr "Errore: numero non valido"
+
+#: admin/ninja-forms-fields/class-spn-field.php:732
+msgid "Error: the number is too short"
+msgstr "Errore: il numero è troppo corto"
+
+#: admin/ninja-forms-fields/class-spn-field.php:733
+msgid "Error: the number is too long"
+msgstr "Errore: il numero è troppo lungo"
+
+#: admin/ninja-forms-fields/class-spn-field.php:734
+msgid "Error: invalid country code"
+msgstr "Errore: prefisso internazionale non valido"
+
+#: admin/ninja-forms-fields/class-spn-field.php:735
+msgid "Error: the country is not accepted"
+msgstr "Errore: il paese non è accettato"
+
+#: admin/ninja-forms-fields/class-spn-field.php:747
+msgid "The text shown under the field for a number of a country the field does not accept (Exclude Countries, Only Countries). {country} is replaced with the name of the country. Leave it empty to use the default text, which is translated to the language of the site."
+msgstr "Il testo mostrato sotto il campo per un numero di un paese che il campo non accetta (Escludi paesi, Solo questi paesi). {country} viene sostituito dal nome del paese. Lascialo vuoto per usare il testo predefinito, che è tradotto nella lingua del sito."
+
+#: admin/ninja-forms-fields/class-spn-field.php:748
+msgid "The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site."
+msgstr "Il testo mostrato sotto il campo. Lascialo vuoto per usare il testo predefinito, che è tradotto nella lingua del sito."
+
+#: includes/class-ninja-forms-spn-addon.php:204
+msgid "Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run \"npm ci && npm run build\" in the plugin folder."
+msgstr "Smart Phone Addon for Ninja Forms: i file di build mancano, quindi il campo telefono funziona come un normale campo di testo. Installa il plugin da WordPress.org o esegui \"npm ci && npm run build\" nella cartella del plugin."
