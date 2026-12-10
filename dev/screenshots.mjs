@@ -73,7 +73,7 @@ async function shootExample (browser, category, index) {
   const page = await context.newPage()
 
   // ipinfo.io is never called for real.
-  await page.route(/^https?:\/\/ipinfo\.io/, route => example.ipCountry
+  await page.route(/^https?:\/\/ipinfo\.io(?:\/|$)/, route => example.ipCountry
     ? route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ country: example.ipCountry }) })
     : route.abort())
 
