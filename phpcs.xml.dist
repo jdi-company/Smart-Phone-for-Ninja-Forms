@@ -29,7 +29,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="ninja-forms-spn-addon"/>
+				<element value="smart-phone-addon-for-ninja-forms"/>
 			</property>
 		</properties>
 	</rule>

@@ -69,7 +69,7 @@ class Ninja_Forms_Spn_Addon {
 	 * @return void
 	 */
 	public function load_textdomain() {
-		load_plugin_textdomain( 'ninja-forms-spn-addon', false, dirname( plugin_basename( $this->file ) ) . '/languages/' );
+		load_plugin_textdomain( 'smart-phone-addon-for-ninja-forms', false, dirname( plugin_basename( $this->file ) ) . '/languages/' );
 	}
 
 	/**
@@ -201,7 +201,7 @@ class Ninja_Forms_Spn_Addon {
 
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
-			esc_html__( 'Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run "npm ci && npm run build" in the plugin folder.', 'ninja-forms-spn-addon' )
+			esc_html__( 'Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run "npm ci && npm run build" in the plugin folder.', 'smart-phone-addon-for-ninja-forms' )
 		);
 	}
 
