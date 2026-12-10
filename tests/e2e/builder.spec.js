@@ -6,6 +6,7 @@
  */
 
 const { test, expect } = require('@playwright/test')
+const { translation } = require('../../dev/po.js')
 const { ALL_COUNTRIES, openPage, phoneField } = require('./helpers.js')
 
 // Both tests edit the same form.
@@ -52,7 +53,7 @@ const REMOVED_SETTINGS = [
  * @param {number} index Which Smart Phone field of the form to open.
  * @returns {Promise<string[]>} Uncaught errors of the builder page.
  */
-async function openBuilder (page, slug = 'spn-builder', index = 0) {
+async function openBuilder (page, slug = 'spn-builder', index = 0, query = '', restrictions = 'Restrictions') {
   const errors = []
 
   await page.goto(`/${slug}/`)
@@ -79,8 +80,8 @@ async function openBuilder (page, slug = 'spn-builder', index = 0) {
 
   page.on('pageerror', error => errors.push(error.message))
 
-  await page.goto(`/wp-admin/admin.php?page=ninja-forms&form_id=${formId}`)
-  await openFieldSettings(page, index)
+  await page.goto(`/wp-admin/admin.php?page=ninja-forms&form_id=${formId}${query}`)
+  await openFieldSettings(page, index, restrictions)
 
   return errors
 }
@@ -115,19 +116,34 @@ async function closeDrawer (page) {
  *
  * @param {import('@playwright/test').Page} page
  * @param {number} index Which Smart Phone field of the form.
+ * @param {string|null} restrictions The name of the group of our settings. Null: the builder is not in English.
  */
-async function openFieldSettings (page, index = 0) {
-  const group = page.locator('#nf-drawer h3', { hasText: 'Restrictions' })
+async function openFieldSettings (page, index = 0, restrictions = 'Restrictions') {
   const setting = page.locator('#nf-drawer #default_country')
 
   await page.locator('.nf-field-wrap.spn').nth(index).click()
   await expect.poll(() => drawerIsOpen(page)).toBe(true)
-  await expect(group).toBeVisible()
 
   // Our settings are in the "Restrictions" group. It is collapsed at first
   // and stays open when the field is opened again.
-  if (!await setting.isVisible()) {
-    await group.click()
+  if (restrictions) {
+    const group = page.locator('#nf-drawer h3', { hasText: restrictions })
+
+    await expect(group).toBeVisible()
+
+    if (!await setting.isVisible()) {
+      await group.click()
+    }
+  } else {
+    // Ninja Forms names the group in the language of the builder: open the
+    // groups one by one until the settings are there.
+    const groups = page.locator('#nf-drawer h3')
+
+    await expect(groups.first()).toBeVisible()
+
+    for (let number = 0; number < await groups.count() && !await setting.isVisible(); number++) {
+      await groups.nth(number).click()
+    }
   }
 
   await expect(setting).toBeVisible()
@@ -484,5 +500,14 @@ test('the list of the forms works with the plugin', async ({ page }) => {
   await expect(page.getByText('SPN: Default field').first()).toBeVisible({ timeout: 15000 })
   // No PHP messages that name a file of the plugin and no script errors.
   await expect(page.locator('body')).not.toContainText(/(Warning|Notice|Fatal error|Deprecated): .*smart-phone-addon-for-ninja-forms/)
+  expect(errors).toEqual([])
+})
+
+test('the settings of the field are in the language of the site', async ({ page }) => {
+  const errors = await openBuilder(page, 'spn-builder', 0, '&spn_site_locale=uk', null)
+
+  await expect(page.locator('#nf-drawer label[for="default_country"]')).toContainText(translation('uk', 'Default Country'))
+  await expect(page.locator('#nf-drawer .spn-country-order label').first()).toContainText(translation('uk', 'Country Order'))
+  await expect(page.locator('#nf-drawer .spn-country-order__confirm')).toHaveText(translation('uk', 'Add'))
   expect(errors).toEqual([])
 })
