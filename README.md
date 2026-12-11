@@ -74,12 +74,59 @@ A form made with an older version keeps working without being saved again: "Pref
 
 ## Compatibility with Ninja Forms addons
 
-| Plugin | Tested version | Works |
-| --- | --- | :---: |
-| Ninja Forms | 3.16.2 | ✅ |
-| Ninja Forms Conditional Logic | 3.1.2 | ✅ |
-| Ninja Forms Multi-Part Forms | 3.0.26 | ✅ |
-| Ninja Forms Layout and Styles | 3.0.29 | ✅ |
+Tested with Ninja Forms 3.16.2 on WordPress 7.2 and PHP 8.3.
+
+The field was checked in what these addons do:
+
+| Addon | Tested version | What was checked |
+| --- | --- | --- |
+| Conditional Logic | 3.1.2 | Showing and hiding the field, conditions of the actions on a filled and on an empty field |
+| Multi-Part Forms | 3.0.26 | The field on any step, validation of a step before the next one, the number kept between the steps |
+| Layout & Styles | 3.0.29 | The field in a column |
+
+These addons were active together with the plugin while its automated tests ran: the forms, the submissions and the form builder work, and neither breaks the other. What each of them does with the submitted number was not checked one by one.
+
+| Addon | Tested version |
+| --- | --- |
+| ActiveCampaign | 3.1.2 |
+| Advanced Datepicker | 3.3.2 |
+| Authorize.net | 3.1.1 |
+| AWeber | 3.1.1 |
+| Campaign Monitor | 3.0.8 |
+| CiviCRM | 3.0.1 |
+| CleverReach | 3.1.6 |
+| ClickSend | 3.0.1 |
+| Constant Contact | 3.0.6 |
+| ConvertKit | 3.0.2 |
+| Elavon Payment Gateway | 3.1.2 |
+| EmailOctopus | 3.0.1 |
+| Emma | 3.0.4 |
+| Excel Export | 3.3.4 |
+| File Uploads | 3.3.24 |
+| Helpscout | 3.0.0 |
+| IntelligenceWP | 3.0.2 |
+| Mailchimp | 3.3.7 |
+| MailPoet | 3.0.0 |
+| OnepageCRM | 3.0.4 |
+| PayPal | 3.0.7 |
+| PayPal Express | 3.1.3 |
+| PDF Form Submissions | 3.2.4 |
+| Pipeline Deals CRM | 3.0.2 |
+| Post Creation | 3.0.10 |
+| Recurly | 3.0.4 |
+| Salesforce CRM | 3.2.0 |
+| Save Progress | 3.0.28 |
+| Sendy | 3.0 |
+| Slack | 3.0.4 |
+| Stripe | 3.2.6 |
+| Table Editor | 3.0.4 |
+| Trello | 3.0.3 |
+| User Analytics | 3.0.1 |
+| Vimeo Uploader | 3.0.2 |
+| Webhooks | 3.0.5 |
+| WebMerge | 3.0.3 |
+| Zapier | 3.1.0 |
+| Zoho CRM | 3.4 |
 
 ## Support
 
