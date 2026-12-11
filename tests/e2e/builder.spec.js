@@ -555,6 +555,17 @@ test('"Default Country" shows its country and is changed by a search', async ({ 
   await expect(byDefault.option('gb')).toHaveAttribute('aria-selected', 'true')
   await expect(byDefault.option('gb')).toBeInViewport()
 
+  // The wheel scrolls the list of the countries, not the settings around it.
+  const dropdown = byDefault.root.locator('.spn-countries__dropdown')
+  const scrolled = () => dropdown.evaluate(element => [element.scrollTop, element.closest('#nf-drawer').scrollTop])
+  const [listBefore, drawerBefore] = await scrolled()
+
+  await dropdown.hover()
+  await page.mouse.wheel(0, -120)
+  await expect.poll(async () => (await scrolled())[0]).toBeLessThan(listBefore)
+  expect((await scrolled())[1]).toBe(drawerBefore)
+  await box.click()
+
   // What is typed replaces the name and is searched for: by the dial code,
   await page.keyboard.type('+380')
   await expect(box).toHaveValue('+380')

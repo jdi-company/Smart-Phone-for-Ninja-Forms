@@ -228,7 +228,8 @@ function close (picker: Picker): void {
  */
 function reveal (dropdown: HTMLElement): void {
   for (let parent = dropdown.parentElement; parent; parent = parent.parentElement) {
-    if (parent.scrollHeight > parent.clientHeight && /auto|scroll/.test(getComputedStyle(parent).overflowY)) {
+    // The drawer of the builder is scrolled by a script: its overflow is hidden.
+    if (parent.scrollHeight > parent.clientHeight && (parent.id === 'nf-drawer' || /auto|scroll/.test(getComputedStyle(parent).overflowY))) {
       const hidden = dropdown.getBoundingClientRect().bottom - parent.getBoundingClientRect().bottom
 
       if (hidden > 0) {
@@ -629,6 +630,11 @@ export function bindPicker (element: ParentNode, choices: readonly CountryOption
       }
     })
   }
+
+  // The settings of the field are scrolled by a script of the builder, which
+  // takes every turn of the wheel for itself: over the list of the found
+  // countries the wheel scrolls the list, as the browser does it.
+  parts.dropdown.addEventListener('wheel', event => { event.stopPropagation() })
 
   // The search box keeps the focus while a found country is clicked.
   parts.dropdown.addEventListener('mousedown', event => { event.preventDefault() })

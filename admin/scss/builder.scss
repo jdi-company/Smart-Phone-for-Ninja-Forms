@@ -120,6 +120,8 @@
         margin-top: 2px;
         max-height: 216px;
         overflow-y: auto;
+        // The end of the list does not scroll what is around it.
+        overscroll-behavior: contain;
         position: absolute;
         top: 100%;
         z-index: 10;
