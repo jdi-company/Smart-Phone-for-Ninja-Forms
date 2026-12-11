@@ -35,6 +35,8 @@ export interface FieldView {
 export interface RadioChannel {
   on(event: string, callback: (...args: never[]) => void): void
   request(name: string, ...args: unknown[]): unknown
+  /** Answer the requests of this name. */
+  reply(name: string, callback: (...args: never[]) => unknown): void
 }
 
 /** Backbone.Radio. */

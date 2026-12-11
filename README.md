@@ -43,7 +43,7 @@ In the **Restrictions** section:
 | **Show Selected Dial Code** | Shows the dial code of the country next to the selected flag |
 | **Default Country** | The country that is selected at first |
 | **Country Order** | The countries at the top of the list, in the order you set with the arrows. The other ones follow alphabetically, as the language of the page orders them |
-| **Only Countries** | The list has only these countries. "European countries" is a ready choice. A number with a country code that none of them has is not accepted |
+| **Only Countries** | The list has only these countries. "European countries" is a ready choice, "All" returns every country. A number with a country code that none of them has is not accepted |
 | **Exclude Countries** | The list has every country except these. A number of an excluded country is not accepted: the visitor sees an error that names the country. Countries that share a country code (`+1`: the US, Canada and others) are told apart by the area code. An area code the plugin does not know yet (a new one) counts as a code of the main country of the country code, the US for `+1`: keep the plugin up to date. The server checks it too, for a number submitted with its country code |
 | **Allow Dropdown** | Without it the country can't be changed: the flag is only a mark of the country |
 | **National Mode** | Visitors type a national number and don't have to think about the dial code |
@@ -52,6 +52,8 @@ In the **Restrictions** section:
 | **Strict Mode** | Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has. On by default |
 | **Placeholder** | An example number of the selected country (default), only the "Placeholder" text of the field, or nothing |
 | **Valid Number Types** | Which kinds of numbers the validation accepts: mobile and fixed line by default; toll free, premium rate, VoIP and others can be added. With nothing selected a number of any kind is accepted. The kinds are told apart by the **Precise** validation: the practical one checks only the length |
+
+**Country Order**, **Only Countries** and **Exclude Countries** are lists of countries. To add a country, type a part of its name, its two-letter code (`ua`) or its dial code (`+380`) in the search box of the setting and press Enter, or click the country in the list of the found ones. Every country of a setting has a button that removes it. A country that makes no sense in a setting is shown with the reason and can't be added: one that **Only Countries** does not have, or an excluded one in **Country Order**. **Default Country** is searched for in the same way: click the country or start typing, and the chosen country replaces the current one.
 
 In the **Advanced** section:
 

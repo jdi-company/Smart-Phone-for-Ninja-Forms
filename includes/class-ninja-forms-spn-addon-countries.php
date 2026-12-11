@@ -476,17 +476,24 @@ class Ninja_Forms_Spn_Addon_Countries {
 	}
 
 	/**
-	 * The countries as the options of a select of the form builder.
+	 * The countries as the options of a setting of the form builder. The
+	 * search of a country setting finds a country by its dial code too, the
+	 * main country of a dial code (priority 0) first.
 	 *
-	 * @return array<int, array{label: string, value: string}>
+	 * @return array<int, array{label: string, value: string, dial: string, priority: int}>
 	 */
 	public static function options() {
+		$data    = self::data();
 		$options = array();
 
 		foreach ( self::NAMES as $code => $name ) {
+			$phone = isset( $data['countries'][ $code ] ) ? $data['countries'][ $code ] : array( '', 0 );
+
 			$options[] = array(
-				'label' => $name,
-				'value' => $code,
+				'label'    => $name,
+				'value'    => $code,
+				'dial'     => $phone[0],
+				'priority' => $phone[1],
 			);
 		}
 

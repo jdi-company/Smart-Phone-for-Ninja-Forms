@@ -21,12 +21,14 @@ export interface CountrySettings {
 
 /**
  * A setting with a list of countries is saved as an array, as a comma
- * separated string or as an empty string.
+ * separated string or as an empty string. The codes are in lower case: a
+ * form made by code or imported can have them in upper case, which the form
+ * on the site reads the same way (Ninja_Forms_Spn_Addon_Countries::to_list()).
  */
 export function toList (value: unknown): string[] {
   const items: unknown[] = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : []
 
-  return items.map(item => String(item).trim()).filter(Boolean)
+  return items.map(item => String(item).trim().toLowerCase()).filter(Boolean)
 }
 
 /**
@@ -78,15 +80,30 @@ export function resolve (settings: CountrySettings): CountrySettings {
   return { only: settings.only, exclude, preferred }
 }
 
-/** Is the option of a setting pointless with the current settings? */
-export const isDisabled = {
-  only: (settings: CountrySettings, code: string): boolean => {
+/** Why a country can't be chosen in a setting with the current settings. */
+export type Blocked = 'unlisted' | 'excluded' | 'covered'
+
+/** Is "Only Countries" without the country, or is the country excluded? */
+function notOffered (settings: CountrySettings, code: string): Blocked | null {
+  if (!isListed(settings.only, code)) {
+    return 'unlisted'
+  }
+
+  return settings.exclude.includes(code) ? 'excluded' : null
+}
+
+/**
+ * Why the choice of a setting is pointless with the current settings, or
+ * null when it is not.
+ */
+export const blocked = {
+  only: (settings: CountrySettings, code: string): Blocked | null => {
     const european: readonly string[] = EUROPEAN_COUNTRIES
 
-    return settings.only.includes(EUROPEAN) && european.includes(code)
+    return settings.only.includes(EUROPEAN) && european.includes(code) ? 'covered' : null
   },
-  exclude: (settings: CountrySettings, code: string): boolean => !isListed(settings.only, code),
-  preferred: (settings: CountrySettings, code: string): boolean => !isListed(settings.only, code) || settings.exclude.includes(code),
+  exclude: (settings: CountrySettings, code: string): Blocked | null => isListed(settings.only, code) ? null : 'unlisted',
+  preferred: notOffered,
   // "Default Country" keeps its value: only new conflicts are prevented.
-  default: (settings: CountrySettings, code: string): boolean => !isListed(settings.only, code) || settings.exclude.includes(code)
+  default: notOffered
 }

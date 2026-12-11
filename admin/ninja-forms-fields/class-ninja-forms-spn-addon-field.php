@@ -426,19 +426,22 @@ class Ninja_Forms_Spn_Addon_Field extends NF_Fields_Phone {
 		);
 
 		/**
-		 * Add select Default Country
+		 * Add Default Country: one country, which is searched for as the
+		 * countries of the lists below are. Its value is saved as the select
+		 * of the versions before 2.0.0 saved it: the code of the country.
 		 *
 		 * @since    1.0.0
 		 */
 		$this->_settings['default_country'] = array(
-			'name'    => 'default_country',
-			'type'    => 'select',
-			'label'   => esc_html__( 'Default Country', 'smart-phone-addon-for-ninja-forms' ),
-			'width'   => 'full',
-			'group'   => 'restrictions',
-			'options' => $country_selection_options,
-			'help'    => esc_html__( 'Set the initial country selection by specifying its country code.', 'smart-phone-addon-for-ninja-forms' ),
-			'value'   => 'gb',
+			'name'       => 'default_country',
+			'type'       => 'spn-countries',
+			'label'      => esc_html__( 'Default Country', 'smart-phone-addon-for-ninja-forms' ),
+			'width'      => 'full',
+			'group'      => 'restrictions',
+			'options'    => $country_selection_options,
+			'spn_single' => true,
+			'help'       => esc_html__( 'Set the initial country selection by specifying its country code.', 'smart-phone-addon-for-ninja-forms' ),
+			'value'      => 'gb',
 		);
 
 		/**
@@ -449,35 +452,40 @@ class Ninja_Forms_Spn_Addon_Field extends NF_Fields_Phone {
 		 * @since    2.0.0
 		 */
 		$this->_settings['country_order'] = array(
-			'name'    => 'country_order',
-			'type'    => 'spn-country-order',
-			'label'   => esc_html__( 'Country Order', 'smart-phone-addon-for-ninja-forms' ),
-			'width'   => 'full',
-			'group'   => 'restrictions',
-			'options' => $country_selection_options,
-			'help'    => esc_html__( 'The countries at the top of the list, in this order. The other ones follow alphabetically.', 'smart-phone-addon-for-ninja-forms' ),
-			'value'   => '',
+			'name'        => 'country_order',
+			'type'        => 'spn-countries',
+			'label'       => esc_html__( 'Country Order', 'smart-phone-addon-for-ninja-forms' ),
+			'width'       => 'full',
+			'group'       => 'restrictions',
+			'options'     => $country_selection_options,
+			// The order is the value: it is saved as a text, not as a list.
+			'spn_ordered' => true,
+			'help'        => esc_html__( 'The countries at the top of the list, in this order. The other ones follow alphabetically.', 'smart-phone-addon-for-ninja-forms' ),
+			'value'       => '',
 		);
 
 		/**
-		 * Add multiple select Only Countries
+		 * Add Only Countries: a list of countries with a search, as Exclude
+		 * Countries and Country Order are. Its value is saved as the multiple
+		 * select of the versions before 2.0.0 saved it: a list of codes.
 		 *
 		 * @since    1.0.0
 		 */
+		// The script of the builder prints the labels as texts, not as HTML.
 		$custom_options = array(
 			array(
-				'label' => esc_html__( 'All', 'smart-phone-addon-for-ninja-forms' ),
+				'label' => __( 'All', 'smart-phone-addon-for-ninja-forms' ),
 				'value' => 'all',
 			),
 			array(
-				'label' => esc_html__( 'European countries', 'smart-phone-addon-for-ninja-forms' ),
+				'label' => __( 'European countries', 'smart-phone-addon-for-ninja-forms' ),
 				'value' => 'european',
 			),
 		);
 
 		$this->_settings['only_countries'] = array(
 			'name'    => 'only_countries',
-			'type'    => 'select-multiple',
+			'type'    => 'spn-countries',
 			'label'   => esc_html__( 'Only Countries', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
@@ -527,7 +535,7 @@ class Ninja_Forms_Spn_Addon_Field extends NF_Fields_Phone {
 		 */
 		$this->_settings['exclude_countries'] = array(
 			'name'    => 'exclude_countries',
-			'type'    => 'select-multiple',
+			'type'    => 'spn-countries',
 			'label'   => esc_html__( 'Exclude Countries', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',
@@ -630,13 +638,14 @@ class Ninja_Forms_Spn_Addon_Field extends NF_Fields_Phone {
 		);
 
 		/**
-		 * Add Valid Number Types
+		 * Add Valid Number Types: a group of checkboxes. Its value is saved
+		 * as a list of the ticked kinds.
 		 *
 		 * @since    2.0.0
 		 */
 		$this->_settings['valid_number_types'] = array(
 			'name'    => 'valid_number_types',
-			'type'    => 'select-multiple',
+			'type'    => 'spn-choices',
 			'label'   => esc_html__( 'Valid Number Types', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',

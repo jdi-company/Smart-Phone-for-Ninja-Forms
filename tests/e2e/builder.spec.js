@@ -104,7 +104,7 @@ async function closeDrawer (page) {
  * @param {string|null} restrictions The name of the group of our settings. Null: the builder is not in English.
  */
 async function openFieldSettings (page, index = 0, restrictions = 'Restrictions') {
-  const setting = page.locator('#nf-drawer #default_country')
+  const setting = page.locator('#nf-drawer #default_country-search')
 
   await page.locator('.nf-field-wrap.spn').nth(index).click()
   await expect.poll(() => drawerIsOpen(page)).toBe(true)
@@ -145,30 +145,93 @@ async function openAdvanced (page) {
   await expect(setting).toBeVisible()
 }
 
-/** The "Country Order" setting in the drawer. */
-const order = {
-  /** The countries of the setting, in their order. */
-  codes: async page => (await page.locator('#nf-drawer #country_order').inputValue()).split(',').filter(Boolean),
-  /** The countries as the list shows them. */
-  shown: page => page.locator('#nf-drawer .spn-country-order__item').evaluateAll(items => items.map(item => item.dataset.code)),
-  add: async (page, code) => {
-    await page.locator('#nf-drawer #country_order-add').selectOption(code)
-    await page.locator('#nf-drawer .spn-country-order__confirm').click()
-  },
-  press: (page, code, action) => page.locator(`#nf-drawer .spn-country-order__item[data-code="${code}"] button[data-action="${action}"]`).click(),
-  canAdd: (page, code) => page.locator(`#nf-drawer #country_order-add option[value="${code}"]`).evaluate(option => !option.disabled),
-  /** Replace the countries of the setting. */
-  async set (page, codes) {
-    for (const code of await order.codes(page)) {
-      await order.press(page, code, 'remove')
-    }
+/**
+ * Click what can be at the bottom of the drawer. The "Full screen" link of
+ * the builder lies over that corner, and a click that was stopped by it is
+ * tried again with the page scrolled sideways, which uncovers the menu of
+ * the builder. So the element is put in the middle of the drawer first.
+ *
+ * @param {import('@playwright/test').Locator} locator
+ */
+async function clickInDrawer (locator) {
+  await locator.evaluate(element => element.scrollIntoView({ block: 'center', inline: 'nearest' }))
+  await locator.click()
+}
 
-    for (const code of codes) {
-      await order.add(page, code)
-    }
+/**
+ * A setting with a list of countries in the drawer: "Only Countries",
+ * "Exclude Countries" or "Country Order".
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} name Key of the setting.
+ */
+function countries (page, name) {
+  const root = page.locator(`#nf-drawer .spn-countries:has(#${name})`)
+  const search = root.locator('.spn-countries__input')
+  /** A found choice in the list under the search box. */
+  const option = code => root.locator(`[role="option"][data-code="${code}"]`)
+  const button = (code, action) => root.locator(`.spn-countries__item[data-code="${code}"] button[data-action="${action}"]`)
 
-    await expect.poll(() => order.codes(page)).toEqual(codes)
+  const setting = {
+    root,
+    search,
+    option,
+    button,
+    /** The "Add" button next to the search box. */
+    confirm: root.locator('.spn-countries__add'),
+    /** The found choices, as the list under the search box shows them. */
+    found: () => root.locator('[role="option"]').evaluateAll(options => options.map(element => element.dataset.code)),
+    /** The countries of the setting, in their order. */
+    codes: async () => (await root.locator(`#${name}`).inputValue()).split(',').filter(Boolean),
+    /** The countries as the list shows them. */
+    shown: () => root.locator('.spn-countries__item').evaluateAll(items => items.map(item => item.dataset.code)),
+    /** Find a choice by its code and add it with a click. */
+    async add (code) {
+      await search.evaluate(element => element.scrollIntoView({ block: 'center', inline: 'nearest' }))
+      await search.fill(code)
+      await option(code).click()
+      await expect(option(code)).toHaveCount(0)
+    },
+    press: (code, action) => clickInDrawer(button(code, action)),
+    /** Why a choice can't be added: the text next to it. Null when it can be. */
+    async blocked (code) {
+      await search.fill(code)
+      await expect(option(code)).toBeVisible()
+
+      const reason = await option(code).getAttribute('aria-disabled') === 'true' ? await option(code).locator('.spn-countries__reason').textContent() : null
+
+      await search.fill('')
+      await search.press('Escape')
+      await expect(option(code)).toHaveCount(0)
+
+      return reason
+    },
+    canAdd: async code => await setting.blocked(code) === null,
+    /** Replace the countries of the setting. */
+    async set (codes) {
+      for (const code of await setting.shown()) {
+        // "All" of "Only Countries" has no button: a country replaces it.
+        if (await button(code, 'remove').count()) {
+          await setting.press(code, 'remove')
+        }
+      }
+
+      for (const code of codes) {
+        if (!(await setting.codes()).includes(code)) {
+          await setting.add(code)
+        }
+      }
+
+      await expect.poll(() => setting.codes()).toEqual(codes)
+    }
   }
+
+  return setting
+}
+
+/** What the field that is open in the drawer has in a setting. */
+function saved (page, name, index = 0) {
+  return page.evaluate(([name, index]) => window.Backbone.Radio.channel('fields').request('get:collection').where({ type: 'spn' })[index].get(name), [name, index])
 }
 
 /** Save the form that is open in the builder. */
@@ -192,7 +255,13 @@ test('the field settings are in the builder', async ({ page }) => {
 
   // The builder offers the countries the phone library knows: the list is
   // kept in PHP and has to follow the library.
-  const offered = await page.locator('#nf-drawer #default_country option').evaluateAll(options => options.map(option => option.value))
+  const byDefault = countries(page, 'default_country')
+
+  await byDefault.search.click()
+
+  const offered = await byDefault.found()
+
+  await byDefault.search.press('Escape')
 
   expect([...offered].sort()).toEqual([...ALL_COUNTRIES].sort())
 
@@ -231,89 +300,327 @@ test('the builder script is loaded only in the builder', async ({ page }) => {
   }
 })
 
-/** Values of the selected options of a select. */
-function selectedIn (select) {
-  return select.evaluate(element => [...element.selectedOptions].map(option => option.value))
-}
+/**
+ * A setting with a group of checkboxes in the open drawer ("Valid Number Types").
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} name Name of the setting.
+ */
+function choices (page, name) {
+  const boxes = page.locator(`#nf-drawer #${name} input[type="checkbox"]`)
 
-/** Is the option of a select disabled? */
-function isDisabled (select, value) {
-  return select.locator(`option[value="${value}"]`).evaluate(option => option.disabled)
+  return {
+    /** The values of the ticked checkboxes. */
+    ticked: () => boxes.evaluateAll(inputs => inputs.filter(input => input.checked).map(input => input.value)),
+
+    /** Tick exactly these, by clicking: as a user does. */
+    async set (values) {
+      for (const box of await boxes.all()) {
+        await box.setChecked(values.includes(await box.getAttribute('value')))
+      }
+    }
+  }
 }
 
 test('the country settings keep each other consistent', async ({ page }) => {
   const errors = await openBuilder(page)
-  const only = page.locator('#nf-drawer #only_countries')
-  const exclude = page.locator('#nf-drawer #exclude_countries')
-  const byDefault = page.locator('#nf-drawer #default_country')
+  const only = countries(page, 'only_countries')
+  const exclude = countries(page, 'exclude_countries')
+  const order = countries(page, 'country_order')
+  const byDefault = countries(page, 'default_country')
 
   // Start from a known state: the form keeps what the previous run has saved.
-  await only.selectOption(['all'])
-  await exclude.selectOption([])
-  await order.set(page, [])
+  await only.set(['all'])
+  await exclude.set([])
+  await order.set([])
 
-  // "All" is only "All": Albania ("al") is not selected with it.
-  expect(await selectedIn(only)).toEqual(['all'])
-  expect(await isDisabled(exclude, 'pl')).toBe(false)
+  // "All" is only "All": it stays until a country replaces it.
+  expect(await only.shown()).toEqual(['all'])
+  await expect(only.button('all', 'remove')).toHaveCount(0)
+  expect(await exclude.canAdd('pl')).toBe(true)
 
-  // A country selected next to "All" replaces it, and "All" replaces the countries.
-  await only.selectOption(['all', 'ua'])
-  await expect.poll(() => selectedIn(only)).toEqual(['ua'])
-  await only.selectOption(['all', 'ua'])
-  await expect.poll(() => selectedIn(only)).toEqual(['all'])
+  // A country added to "All" replaces it, and "All" replaces the countries.
+  await only.add('ua')
+  await expect.poll(() => only.shown()).toEqual(['ua'])
+  expect(await saved(page, 'only_countries')).toEqual(['ua'])
+  await only.add('all')
+  await expect.poll(() => only.shown()).toEqual(['all'])
+  expect(await saved(page, 'only_countries')).toEqual(['all'])
 
-  // Nothing selected is "All" too.
-  await only.selectOption(['ua'])
-  await only.selectOption([])
-  await expect.poll(() => selectedIn(only)).toEqual(['all'])
+  // Nothing chosen is "All" too.
+  await only.add('ua')
+  await only.press('ua', 'remove')
+  await expect.poll(() => only.shown()).toEqual(['all'])
 
   // Only the listed countries can be excluded, preferred or set as the default one.
-  await only.selectOption(['de', 'ua', 'pl'])
+  await only.set(['de', 'ua', 'pl'])
 
-  for (const select of [exclude, byDefault]) {
-    await expect.poll(() => isDisabled(select, 'us')).toBe(true)
-    expect(await isDisabled(select, 'ua')).toBe(false)
+  for (const setting of [exclude, order]) {
+    expect(await setting.blocked('us')).toBe('Not in “Only Countries”')
+    expect(await setting.canAdd('ua')).toBe(true)
   }
 
-  await expect.poll(() => order.canAdd(page, 'us')).toBe(false)
-  expect(await order.canAdd(page, 'ua')).toBe(true)
+  expect(await byDefault.blocked('us')).toBe('Not in “Only Countries”')
+  expect(await byDefault.canAdd('ua')).toBe(true)
 
   // An excluded country can't be in the order or the default one.
-  await order.set(page, ['de', 'ua'])
-  await exclude.selectOption(['de'])
-  await expect.poll(() => order.codes(page)).toEqual(['ua'])
-  expect(await order.shown(page)).toEqual(['ua'])
-  expect(await order.canAdd(page, 'de')).toBe(false)
-  expect(await isDisabled(byDefault, 'de')).toBe(true)
-  expect(await order.canAdd(page, 'pl')).toBe(true)
-  // A country that is in the order already can't be added again.
-  expect(await order.canAdd(page, 'ua')).toBe(false)
+  await order.set(['de', 'ua'])
+  await exclude.add('de')
+  await expect.poll(() => order.codes()).toEqual(['ua'])
+  expect(await order.shown()).toEqual(['ua'])
+  expect(await order.blocked('de')).toBe('Already in “Exclude Countries”')
+  expect(await byDefault.blocked('de')).toBe('Already in “Exclude Countries”')
+  expect(await order.canAdd('pl')).toBe(true)
+  // A country that is in a setting already can't be added again.
+  expect(await order.blocked('ua')).toBe('Already added')
+  expect(await exclude.blocked('de')).toBe('Already added')
 
   // A narrower list removes the choices that are not in it any more.
-  await only.selectOption(['pl'])
-  await expect.poll(() => selectedIn(exclude)).toEqual([])
-  expect(await order.codes(page)).toEqual([])
+  await only.press('de', 'remove')
+  await expect.poll(() => exclude.codes()).toEqual([])
+  await only.press('ua', 'remove')
+  await expect.poll(() => order.codes()).toEqual([])
+  expect(await only.shown()).toEqual(['pl'])
 
   // "European countries" covers the European countries one by one.
-  await only.selectOption(['european', 'fr', 'us'])
-  await expect.poll(() => selectedIn(only)).toEqual(['european', 'us'])
-  expect(await isDisabled(only, 'fr')).toBe(true)
-  expect(await isDisabled(only, 'us')).toBe(false)
-  expect(await isDisabled(exclude, 'fr')).toBe(false)
-  expect(await isDisabled(exclude, 'us')).toBe(false)
-  expect(await isDisabled(exclude, 'ca')).toBe(true)
+  await only.set(['fr', 'us'])
+  await only.add('european')
+  await expect.poll(() => only.shown()).toEqual(['us', 'european'])
+  expect(await only.blocked('fr')).toBe('Already in “European countries”')
+  expect(await only.canAdd('ca')).toBe(true)
+  expect(await exclude.canAdd('fr')).toBe(true)
+  expect(await exclude.canAdd('us')).toBe(true)
+  expect(await exclude.canAdd('ca')).toBe(false)
 
   // The settings are shown the same way when the field is opened again.
-  await exclude.selectOption(['fr'])
+  await exclude.add('fr')
   await closeDrawer(page)
-  await expect(only).toBeHidden()
+  await expect(only.root).toBeHidden()
   await openFieldSettings(page)
 
-  expect(await selectedIn(only)).toEqual(['european', 'us'])
-  expect(await selectedIn(exclude)).toEqual(['fr'])
-  expect(await order.canAdd(page, 'fr')).toBe(false)
-  expect(await order.canAdd(page, 'ca')).toBe(false)
-  expect(await order.canAdd(page, 'it')).toBe(true)
+  expect(await only.shown()).toEqual(['us', 'european'])
+  expect(await exclude.shown()).toEqual(['fr'])
+  expect(await order.canAdd('fr')).toBe(false)
+  expect(await order.canAdd('ca')).toBe(false)
+  expect(await order.canAdd('it')).toBe(true)
+
+  expect(errors).toEqual([])
+})
+
+test('a country is found by its name, its code or its dial code and added from the keyboard', async ({ page }) => {
+  const errors = await openBuilder(page)
+  const only = countries(page, 'only_countries')
+  const exclude = countries(page, 'exclude_countries')
+  const spoken = page.locator('#a11y-speak-polite')
+
+  await only.set(['all'])
+  await exclude.set([])
+
+  // The search box is the one the label of the setting names.
+  await expect(page.getByRole('combobox', { name: /^Exclude Countries/ })).toHaveId('exclude_countries-search')
+  await expect(page.getByRole('listbox', { name: /^Exclude Countries/ })).toHaveCount(0)
+  await expect(exclude.search).toHaveAttribute('aria-expanded', 'false')
+  await expect(exclude.confirm).toBeDisabled()
+
+  // A part of the name, in any case and without the accents; the name in
+  // the language of the country too.
+  await exclude.search.pressSequentially('UKR')
+  expect(await exclude.found()).toEqual(['ua'])
+  await expect(exclude.search).toHaveAttribute('aria-expanded', 'true')
+  await expect(exclude.option('ua')).toContainText('+380')
+  await expect(spoken).toContainText('Countries found: 1')
+  await exclude.search.fill('osterreich')
+  expect(await exclude.found()).toEqual(['at'])
+  await exclude.search.fill('укра')
+  expect(await exclude.found()).toEqual(['ua'])
+  // A word in the middle of the name.
+  await exclude.search.fill('kingdom')
+  expect(await exclude.found()).toEqual(['gb'])
+
+  // The two-letter code comes before the names that start with it.
+  await exclude.search.fill('de')
+  expect((await exclude.found()).slice(0, 2)).toEqual(['de', 'dk'])
+
+  // The dial code, with the plus or without it: the main country of the code first.
+  await exclude.search.fill('+44')
+  expect(await exclude.found()).toEqual(['gb', 'gg', 'im', 'je'])
+  await exclude.search.fill('380')
+  expect(await exclude.found()).toEqual(['ua'])
+
+  // Nothing found is said, not shown as an empty list.
+  await exclude.search.fill('qqq')
+  await expect(exclude.root.locator('.spn-countries__empty')).toBeVisible()
+  await expect(exclude.root.locator('.spn-countries__empty')).toHaveText('No countries found')
+  await expect(exclude.search).toHaveAttribute('aria-expanded', 'false')
+  await expect(exclude.confirm).toBeDisabled()
+  await expect(spoken).toContainText('No countries found')
+
+  // Escape closes the list of the found countries, not the settings of the field.
+  await exclude.search.fill('pol')
+  await expect(exclude.option('pl')).toBeVisible()
+  await exclude.search.press('Escape')
+  await expect(exclude.option('pl')).toHaveCount(0)
+  expect(await drawerIsOpen(page)).toBe(true)
+  await expect(exclude.search).toHaveValue('pol')
+
+  // The arrows open the list again and walk through it; Enter adds the highlighted country.
+  await exclude.search.press('ArrowDown')
+  await expect(exclude.option('pl')).toHaveAttribute('aria-selected', 'true')
+  await expect(exclude.search).toHaveAttribute('aria-activedescendant', await exclude.option('pl').getAttribute('id'))
+  await exclude.search.press('ArrowDown')
+  await expect(exclude.option('pf')).toHaveAttribute('aria-selected', 'true')
+  await exclude.search.press('ArrowUp')
+  await expect(exclude.option('pl')).toHaveAttribute('aria-selected', 'true')
+  await exclude.search.press('Enter')
+  await expect.poll(() => exclude.shown()).toEqual(['pl'])
+  await expect(spoken).toContainText(/Poland.* added/)
+  // The next country is typed at once.
+  await expect(exclude.search).toBeFocused()
+  await expect(exclude.search).toHaveValue('')
+  await expect(exclude.option('pl')).toHaveCount(0)
+
+  // The "Add" button adds the highlighted country too, with the keyboard as well.
+  await exclude.search.pressSequentially('germ')
+  await expect(exclude.confirm).toBeEnabled()
+  await exclude.search.press('Tab')
+  await expect(exclude.confirm).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => exclude.shown()).toEqual(['pl', 'de'])
+
+  // A click on the button adds the country too, and the next one is typed at once.
+  await exclude.search.pressSequentially('ital')
+  await exclude.confirm.click()
+  await expect.poll(() => exclude.shown()).toEqual(['pl', 'de', 'it'])
+  await expect(exclude.search).toBeFocused()
+  await exclude.press('it', 'remove')
+
+  // Enter that accepts the text of an input method (Japanese, Chinese,
+  // Korean) is not for the list.
+  await exclude.search.fill('fran')
+  await exclude.search.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  expect(await exclude.codes()).toEqual(['pl', 'de'])
+  await expect(exclude.option('fr')).toBeVisible()
+
+  // A country that is added already is found, but it can't be added again.
+  await exclude.search.fill('poland')
+  await expect(exclude.option('pl')).toHaveAttribute('aria-disabled', 'true')
+  await expect(exclude.confirm).toBeDisabled()
+  await exclude.search.press('Enter')
+  expect(await exclude.codes()).toEqual(['pl', 'de'])
+  await exclude.search.fill('')
+  await exclude.search.press('Escape')
+
+  // The list goes away when the search is left.
+  await exclude.search.fill('fr')
+  await expect(exclude.option('fr')).toBeVisible()
+  await countries(page, 'default_country').search.focus()
+  await expect(exclude.option('fr')).toHaveCount(0)
+
+  // Every chosen country has its own button to remove it; the keyboard
+  // stays in the list.
+  await expect(exclude.button('pl', 'remove')).toHaveAccessibleName(/^Remove: Poland/)
+  await exclude.press('pl', 'remove')
+  await expect.poll(() => exclude.shown()).toEqual(['de'])
+  await expect(spoken).toContainText(/Poland.* removed/)
+  await expect(exclude.button('de', 'remove')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => exclude.shown()).toEqual([])
+  await expect(exclude.search).toBeFocused()
+
+  // Only "Country Order" has the buttons that move a country.
+  await expect(exclude.root.locator('button[data-action="up"]')).toHaveCount(0)
+
+  expect(errors).toEqual([])
+})
+
+test('"Default Country" shows its country and is changed by a search', async ({ page }) => {
+  const errors = await openBuilder(page)
+  const only = countries(page, 'only_countries')
+  const byDefault = countries(page, 'default_country')
+  const box = byDefault.search
+
+  await only.set(['all'])
+  await countries(page, 'exclude_countries').set([])
+  await byDefault.add('gb')
+
+  // One country and nothing to add or to remove: the box names it.
+  await expect(page.getByRole('combobox', { name: /^Default Country/ })).toHaveId('default_country-search')
+  await expect(box).toHaveValue(/^United Kingdom/)
+  await expect(byDefault.confirm).toHaveCount(0)
+  await expect(byDefault.root.locator('.spn-countries__item')).toHaveCount(0)
+
+  // A click offers every country, with the current one highlighted.
+  await box.click()
+  expect((await byDefault.found()).length).toBe(ALL_COUNTRIES.length)
+  await expect(byDefault.option('gb')).toHaveAttribute('aria-selected', 'true')
+  await expect(byDefault.option('gb')).toBeInViewport()
+
+  // The wheel scrolls the list of the countries, not the settings around it.
+  const dropdown = byDefault.root.locator('.spn-countries__dropdown')
+  const scrolled = () => dropdown.evaluate(element => [element.scrollTop, element.closest('#nf-drawer').scrollTop])
+  const [listBefore, drawerBefore] = await scrolled()
+
+  await dropdown.hover()
+  await page.mouse.wheel(0, -120)
+  await expect.poll(async () => (await scrolled())[0]).toBeLessThan(listBefore)
+  expect((await scrolled())[1]).toBe(drawerBefore)
+  await box.click()
+
+  // What is typed replaces the name and is searched for: by the dial code,
+  await page.keyboard.type('+380')
+  await expect(box).toHaveValue('+380')
+  expect(await byDefault.found()).toEqual(['ua'])
+  // and Escape brings the country back without closing the settings.
+  await page.keyboard.press('Escape')
+  await expect(box).toHaveValue(/^United Kingdom/)
+  expect(await drawerIsOpen(page)).toBe(true)
+  expect(await saved(page, 'default_country')).toBe('gb')
+
+  // by a part of the name, chosen with Enter.
+  await page.keyboard.type('ukr')
+  await expect(byDefault.option('ua')).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Enter')
+  await expect(box).toHaveValue(/^Ukraine/)
+  await expect(box).toBeFocused()
+  await expect(page.locator('#a11y-speak-polite')).toContainText(/^Ukraine/)
+  await expect(byDefault.option('ua')).toHaveCount(0)
+  // The code of the country is saved, as the select this setting was before saved it.
+  expect(await saved(page, 'default_country')).toBe('ua')
+  expect(await byDefault.codes()).toEqual(['ua'])
+
+  // A text that was typed and left is not a choice.
+  await box.fill('zzz')
+  await expect(byDefault.root.locator('.spn-countries__empty')).toBeVisible()
+  await box.press('Enter')
+  await only.search.focus()
+  await expect(box).toHaveValue(/^Ukraine/)
+  await box.fill('')
+  await only.search.focus()
+  await expect(box).toHaveValue(/^Ukraine/)
+  expect(await saved(page, 'default_country')).toBe('ua')
+
+  // The country is the same when the field is opened again, and after undo.
+  await closeDrawer(page)
+  await openFieldSettings(page)
+  await expect(box).toHaveValue(/^Ukraine/)
+
+  // A country the field does not offer can't become the default one; the
+  // current one stays as it is.
+  await only.set(['pl', 'de'])
+  await expect(box).toHaveValue(/^Ukraine/)
+  expect(await byDefault.blocked('fr')).toBe('Not in “Only Countries”')
+  await box.fill('fr')
+  await box.press('Enter')
+  expect(await saved(page, 'default_country')).toBe('ua')
+  await box.press('Escape')
+  await byDefault.add('pl')
+  await expect(box).toHaveValue(/^Poland/)
+
+  // Leave the form as the other tests expect it.
+  await only.set(['all'])
+  await publish(page)
+  await openPage(page, 'spn-builder')
+  await expect.poll(() => phoneField(page).country()).toBe('pl')
 
   expect(errors).toEqual([])
 })
@@ -321,17 +628,20 @@ test('the country settings keep each other consistent', async ({ page }) => {
 test('settings saved in the builder work on the front end', async ({ page }) => {
   await openBuilder(page)
 
-  const select = page.locator('#nf-drawer #default_country')
+  const byDefault = countries(page, 'default_country')
+  const only = countries(page, 'only_countries')
+  const exclude = countries(page, 'exclude_countries')
   // Always change something: the form keeps what the previous run has saved.
-  const country = await select.inputValue() === 'ua' ? 'pl' : 'ua'
+  const country = (await byDefault.codes())[0] === 'ua' ? 'pl' : 'ua'
 
-  await page.locator('#nf-drawer #exclude_countries').selectOption([])
+  await exclude.set([])
   // The number typed below is a mobile one: another test changes the kinds.
-  await page.locator('#nf-drawer #valid_number_types').selectOption(['mobile', 'fixed_line'])
-  await page.locator('#nf-drawer #only_countries').selectOption([country, 'de', 'fr'])
-  await select.selectOption(country)
-  await order.set(page, ['de'])
-  await page.locator('#nf-drawer #exclude_countries').selectOption(['fr'])
+  await choices(page, 'valid_number_types').set(['mobile', 'fixed_line'])
+  await only.set([country, 'de', 'fr'])
+  await byDefault.add(country)
+  expect(await saved(page, 'default_country')).toBe(country)
+  await countries(page, 'country_order').set(['de'])
+  await exclude.set(['fr'])
 
   await publish(page)
 
@@ -340,41 +650,53 @@ test('settings saved in the builder work on the front end', async ({ page }) => 
 
   await expect.poll(() => field.country()).toBe(country)
   expect(await field.countries()).toEqual(['de', country])
+
   expect(problems).toEqual([])
+
+  // The values are saved as before the settings got their search: "Only
+  // Countries" and "Exclude Countries" as lists, the order as a text.
+  await openBuilder(page)
+  expect(await saved(page, 'only_countries')).toEqual([country, 'de', 'fr'])
+  expect(await saved(page, 'exclude_countries')).toEqual(['fr'])
+  expect(await saved(page, 'country_order')).toBe('de')
 })
 
 test('"Country Order" is put in order in the builder and kept on the front end', async ({ page }) => {
   const errors = await openBuilder(page)
+  const order = countries(page, 'country_order')
 
-  await page.locator('#nf-drawer #only_countries').selectOption(['all'])
-  await page.locator('#nf-drawer #exclude_countries').selectOption([])
-  await order.set(page, ['ua', 'pl', 'de'])
-  expect(await order.shown(page)).toEqual(['ua', 'pl', 'de'])
+  await countries(page, 'only_countries').set(['all'])
+  await countries(page, 'exclude_countries').set([])
+  await order.set(['ua', 'pl', 'de'])
+  expect(await order.shown()).toEqual(['ua', 'pl', 'de'])
 
   // The first country can't go up, the last one can't go down.
-  await expect(page.locator('#nf-drawer .spn-country-order__item[data-code="ua"] button[data-action="up"]')).toBeDisabled()
-  await expect(page.locator('#nf-drawer .spn-country-order__item[data-code="de"] button[data-action="down"]')).toBeDisabled()
+  await expect(order.button('ua', 'up')).toBeDisabled()
+  await expect(order.button('de', 'down')).toBeDisabled()
 
   // A screen reader is told what has changed: the list itself is rendered again.
   const spoken = page.locator('#a11y-speak-polite')
 
-  await order.press(page, 'de', 'up')
-  await expect.poll(() => order.codes(page)).toEqual(['ua', 'de', 'pl'])
+  await order.press('de', 'up')
+  await expect.poll(() => order.codes()).toEqual(['ua', 'de', 'pl'])
   await expect(spoken).toContainText(/Germany.* moved to position 2 of 3/)
-  await order.press(page, 'ua', 'down')
-  await expect.poll(() => order.codes(page)).toEqual(['de', 'ua', 'pl'])
+  // The keyboard stays on the button that was pressed.
+  await expect(order.button('de', 'up')).toBeFocused()
+  await order.press('ua', 'down')
+  await expect.poll(() => order.codes()).toEqual(['de', 'ua', 'pl'])
   await expect(spoken).toContainText(/Ukraine.* moved to position 2 of 3/)
-  await order.press(page, 'ua', 'remove')
-  await expect.poll(() => order.codes(page)).toEqual(['de', 'pl'])
+  await order.press('ua', 'remove')
+  await expect.poll(() => order.codes()).toEqual(['de', 'pl'])
   await expect(spoken).toContainText(/Ukraine.* removed/)
-  await order.add(page, 'fr')
-  await expect.poll(() => order.shown(page)).toEqual(['de', 'pl', 'fr'])
+  await order.add('fr')
+  await expect.poll(() => order.shown()).toEqual(['de', 'pl', 'fr'])
   await expect(spoken).toContainText(/France.* added, position 3 of 3/)
+  expect(await saved(page, 'country_order')).toBe('de,pl,fr')
 
   // The order is the same when the field is opened again.
   await closeDrawer(page)
   await openFieldSettings(page)
-  expect(await order.shown(page)).toEqual(['de', 'pl', 'fr'])
+  expect(await order.shown()).toEqual(['de', 'pl', 'fr'])
 
   await publish(page)
   await openPage(page, 'spn-builder')
@@ -384,27 +706,38 @@ test('"Country Order" is put in order in the builder and kept on the front end',
 
 test('"Valid Number Types" with nothing selected stays empty: a number of any kind', async ({ page }) => {
   const errors = await openBuilder(page)
-  const types = page.locator('#nf-drawer #valid_number_types')
-  const selected = () => types.evaluate(select => [...select.selectedOptions].map(option => option.value))
+  const types = choices(page, 'valid_number_types')
 
-  await types.selectOption(['toll_free'])
+  // A group with a name, under which the checkboxes are: not a list to Ctrl-click in.
+  await expect(page.getByRole('group', { name: 'Valid Number Types' })).toBeVisible()
+  const tollFree = page.getByRole('checkbox', { name: 'Toll free' })
+
+  await tollFree.focus()
+  await page.keyboard.press('Space')
+  expect(await types.ticked()).toContain('toll_free')
+  // The keyboard stays where it was: the next kind is one Tab away.
+  await expect(tollFree).toBeFocused()
+
+  await types.set(['toll_free'])
   await publish(page)
   await openPage(page, 'spn-builder')
   await expect(phoneField(page).input).toHaveAttribute('data-number-types', 'toll_free')
 
   await openBuilder(page)
-  expect(await selected()).toEqual(['toll_free'])
-  await types.selectOption([])
+  expect(await types.ticked()).toEqual(['toll_free'])
+  // A list is saved, as the multiple select this setting was before saved it.
+  expect(await saved(page, 'valid_number_types')).toEqual(['toll_free'])
+  await types.set([])
   await publish(page)
   await openPage(page, 'spn-builder')
   // Not the default kinds again.
   await expect(phoneField(page).input).toHaveAttribute('data-number-types', '')
 
   await openBuilder(page)
-  expect(await selected()).toEqual([])
+  expect(await types.ticked()).toEqual([])
 
   // Leave the form as the other tests expect it.
-  await types.selectOption(['mobile', 'fixed_line'])
+  await types.set(['mobile', 'fixed_line'])
   await publish(page)
 
   expect(errors).toEqual([])
@@ -414,10 +747,10 @@ test('the settings of a field saved by 1.4.0 are moved to the new ones', async (
   // "Preferred Countries" of the first field of the form.
   const errors = await openBuilder(page, 'spn-legacy', 0)
 
-  expect(await order.shown(page)).toEqual(['pl', 'de'])
+  expect(await countries(page, 'country_order').shown()).toEqual(['pl', 'de'])
   await expect(page.locator('#nf-drawer #strict_mode')).toBeChecked()
   await expect(page.locator('#nf-drawer #placeholder_type')).toHaveValue('example')
-  expect(await selectedIn(page.locator('#nf-drawer #valid_number_types'))).toEqual(['mobile', 'fixed_line'])
+  expect(await choices(page, 'valid_number_types').ticked()).toEqual(['mobile', 'fixed_line'])
   await openAdvanced(page)
   await expect(page.locator('#nf-drawer #number_format')).toHaveValue('e164')
 
@@ -466,7 +799,7 @@ test('a form saved by 1.4.0 is published with its settings moved to the new ones
 
   // The builder shows the saved form the same way.
   await openBuilder(page, 'spn-legacy-builder', 0)
-  expect(await order.shown(page)).toEqual(['pl', 'de'])
+  expect(await countries(page, 'country_order').shown()).toEqual(['pl', 'de'])
   await closeDrawer(page)
   await openFieldSettings(page, 1)
   await openAdvanced(page)
@@ -491,9 +824,19 @@ test('the list of the forms works with the plugin', async ({ page }) => {
 test('the settings of the field are in the language of the site', async ({ page }) => {
   const errors = await openBuilder(page, 'spn-builder', 0, '&spn_site_locale=uk', null)
 
-  await expect(page.locator('#nf-drawer label[for="default_country"]')).toContainText(translation('uk', 'Default Country'))
-  await expect(page.locator('#nf-drawer .spn-country-order label').first()).toContainText(translation('uk', 'Country Order'))
-  await expect(page.locator('#nf-drawer .spn-country-order__confirm')).toHaveText(translation('uk', 'Add'))
+  await expect(page.locator('#nf-drawer label[for="default_country-search"]')).toContainText(translation('uk', 'Default Country'))
+  const order = countries(page, 'country_order')
+
+  await expect(order.root.locator('label')).toContainText(translation('uk', 'Country Order'))
+  await expect(order.confirm).toHaveText(translation('uk', 'Add'))
+  await expect(order.search).toHaveAttribute('placeholder', translation('uk', 'Add a country…'))
+  // What the search says: nothing found, and why a country can't be added.
+  await order.search.fill('qqq')
+  await expect(order.root.locator('.spn-countries__empty')).toHaveText(translation('uk', 'No countries found'))
+  await countries(page, 'only_countries').set(['all'])
+  await countries(page, 'exclude_countries').set(['fr'])
+  expect(await order.blocked('fr')).toBe(translation('uk', 'Already in “%s”').replace('%s', translation('uk', 'Exclude Countries')))
+  await countries(page, 'exclude_countries').set([])
   expect(errors).toEqual([])
 })
 
