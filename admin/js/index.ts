@@ -1,21 +1,25 @@
 /**
  * Smart Phone field of Ninja Forms: the settings in the form builder.
  *
- * Keeps "Only Countries", "Exclude Countries", "Country Order" and
- * "Default Country" consistent: a choice in one of them disables what is
- * pointless in the others and removes the choices that stopped making sense.
- * Also runs the "Country Order" setting and moves the settings of the older
- * versions to the ones that replaced them.
+ * Runs the settings with a list of countries ("Only Countries", "Exclude
+ * Countries", "Country Order") and keeps them and "Default Country"
+ * consistent: a choice in one of them disables what is pointless in the
+ * others and removes the choices that stopped making sense. Also moves the
+ * settings of the older versions to the ones that replaced them.
  */
 
 import '../scss/builder.scss'
-import { bindOrder, showOrder } from './country-order'
+import { bindPicker, showPicker } from './country-picker'
+import type { PickerState } from './country-picker'
 
-import { ALL, isDisabled, normalizeOnly, resolve, toList } from './country-rules'
+import { ALL, blocked, normalizeOnly, resolve, toList } from './country-rules'
 import type { CountrySettings } from './country-rules'
+import type { CountryOption } from './country-search'
 import type { FieldModel } from '../../public/js/types'
 
 const FIELD_TYPE = 'spn'
+/** The type of a setting with a list of countries: its template is countries.html.php. */
+const SETTING_TYPE = 'spn-countries'
 
 /** Names of the settings in Ninja Forms (the typo is a part of the saved data). */
 const ONLY = 'only_countries'
@@ -27,16 +31,26 @@ const NUMBER_FORMAT = 'number_format'
 const LEGACY_PREFERRED = 'preffered_countries'
 const LEGACY_WITHOUT_CODE = 'exclude_country_code_from_submission'
 
+/** A setting of a field type: a Backbone model. */
+interface SettingModel {
+  get(name: string): unknown
+}
+
 /** The rendered element of a setting: a Marionette view. */
 interface SettingView {
   el: HTMLElement
 }
 
-/** Which rule disables the options of which setting. */
-const RULES: Partial<Record<string, (settings: CountrySettings, code: string) => boolean>> = {
-  [ONLY]: isDisabled.only,
-  [EXCLUDE]: isDisabled.exclude,
-  [DEFAULT]: isDisabled.default
+/** What the settings with a list of countries show: the chosen countries and what can't be added. */
+const PICKERS: Partial<Record<string, (settings: CountrySettings) => PickerState>> = {
+  [ONLY]: settings => ({
+    codes: settings.only,
+    blocked: code => blocked.only(settings, code),
+    // "All" is what an empty list means: it goes away when a country is added.
+    permanent: [ALL]
+  }),
+  [EXCLUDE]: settings => ({ codes: settings.exclude, blocked: code => blocked.exclude(settings, code) }),
+  [ORDER]: settings => ({ codes: settings.preferred, blocked: code => blocked.preferred(settings, code) })
 }
 
 function read (field: FieldModel): CountrySettings {
@@ -93,15 +107,18 @@ function migrate (field: FieldModel): void {
 }
 
 /**
- * Show "Country Order" of the field.
+ * Show a setting with a list of countries.
  *
+ * @param name    The setting.
  * @param field   The field.
  * @param element The rendered setting. The one in the open drawer by default.
  */
-function paintOrder (field: FieldModel, element: ParentNode = document): void {
-  const settings = read(field)
+function paintPicker (name: string, field: FieldModel, element: ParentNode | null = document.getElementById(name)?.closest('.spn-countries')?.parentElement ?? null): void {
+  const state = PICKERS[name]
 
-  showOrder(element, settings.preferred, code => isDisabled.preferred(settings, code))
+  if (state && element) {
+    showPicker(element, state(read(field)))
+  }
 }
 
 function sameList (a: readonly string[], b: readonly string[]): boolean {
@@ -109,33 +126,34 @@ function sameList (a: readonly string[], b: readonly string[]): boolean {
 }
 
 /**
- * Show the settings of the field in a rendered select: what is selected and
- * what can't be selected now.
+ * Show in "Default Country" which countries can't be selected now.
  */
-function paint (select: HTMLSelectElement, field: FieldModel): void {
-  const disabled = RULES[select.id]
-
-  if (!disabled) {
-    return
-  }
-
+function paintDefault (select: HTMLSelectElement, field: FieldModel): void {
   const settings = read(field)
-  const selected = select.multiple ? toList(field.get(select.id)) : null
 
   for (const option of select.options) {
-    option.disabled = disabled(settings, option.value)
-
-    if (selected) {
-      option.selected = selected.includes(option.value) || (select.id === ONLY && selected.length === 0 && option.value === ALL)
-    }
+    option.disabled = blocked.default(settings, option.value) !== null
   }
 }
 
-/** The select of a setting in the open drawer of the builder. */
-function findSelect (name: string): HTMLSelectElement | null {
-  const element = document.getElementById(name)
+/** What a setting offers: the countries and, in "Only Countries", the groups of them. */
+function choicesOf (setting: SettingModel): CountryOption[] {
+  const options: unknown = setting.get('options')
 
-  return element instanceof HTMLSelectElement ? element : null
+  return (Array.isArray(options) ? options : []).flatMap((option: unknown): CountryOption[] => {
+    const { value, label, dial, priority } = (typeof option === 'object' && option !== null ? option : {}) as Record<string, unknown>
+
+    if (typeof value !== 'string' || typeof label !== 'string') {
+      return []
+    }
+
+    return [{
+      value,
+      label,
+      dial: typeof dial === 'string' && dial !== '' ? dial : undefined,
+      priority: typeof priority === 'number' ? priority : undefined
+    }]
+  })
 }
 
 /** The field whose settings are in the drawer: the last one that was rendered there. */
@@ -147,15 +165,15 @@ function paintAll (field: FieldModel): void {
     return
   }
 
-  for (const name of Object.keys(RULES)) {
-    const select = findSelect(name)
+  const select = document.getElementById(DEFAULT)
 
-    if (select) {
-      paint(select, field)
-    }
+  if (select instanceof HTMLSelectElement) {
+    paintDefault(select, field)
   }
 
-  paintOrder(field)
+  for (const name of Object.keys(PICKERS)) {
+    paintPicker(name, field)
+  }
 }
 
 /** What "Only Countries" was before the change that is handled now. */
@@ -202,7 +220,7 @@ function onChange (field: FieldModel): void {
 }
 
 /** Ninja Forms has rendered a setting of a field in the drawer. */
-function onRender (_setting: unknown, field: FieldModel, view: SettingView): void {
+function onRender (setting: SettingModel, field: FieldModel, view: SettingView): void {
   if (field.get('type') !== FIELD_TYPE) {
     return
   }
@@ -213,10 +231,11 @@ function onRender (_setting: unknown, field: FieldModel, view: SettingView): voi
     onlyBefore.set(field, read(field).only)
   }
 
-  if (view.el.querySelector('.spn-country-order')) {
-    // The drawer can still hold the setting of the field that was open before.
-    bindOrder(view.el)
-    paintOrder(field, view.el)
+  const name = setting.get('name')
+
+  if (typeof name === 'string' && PICKERS[name]) {
+    bindPicker(view.el, choicesOf(setting))
+    paintPicker(name, field, view.el)
 
     return
   }
@@ -224,8 +243,20 @@ function onRender (_setting: unknown, field: FieldModel, view: SettingView): voi
   const select = view.el.querySelector('select')
 
   if (select) {
-    paint(select, field)
+    paintDefault(select, field)
   }
+}
+
+/**
+ * Ninja Forms asks what to save for a changed setting with a list of
+ * countries. The hidden input of the setting has the codes separated by
+ * commas. "Country Order" is saved so; the other ones are saved as a list,
+ * as the multiple select they were before saved them.
+ */
+function valueToSave (event: Event, _field: FieldModel, _name: string, setting: SettingModel): string | string[] {
+  const value = event.target instanceof HTMLInputElement ? event.target.value : ''
+
+  return setting.get('spn_ordered') ? toList(value).join(',') : toList(value)
 }
 
 function start (): void {
@@ -237,8 +268,9 @@ function start (): void {
   }
 
   radio.channel(`fields-${FIELD_TYPE}`).on('init:fieldModel', migrate)
+  radio.channel(SETTING_TYPE).reply('before:updateSetting', valueToSave)
 
-  for (const name of [...Object.keys(RULES), ORDER]) {
+  for (const name of [...Object.keys(PICKERS), DEFAULT]) {
     radio.channel(`setting-${name}`).on('render:setting', onRender)
   }
 

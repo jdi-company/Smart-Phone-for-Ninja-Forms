@@ -241,7 +241,7 @@ async function openFieldSettings (page, slug, index, groups) {
 const admin = [
   {
     file: 'screenshot-6.png',
-    viewport: { width: 1200, height: 1700 },
+    viewport: { width: 1200, height: 1640 },
     async shoot (page) {
       await openFieldSettings(page, 'spn-showcase-countries', 1, [{ name: 'Restrictions', setting: '#default_country' }])
 

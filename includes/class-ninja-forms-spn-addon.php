@@ -141,16 +141,16 @@ class Ninja_Forms_Spn_Addon {
 	}
 
 	/**
-	 * Print the templates of the "select-multiple" and "spn-country-order"
+	 * Print the templates of the "select-multiple" and "spn-countries"
 	 * settings in the form builder: Ninja Forms has no setting to select
-	 * several options or to put them in order.
+	 * several options, to search among them or to put them in order.
 	 *
 	 * @since 1.0.0
 	 * @return void
 	 */
 	public function print_builder_templates() {
 		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/select-multiple.html.php' );
-		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/country-order.html.php' );
+		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/countries.html.php' );
 	}
 
 	/**
@@ -207,7 +207,7 @@ class Ninja_Forms_Spn_Addon {
 		$dist_url = plugin_dir_url( $this->file ) . 'dist/';
 
 		wp_enqueue_style( self::HANDLE, $dist_url . 'admin.css', array(), $asset['version'] );
-		// "Country Order" tells a screen reader what was moved.
+		// The country settings tell a screen reader what was found, added, moved or removed.
 		wp_enqueue_script( self::HANDLE, $dist_url . 'admin.js', array_merge( array( 'wp-a11y' ), $asset['dependencies'] ), $asset['version'], true );
 	}
 
