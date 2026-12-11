@@ -260,8 +260,8 @@ class Ninja_Forms_Spn_Addon {
 			return $links;
 		}
 
-		$links['spn-support'] = $this->link( self::SUPPORT_URL, __( 'Support', 'smart-phone-addon-for-ninja-forms' ), true );
-		$links['spn-rate-us'] = $this->link( self::REVIEWS_URL, __( 'Rate us', 'smart-phone-addon-for-ninja-forms' ), true );
+		$links['spn-support']    = $this->link( self::SUPPORT_URL, __( 'Support', 'smart-phone-addon-for-ninja-forms' ), true );
+		$links['spn-support-us'] = $this->link( self::REVIEWS_URL, __( 'Support us', 'smart-phone-addon-for-ninja-forms' ), true );
 
 		return $links;
 	}

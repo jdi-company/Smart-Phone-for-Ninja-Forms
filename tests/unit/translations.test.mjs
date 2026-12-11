@@ -12,7 +12,7 @@ import { describe, test } from 'node:test'
 import po from '../../dev/po.js'
 
 /** Not translated: the name of the field, the names and the addresses in the header of the plugin. */
-const KEPT = ['Smart Phone', 'Smart Phone Addon for Ninja Forms', 'JAST DEVELOP InT OÜ', 'https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms', 'https://jdi.company']
+const KEPT = ['Smart Phone', 'Smart Phone Addon for Ninja Forms', 'JAST DEVELOP InT OÜ', 'https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms', 'https://github.com/jdi-company/']
 
 /** What the code replaces in a text, and the HTML the builder prints. */
 function marks (text) {

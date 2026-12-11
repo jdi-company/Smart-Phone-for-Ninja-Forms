@@ -4,7 +4,7 @@
 
 WordPress plugin for entering and validating international telephone numbers based on [International Telephone Input.](https://github.com/jackocnr/intl-tel-input) It adds a new field, **Smart Phone**, to [Ninja Forms](https://ninjaforms.com/), a (searchable) country dropdown to any input, detects the user's country, displays a relevant placeholder number, formats the number as you type, and provides comprehensive validation methods.
 
-[Plugin page on WordPress.org](https://wordpress.org/plugins/smart-phone-addon-for-ninja-forms/) · [WordPress Support Forum](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/) · [Rate us](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post) · [Changelog](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/releases)
+[Plugin page on WordPress.org](https://wordpress.org/plugins/smart-phone-addon-for-ninja-forms/) · [WordPress Support Forum](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/) · [Support us](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post) · [Changelog](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/releases)
 
 <img alt="Six Smart Phone fields with different lists of countries: every country, your countries first, only some countries, European countries, the search, the country of the visitor" width="800" src=".wordpress-org/screenshot-2.png">
 
@@ -71,22 +71,27 @@ The number is also checked on the server. The `ninja_forms_spn_addon_is_valid_nu
 A form made with an older version keeps working without being saved again: "Preferred Countries" is read as **Country Order**, and "Exclude country code from the submission" as the **Number Format** without the country code. When such a form is opened in the builder, the values are moved to the new settings and saved with the form: version 1.x does not read them, so after a downgrade these two settings have to be set again.
 
 ## Compatibility with Ninja Forms addons
-- Ninja Forms: OK | v3.16.2
-- NF Conditional Logic: OK | v3.1
-- NF Multi-Part Forms: OK | v3.0.26
-- NF Layout and Styles: OK | v3.0.29
+
+| Plugin | Tested version | Works |
+| --- | --- | :---: |
+| Ninja Forms | 3.16.2 | ✅ |
+| Ninja Forms Conditional Logic | 3.1 | ✅ |
+| Ninja Forms Multi-Part Forms | 3.0.26 | ✅ |
+| Ninja Forms Layout and Styles | 3.0.29 | ✅ |
 
 ## Support
 
 - Bugs, questions and ideas: the [issues](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues) on GitHub. The [WordPress Support Forum](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/) is read too.
-- If the plugin helps you, a [review](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post) helps it.
+- Support us: the plugin is free and we do not collect donations. If it helps you, please leave a [review](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post) on WordPress.org.
 
 The row of the plugin on the "Plugins" page of your site links to the issues and to the reviews too.
 
 ## Contributing
 
-How to run the plugin locally, how its code and tests are organized and how a release is made is in [CONTRIBUTING.md](.github/CONTRIBUTING.md). A copy of this repository has no build files: run `npm ci && npm run build` before you use it on a site, or install the plugin from WordPress.org.
+To work on the code of the plugin, see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ## License
 
-[GPL-2.0-or-later](LICENSE). Made by JAST DEVELOP InT OÜ. The phone data and the list of countries come from [intl-tel-input](https://github.com/jackocnr/intl-tel-input) (MIT).
+[GPL-2.0-or-later](LICENSE).<br>
+Made by [JAST DEVELOP InT OÜ](https://github.com/jdi-company/).<br>
+The phone data and the list of countries come from [intl-tel-input](https://github.com/jackocnr/intl-tel-input) (MIT).

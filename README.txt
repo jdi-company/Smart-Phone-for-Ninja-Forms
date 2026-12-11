@@ -1,6 +1,5 @@
 === Smart Phone Addon for Ninja Forms ===
 Contributors: yaroslavborodii, max10110
-Donate link: https://jdi.company
 Tags: Smart Phone Addon, Ninja Forms, SPN, intlTelInput, International Telephone Input
 Requires at least: 6.5
 Tested up to: 7.2
@@ -38,7 +37,7 @@ This section describes how to install the plugin and get it working.
 
 = Do I need to pay? =
 
-No. This plugin is completely free.
+No. This plugin is completely free and we do not collect donations. If it helps you, support us with a [review](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post).
 
 = Having trouble or is your site not working correctly after activating our plugin? =
 

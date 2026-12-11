@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
-"POT-Creation-Date: 2026-12-10T16:11:47+00:00\n"
+"POT-Creation-Date: 2026-12-11T13:20:24+00:00\n"
 "PO-Revision-Date: 2026-12-10 12:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Thai\n"
@@ -38,8 +38,8 @@ msgstr "JAST DEVELOP InT OÜ"
 
 #. Author URI of the plugin
 #: ninja-forms-spn-addon.php
-msgid "https://jdi.company"
-msgstr "https://jdi.company"
+msgid "https://github.com/jdi-company/"
+msgstr "https://github.com/jdi-company/"
 
 #: admin/ninja-forms-builder-templates/templates/country-order.html.php:21
 msgid "Move up"
@@ -357,8 +357,8 @@ msgid "Support"
 msgstr "การสนับสนุน"
 
 #: includes/class-ninja-forms-spn-addon.php:264
-msgid "Rate us"
-msgstr "ให้คะแนนเรา"
+msgid "Support us"
+msgstr "สนับสนุนเรา"
 
 #. translators: Hidden text of a link, read by a screen reader after the text of the link.
 #: includes/class-ninja-forms-spn-addon.php:287

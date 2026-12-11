@@ -509,7 +509,7 @@ const NEW_TAB = '(opens in a new tab)'
 const ROW_LINKS = [
   { text: 'How to use?', place: '.row-actions', newTab: false, href: /^https:\/\/github\.com\/JDI-company\/Smart-Phone-for-Ninja-Forms#readme$/ },
   { text: 'Support', place: '.plugin-version-author-uri', newTab: true, href: /^https:\/\/github\.com\/JDI-company\/Smart-Phone-for-Ninja-Forms\/issues$/ },
-  { text: 'Rate us', place: '.plugin-version-author-uri', newTab: true, href: new RegExp(`^https://wordpress\\.org/support/plugin/${PLUGIN_SLUG}/reviews/#new-post$`) }
+  { text: 'Support us', place: '.plugin-version-author-uri', newTab: true, href: new RegExp(`^https://wordpress\\.org/support/plugin/${PLUGIN_SLUG}/reviews/#new-post$`) }
 ]
 
 /** The row of the plugin on the "Plugins" page. */

@@ -2,7 +2,7 @@
 /**
  * Smart Phone Addon for Ninja Forms
  *
- * @link              https://jdi.company
+ * @link              https://github.com/jdi-company/
  * @since             1.0.0
  * @package           Ninja_Forms_Spn_Addon
  *
@@ -12,7 +12,7 @@
  * Description:       Adds the Smart Phone field to Ninja Forms: a searchable list of countries with flags, an example number as the placeholder, formatting while typing and validation of international phone numbers.
  * Version:           1.4.0
  * Author:            JAST DEVELOP InT OÜ
- * Author URI:        https://jdi.company
+ * Author URI:        https://github.com/jdi-company/
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain:       smart-phone-addon-for-ninja-forms

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T16:11:47+00:00\n"
+"POT-Creation-Date: 2026-12-11T13:20:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: smart-phone-addon-for-ninja-forms\n"
@@ -36,7 +36,7 @@ msgstr ""
 
 #. Author URI of the plugin
 #: ninja-forms-spn-addon.php
-msgid "https://jdi.company"
+msgid "https://github.com/jdi-company/"
 msgstr ""
 
 #: admin/ninja-forms-builder-templates/templates/country-order.html.php:21
@@ -351,7 +351,7 @@ msgid "Support"
 msgstr ""
 
 #: includes/class-ninja-forms-spn-addon.php:264
-msgid "Rate us"
+msgid "Support us"
 msgstr ""
 
 #. translators: Hidden text of a link, read by a screen reader after the text of the link.
