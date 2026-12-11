@@ -294,9 +294,26 @@ test('the builder script is loaded only in the builder', async ({ page }) => {
   }
 })
 
-/** Values of the selected options of a select. */
-function selectedIn (select) {
-  return select.evaluate(element => [...element.selectedOptions].map(option => option.value))
+/**
+ * A setting with a group of checkboxes in the open drawer ("Valid Number Types").
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} name Name of the setting.
+ */
+function choices (page, name) {
+  const boxes = page.locator(`#nf-drawer #${name} input[type="checkbox"]`)
+
+  return {
+    /** The values of the ticked checkboxes. */
+    ticked: () => boxes.evaluateAll(inputs => inputs.filter(input => input.checked).map(input => input.value)),
+
+    /** Tick exactly these, by clicking: as a user does. */
+    async set (values) {
+      for (const box of await boxes.all()) {
+        await box.setChecked(values.includes(await box.getAttribute('value')))
+      }
+    }
+  }
 }
 
 /** Is the option of a select disabled? */
@@ -526,7 +543,7 @@ test('settings saved in the builder work on the front end', async ({ page }) => 
 
   await exclude.set([])
   // The number typed below is a mobile one: another test changes the kinds.
-  await page.locator('#nf-drawer #valid_number_types').selectOption(['mobile', 'fixed_line'])
+  await choices(page, 'valid_number_types').set(['mobile', 'fixed_line'])
   await only.set([country, 'de', 'fr'])
   await select.selectOption(country)
   await countries(page, 'country_order').set(['de'])
@@ -595,27 +612,38 @@ test('"Country Order" is put in order in the builder and kept on the front end',
 
 test('"Valid Number Types" with nothing selected stays empty: a number of any kind', async ({ page }) => {
   const errors = await openBuilder(page)
-  const types = page.locator('#nf-drawer #valid_number_types')
-  const selected = () => types.evaluate(select => [...select.selectedOptions].map(option => option.value))
+  const types = choices(page, 'valid_number_types')
 
-  await types.selectOption(['toll_free'])
+  // A group with a name, under which the checkboxes are: not a list to Ctrl-click in.
+  await expect(page.getByRole('group', { name: 'Valid Number Types' })).toBeVisible()
+  const tollFree = page.getByRole('checkbox', { name: 'Toll free' })
+
+  await tollFree.focus()
+  await page.keyboard.press('Space')
+  expect(await types.ticked()).toContain('toll_free')
+  // The keyboard stays where it was: the next kind is one Tab away.
+  await expect(tollFree).toBeFocused()
+
+  await types.set(['toll_free'])
   await publish(page)
   await openPage(page, 'spn-builder')
   await expect(phoneField(page).input).toHaveAttribute('data-number-types', 'toll_free')
 
   await openBuilder(page)
-  expect(await selected()).toEqual(['toll_free'])
-  await types.selectOption([])
+  expect(await types.ticked()).toEqual(['toll_free'])
+  // A list is saved, as the multiple select this setting was before saved it.
+  expect(await saved(page, 'valid_number_types')).toEqual(['toll_free'])
+  await types.set([])
   await publish(page)
   await openPage(page, 'spn-builder')
   // Not the default kinds again.
   await expect(phoneField(page).input).toHaveAttribute('data-number-types', '')
 
   await openBuilder(page)
-  expect(await selected()).toEqual([])
+  expect(await types.ticked()).toEqual([])
 
   // Leave the form as the other tests expect it.
-  await types.selectOption(['mobile', 'fixed_line'])
+  await types.set(['mobile', 'fixed_line'])
   await publish(page)
 
   expect(errors).toEqual([])
@@ -628,7 +656,7 @@ test('the settings of a field saved by 1.4.0 are moved to the new ones', async (
   expect(await countries(page, 'country_order').shown()).toEqual(['pl', 'de'])
   await expect(page.locator('#nf-drawer #strict_mode')).toBeChecked()
   await expect(page.locator('#nf-drawer #placeholder_type')).toHaveValue('example')
-  expect(await selectedIn(page.locator('#nf-drawer #valid_number_types'))).toEqual(['mobile', 'fixed_line'])
+  expect(await choices(page, 'valid_number_types').ticked()).toEqual(['mobile', 'fixed_line'])
   await openAdvanced(page)
   await expect(page.locator('#nf-drawer #number_format')).toHaveValue('e164')
 

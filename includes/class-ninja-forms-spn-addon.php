@@ -141,15 +141,15 @@ class Ninja_Forms_Spn_Addon {
 	}
 
 	/**
-	 * Print the templates of the "select-multiple" and "spn-countries"
-	 * settings in the form builder: Ninja Forms has no setting to select
-	 * several options, to search among them or to put them in order.
+	 * Print the templates of the "spn-choices" and "spn-countries" settings
+	 * in the form builder: Ninja Forms has no setting to select several
+	 * options, to search among them or to put them in order.
 	 *
 	 * @since 1.0.0
 	 * @return void
 	 */
 	public function print_builder_templates() {
-		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/select-multiple.html.php' );
+		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/choices.html.php' );
 		require_once $this->path( 'admin/ninja-forms-builder-templates/templates/countries.html.php' );
 	}
 

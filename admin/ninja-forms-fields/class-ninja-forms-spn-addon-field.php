@@ -635,13 +635,14 @@ class Ninja_Forms_Spn_Addon_Field extends NF_Fields_Phone {
 		);
 
 		/**
-		 * Add Valid Number Types
+		 * Add Valid Number Types: a group of checkboxes. Its value is saved
+		 * as a list of the ticked kinds.
 		 *
 		 * @since    2.0.0
 		 */
 		$this->_settings['valid_number_types'] = array(
 			'name'    => 'valid_number_types',
-			'type'    => 'select-multiple',
+			'type'    => 'spn-choices',
 			'label'   => esc_html__( 'Valid Number Types', 'smart-phone-addon-for-ninja-forms' ),
 			'width'   => 'full',
 			'group'   => 'restrictions',

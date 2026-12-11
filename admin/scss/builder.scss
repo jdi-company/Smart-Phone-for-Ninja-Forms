@@ -180,3 +180,50 @@
         }
     }
 }
+
+// A setting with a group of checkboxes: "Valid Number Types"
+// (admin/ninja-forms-builder-templates/templates/choices.html.php).
+// The builder draws a frame around a fieldset and styles every label as the
+// title of a setting: the id of the drawer makes these rules win.
+#nf-drawer .spn-choices {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+
+    .spn-choices__label {
+        float: none;
+        margin: 0;
+        padding: 0;
+        width: auto;
+    }
+
+    // As many columns as fit: the drawer can be narrow or full screen.
+    .spn-choices__list {
+        display: grid;
+        gap: 8px 16px;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        margin-top: 10px;
+    }
+
+    .spn-choices__choice {
+        align-items: flex-start;
+        color: #1d2327;
+        cursor: pointer;
+        display: flex;
+        font-size: 14px;
+        font-weight: 400;
+        gap: 8px;
+        letter-spacing: 0;
+        line-height: 1.4;
+        margin: 0;
+        text-transform: none;
+    }
+
+    .spn-choices__input {
+        flex: 0 0 auto;
+        margin: 2px 0 0;
+    }
+}

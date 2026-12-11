@@ -20,6 +20,8 @@ import type { FieldModel } from '../../public/js/types'
 const FIELD_TYPE = 'spn'
 /** The type of a setting with a list of countries: its template is countries.html.php. */
 const SETTING_TYPE = 'spn-countries'
+/** The type of a setting with a group of checkboxes: its template is choices.html.php. */
+const CHOICES_TYPE = 'spn-choices'
 
 /** Names of the settings in Ninja Forms (the typo is a part of the saved data). */
 const ONLY = 'only_countries'
@@ -259,6 +261,17 @@ function valueToSave (event: Event, _field: FieldModel, _name: string, setting: 
   return setting.get('spn_ordered') ? toList(value).join(',') : toList(value)
 }
 
+/**
+ * Ninja Forms asks what to save for a setting with a group of checkboxes
+ * when one of them changes: the list of the ticked ones, in their order. An
+ * empty list is a value too ("Valid Number Types": a number of any kind).
+ */
+function choicesToSave (event: Event): string[] {
+  const group = event.target instanceof Element ? event.target.closest('.spn-choices') : null
+
+  return [...group?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked') ?? []].map(input => input.value)
+}
+
 function start (): void {
   // Only the form builder has the settings of the fields.
   const radio = typeof Backbone === 'undefined' ? undefined : Backbone.Radio
@@ -269,6 +282,7 @@ function start (): void {
 
   radio.channel(`fields-${FIELD_TYPE}`).on('init:fieldModel', migrate)
   radio.channel(SETTING_TYPE).reply('before:updateSetting', valueToSave)
+  radio.channel(CHOICES_TYPE).reply('before:updateSetting', choicesToSave)
 
   for (const name of [...Object.keys(PICKERS), DEFAULT]) {
     radio.channel(`setting-${name}`).on('render:setting', onRender)

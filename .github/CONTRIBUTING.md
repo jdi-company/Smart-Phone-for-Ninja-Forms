@@ -73,7 +73,7 @@ The deploy copies the whole folder to the `assets` folder of the plugin on WordP
 | `includes/class-ninja-forms-spn-addon-countries.php` | The countries the settings of the field offer |
 | `admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php` | The field and its settings in the builder. `SPN_Field`, the name of the class before 2.0.0, stays as an alias |
 | `public/ninja-forms-fields/templates/fields-spn.html` | Template of the field on the front end |
-| `admin/ninja-forms-builder-templates/templates/select-multiple.html.php` | Template of a setting with several choices in the builder ("Valid Number Types") |
+| `admin/ninja-forms-builder-templates/templates/choices.html.php` | Template of a setting with a group of checkboxes in the builder ("Valid Number Types") |
 | `admin/ninja-forms-builder-templates/templates/countries.html.php` | Template of a setting with a list of countries in the builder: "Only Countries", "Exclude Countries" and "Country Order" |
 
 The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`). A setting that is replaced keeps its old key readable: `Ninja_Forms_Spn_Addon_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
