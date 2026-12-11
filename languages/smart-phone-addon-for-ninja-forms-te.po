@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Smart Phone Addon for Ninja Forms 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms\n"
-"POT-Creation-Date: 2026-12-10T13:13:34+00:00\n"
+"POT-Creation-Date: 2026-12-11T13:20:24+00:00\n"
 "PO-Revision-Date: 2026-12-10 12:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: Telugu\n"
@@ -28,18 +28,18 @@ msgstr "https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms"
 
 #. Description of the plugin
 #: ninja-forms-spn-addon.php
-msgid "Smart Phone Addon for Ninja Forms is a plugin to add country flag to the Phone Number field."
-msgstr "Smart Phone Addon for Ninja Forms అనేది ఫోన్ నంబర్ ఫీల్డ్‌కు దేశ పతాకాన్ని జోడించే ప్లగిన్."
+msgid "Adds the Smart Phone field to Ninja Forms: a searchable list of countries with flags, an example number as the placeholder, formatting while typing and validation of international phone numbers."
+msgstr "Ninja Forms‌కు Smart Phone ఫీల్డ్‌ను జోడిస్తుంది: జెండాలతో శోధించగల దేశాల జాబితా, ప్లేస్‌హోల్డర్‌గా ఒక ఉదాహరణ నంబర్, టైప్ చేస్తున్నప్పుడు ఫార్మాటింగ్ మరియు అంతర్జాతీయ ఫోన్ నంబర్ల ధ్రువీకరణ."
 
 #. Author of the plugin
 #: ninja-forms-spn-addon.php
-msgid "JDI"
-msgstr "JDI"
+msgid "JAST DEVELOP InT OÜ"
+msgstr "JAST DEVELOP InT OÜ"
 
 #. Author URI of the plugin
 #: ninja-forms-spn-addon.php
-msgid "https://jdi.company"
-msgstr "https://jdi.company"
+msgid "https://github.com/jdi-company/"
+msgstr "https://github.com/jdi-company/"
 
 #: admin/ninja-forms-builder-templates/templates/country-order.html.php:21
 msgid "Move up"
@@ -344,6 +344,23 @@ msgstr "ఫీల్డ్ ఆమోదించని దేశపు నంబ
 msgid "The text shown under the field. Leave it empty to use the default text, which is translated to the language of the site."
 msgstr "ఫీల్డ్ కింద చూపే వచనం. డిఫాల్ట్ వచనాన్ని ఉపయోగించడానికి దీన్ని ఖాళీగా ఉంచండి; అది సైట్ భాషలోకి అనువదించబడింది."
 
-#: includes/class-ninja-forms-spn-addon.php:210
+#: includes/class-ninja-forms-spn-addon.php:230
 msgid "Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run \"npm ci && npm run build\" in the plugin folder."
 msgstr "Smart Phone Addon for Ninja Forms: బిల్డ్ ఫైళ్లు లేవు, కాబట్టి ఫోన్ ఫీల్డ్ సాధారణ ఇన్‌పుట్‌లా పనిచేస్తుంది. ప్లగిన్‌ను WordPress.org నుండి ఇన్‌స్టాల్ చేయండి లేదా ప్లగిన్ ఫోల్డర్‌లో \"npm ci && npm run build\" నడపండి."
+
+#: includes/class-ninja-forms-spn-addon.php:243
+msgid "How to use?"
+msgstr "ఎలా ఉపయోగించాలి?"
+
+#: includes/class-ninja-forms-spn-addon.php:263
+msgid "Support"
+msgstr "మద్దతు"
+
+#: includes/class-ninja-forms-spn-addon.php:264
+msgid "Support us"
+msgstr "మాకు మద్దతు ఇవ్వండి"
+
+#. translators: Hidden text of a link, read by a screen reader after the text of the link.
+#: includes/class-ninja-forms-spn-addon.php:287
+msgid "(opens in a new tab)"
+msgstr "(కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)"

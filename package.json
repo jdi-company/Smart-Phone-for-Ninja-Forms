@@ -11,6 +11,7 @@
     "make-pot": "wp-env run cli -- wp i18n make-pot wp-content/plugins/smart-phone-addon-for-ninja-forms wp-content/plugins/smart-phone-addon-for-ninja-forms/languages/smart-phone-addon-for-ninja-forms.pot --domain=smart-phone-addon-for-ninja-forms --exclude=node_modules,vendor,dev,tests,dist,build,test-results,playwright-report,.claude --skip-js",
     "make-mo": "for file in languages/*.po; do msgfmt --check -o \"${file%.po}.mo\" \"$file\" || exit 1; done",
     "update-po": "for file in languages/*.po; do msgmerge --update --backup=none --no-fuzzy-matching --no-wrap \"$file\" languages/smart-phone-addon-for-ninja-forms.pot || exit 1; done",
+    "screenshots": "node dev/screenshots.mjs",
     "env:start": "node dev/env.mjs",
     "env:stop": "wp-env stop",
     "env:destroy": "wp-env destroy",

@@ -1,6 +1,5 @@
 === Smart Phone Addon for Ninja Forms ===
 Contributors: yaroslavborodii, max10110
-Donate link: https://jdi.company
 Tags: Smart Phone Addon, Ninja Forms, SPN, intlTelInput, International Telephone Input
 Requires at least: 6.5
 Tested up to: 7.2
@@ -38,7 +37,7 @@ This section describes how to install the plugin and get it working.
 
 = Do I need to pay? =
 
-No. This plugin is completely free.
+No. This plugin is completely free and we do not collect donations. If it helps you, support us with a [review](https://wordpress.org/support/plugin/smart-phone-addon-for-ninja-forms/reviews/#new-post).
 
 = Having trouble or is your site not working correctly after activating our plugin? =
 
@@ -52,10 +51,14 @@ Please report the issue on our [GitHub](https://github.com/JDI-company/Smart-Pho
 
 == Screenshots ==
 
-1. Screenshot 1. Front-end example. Default field (without changes).
-2. Screenshot 2. Ninja Forms Admin Dashboard. Where field is located.
-3. Screenshot 3. Front-end example. Modificated field by changing options from admin dashboard.
-4. Screenshot 4. Some options that exist in the 'Restrictions' section of the field.
+1. Smart Phone Addon for Ninja Forms: an international phone field with a list of countries, formatting and validation.
+2. The list of countries: every country, your countries first, only the countries you work with, European countries, the search, the country of the visitor by the IP address.
+3. Typing a number: an example or your own placeholder, national and international numbers formatted while typing, the dial code next to the flag, a field without the list.
+4. Validation: too short, too long, not a number of the country, a country the form does not accept, your own error text.
+5. The names of the countries, the search and the errors in the language of the site, right-to-left languages included.
+6. Form builder: the "Restrictions" section of the Smart Phone field.
+7. Form builder: the "Advanced" section with the format of the saved number and the texts of the errors.
+8. The "Plugins" page: links to the documentation, the issues on GitHub and the reviews.
 
 == Changelog ==
 = 1.4.0 =

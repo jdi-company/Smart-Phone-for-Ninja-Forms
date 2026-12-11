@@ -1482,3 +1482,34 @@ test.describe('the language of the site', () => {
     })
   }
 })
+
+test('the list of the countries stays inside its box', async ({ page }) => {
+  const { problems } = await openPage(page, 'spn-default')
+  const field = phoneField(page)
+
+  await field.selected.click()
+
+  const list = field.container.locator('.iti__country-list')
+
+  await expect(list).toBeVisible()
+
+  // The library measures the box outside the form, where the search box is
+  // lower than in the form.
+  const box = await field.container.locator('.iti__country-selector').boundingBox()
+  const inner = await list.boundingBox()
+
+  expect(inner.y + inner.height).toBeLessThanOrEqual(box.y + box.height)
+  // The list still shows several countries and scrolls.
+  expect(inner.height).toBeGreaterThan(100)
+  expect(await list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
+
+  // With a few countries found the box keeps its height.
+  await field.container.locator('.iti__search-input').fill('ukr')
+  await expect(field.container.locator('.iti__country:visible')).toHaveCount(1)
+  expect((await field.container.locator('.iti__country-selector').boundingBox()).height).toBeCloseTo(box.height, 1)
+
+  // The box is still closed by the library, which hides it with a class.
+  await page.keyboard.press('Escape')
+  await expect(list).toBeHidden()
+  expect(problems).toEqual([])
+})

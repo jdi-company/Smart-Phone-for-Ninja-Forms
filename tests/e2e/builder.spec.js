@@ -1,13 +1,14 @@
 'use strict'
 
 /**
- * The form builder of Ninja Forms: the settings of the Smart Phone field are
- * there, and what is saved in the builder works on the front end.
+ * The admin area. The form builder of Ninja Forms: the settings of the Smart
+ * Phone field are there, and what is saved in the builder works on the front
+ * end. The row of the plugin on the "Plugins" page.
  */
 
 const { test, expect } = require('@playwright/test')
 const { translation } = require('../../dev/po.js')
-const { ALL_COUNTRIES, openPage, phoneField } = require('./helpers.js')
+const { ALL_COUNTRIES, openPage, phoneField, signIn } = require('./helpers.js')
 
 // Both tests edit the same form.
 test.describe.configure({ mode: 'serial' })
@@ -60,23 +61,7 @@ async function openBuilder (page, slug = 'spn-builder', index = 0, query = '', r
 
   const formId = await page.evaluate(() => window.nfForms[0].id)
 
-  const signedIn = (await page.context().cookies()).some(cookie => cookie.name.startsWith('wordpress_logged_in'))
-
-  // Not through the form of the login page: its script empties the password
-  // 200 ms after the page is loaded, which can be after the test has typed it.
-  if (!signedIn) {
-    const response = await page.request.post('/wp-login.php', {
-      form: {
-        log: process.env.WP_USERNAME || 'admin',
-        pwd: process.env.WP_PASSWORD || 'password'
-      },
-      // The dashboard it leads to is not needed.
-      maxRedirects: 0
-    })
-
-    // A refused login is the login page again, not a redirect.
-    expect(response.status(), 'the administrator is logged in').toBe(302)
-  }
+  await signIn(page)
 
   page.on('pageerror', error => errors.push(error.message))
 
@@ -510,4 +495,80 @@ test('the settings of the field are in the language of the site', async ({ page 
   await expect(page.locator('#nf-drawer .spn-country-order label').first()).toContainText(translation('uk', 'Country Order'))
   await expect(page.locator('#nf-drawer .spn-country-order__confirm')).toHaveText(translation('uk', 'Add'))
   expect(errors).toEqual([])
+})
+
+/**
+ * The "Plugins" page. Its tests are in this file, which runs in one worker:
+ * two logins of the same user at the same moment can drop the session of
+ * one another.
+ */
+const PLUGIN_SLUG = 'smart-phone-addon-for-ninja-forms'
+
+const NEW_TAB = '(opens in a new tab)'
+
+const ROW_LINKS = [
+  { text: 'How to use?', place: '.row-actions', newTab: false, href: /^https:\/\/github\.com\/JDI-company\/Smart-Phone-for-Ninja-Forms#readme$/ },
+  { text: 'Support', place: '.plugin-version-author-uri', newTab: true, href: /^https:\/\/github\.com\/JDI-company\/Smart-Phone-for-Ninja-Forms\/issues$/ },
+  { text: 'Support us', place: '.plugin-version-author-uri', newTab: true, href: new RegExp(`^https://wordpress\\.org/support/plugin/${PLUGIN_SLUG}/reviews/#new-post$`) }
+]
+
+/** The row of the plugin on the "Plugins" page. */
+const pluginRow = page => page.locator(`tr[data-slug="${PLUGIN_SLUG}"]`)
+
+/** The name of a link of the row as a screen reader says it, in a language of the site. */
+const linkName = ({ text, newTab }, locale) => {
+  const say = message => (locale ? translation(locale, message) : message)
+
+  return newTab ? `${say(text)} ${say(NEW_TAB)}` : say(text)
+}
+
+test('the row of the plugin has the links to the documentation, the issues and the reviews', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/wp-admin/plugins.php')
+
+  for (const rowLink of ROW_LINKS) {
+    const { text, place, href, newTab } = rowLink
+    const link = pluginRow(page).locator(place).getByRole('link', { name: linkName(rowLink), exact: true })
+
+    await expect(link, text).toHaveAttribute('href', href)
+
+    if (newTab) {
+      // The links that leave the site open in a new tab, which the name of the link says.
+      await expect(link, text).toHaveAttribute('target', '_blank')
+      await expect(link, text).toHaveAttribute('rel', /noopener/)
+      // The words for a screen reader are not shown.
+      await expect(link, text).toHaveText(new RegExp(`^${text}\\s`))
+      await expect(link.locator('.screen-reader-text'), text).toHaveCSS('position', 'absolute')
+    } else {
+      await expect(link, text).not.toHaveAttribute('target')
+    }
+  }
+
+  // The rows of the other plugins are left as they are.
+  await expect(page.locator('#the-list').getByRole('link', { name: linkName(ROW_LINKS[2]), exact: true })).toHaveCount(1)
+})
+
+test('the links and the description of the plugin are translated', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/wp-admin/plugins.php?spn_site_locale=uk')
+
+  for (const rowLink of ROW_LINKS) {
+    await expect(pluginRow(page).locator(rowLink.place).getByRole('link', { name: linkName(rowLink, 'uk'), exact: true }), rowLink.text).toBeVisible()
+  }
+
+  // The description says what the plugin does, not how it is called.
+  await expect(pluginRow(page).locator('.plugin-description')).toContainText('Ninja Forms')
+  await expect(pluginRow(page).locator('.plugin-description')).not.toContainText('Smart Phone Addon')
+  await expect(pluginRow(page).locator('.plugin-description')).not.toContainText('Adds the')
+})
+
+test('the plugin shows no notice in the admin area', async ({ page }) => {
+  await signIn(page)
+
+  for (const address of ['/wp-admin/plugins.php', '/wp-admin/index.php', '/wp-admin/admin.php?page=ninja-forms']) {
+    await page.goto(address)
+    // Not the table of the plugins: WordPress itself tells there about a new
+    // version of a plugin.
+    await expect(page.locator('.notice:not(#the-list *), .updated:not(#the-list *), .error:not(#the-list *)').filter({ hasText: /Smart Phone/i }), address).toHaveCount(0)
+  }
 })
