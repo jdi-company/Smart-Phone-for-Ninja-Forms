@@ -1513,3 +1513,26 @@ test('the list of the countries stays inside its box', async ({ page }) => {
   await expect(list).toBeHidden()
   expect(problems).toEqual([])
 })
+
+/**
+ * Ninja Forms Conditional Logic drops a condition of an action with an empty
+ * value unless the field is one of the text inputs it knows, so "the phone is
+ * empty" was always true. It trims the values it compares: a space says the
+ * same and is kept. The add-on is paid, so the test reads what it would get.
+ */
+test('the conditions of the actions on an empty Smart Phone field reach Conditional Logic', async ({ request }) => {
+  const response = await request.get('/?spn_dev_conditions=1')
+  const [withConditions, withoutConditions] = await response.json()
+  const values = withConditions.settings.conditions.when.map(when => `${when.key} ${when.comparator} "${when.value}"`)
+
+  expect(values).toEqual([
+    'phone equal " "',
+    'phone notequal " "',
+    // "Contains nothing" is true for every value: it is left as it is.
+    'phone contains ""',
+    'phone equal "+380"',
+    // The fields of the other types are not ours to change.
+    'text equal ""'
+  ])
+  expect(withoutConditions).toEqual({ settings: { active: 1 } })
+})

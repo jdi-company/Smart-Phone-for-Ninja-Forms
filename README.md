@@ -77,7 +77,7 @@ A form made with an older version keeps working without being saved again: "Pref
 | Plugin | Tested version | Works |
 | --- | --- | :---: |
 | Ninja Forms | 3.16.2 | ✅ |
-| Ninja Forms Conditional Logic | 3.1 | ✅ |
+| Ninja Forms Conditional Logic | 3.1.2 | ✅ |
 | Ninja Forms Multi-Part Forms | 3.0.26 | ✅ |
 | Ninja Forms Layout and Styles | 3.0.29 | ✅ |
 
