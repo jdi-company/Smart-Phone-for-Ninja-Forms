@@ -76,6 +76,10 @@ class Ninja_Forms_Spn_Addon {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_builder_script' ) );
 		add_action( 'admin_notices', array( $this, 'missing_build_notice' ) );
 
+		// Before Conditional Logic reads the conditions of the actions (priority 10).
+		add_filter( 'ninja_forms_submission_actions', array( $this, 'keep_empty_conditions' ), 9, 3 );
+		add_filter( 'ninja_forms_submission_actions_preview', array( $this, 'keep_empty_conditions' ), 9, 2 );
+
 		// The row of the plugin on the "Plugins" page.
 		add_filter( 'plugin_action_links_' . plugin_basename( $this->file ), array( $this, 'add_action_links' ) );
 		add_filter( 'network_admin_plugin_action_links_' . plugin_basename( $this->file ), array( $this, 'add_action_links' ) );
@@ -229,6 +233,81 @@ class Ninja_Forms_Spn_Addon {
 			'<div class="notice notice-error"><p>%s</p></div>',
 			esc_html__( 'Smart Phone Addon for Ninja Forms: the build files are missing, so the phone field works as a regular input. Install the plugin from WordPress.org or run "npm ci && npm run build" in the plugin folder.', 'smart-phone-addon-for-ninja-forms' )
 		);
+	}
+
+	/**
+	 * Keep the conditions "the Smart Phone field is empty" and "is not empty"
+	 * of the actions of a form (Ninja Forms Conditional Logic).
+	 *
+	 * Conditional Logic drops a condition with an empty value unless the field
+	 * is of a type it knows as a text input, and the Smart Phone field is not
+	 * in its list: the action then ran whatever the field had. The add-on trims
+	 * both sides of "equal" and "not equal", so a space compares as the empty
+	 * value does and is not dropped.
+	 *
+	 * @since 2.0.0
+	 * @param mixed $actions    Actions of the submitted form.
+	 * @param mixed $form_cache Form as Ninja Forms has cached it.
+	 * @param mixed $form_data  Submitted form.
+	 * @return mixed
+	 */
+	public function keep_empty_conditions( $actions, $form_cache = array(), $form_data = array() ) {
+		if ( ! is_array( $actions ) ) {
+			return $actions;
+		}
+
+		$keys = array();
+
+		foreach ( array( $form_cache, $form_data ) as $form ) {
+			$fields = is_array( $form ) && isset( $form['fields'] ) && is_array( $form['fields'] ) ? $form['fields'] : array();
+
+			foreach ( $fields as $field ) {
+				$settings = is_array( $field ) && isset( $field['settings'] ) && is_array( $field['settings'] ) ? $field['settings'] : $field;
+
+				if ( is_array( $settings ) && isset( $settings['type'], $settings['key'] ) && 'spn' === $settings['type'] && is_scalar( $settings['key'] ) ) {
+					$keys[] = (string) $settings['key'];
+				}
+			}
+		}
+
+		if ( ! $keys ) {
+			return $actions;
+		}
+
+		foreach ( $actions as $index => $action ) {
+			if ( ! is_array( $action ) ) {
+				continue;
+			}
+
+			$settings   = isset( $action['settings'] ) && is_array( $action['settings'] ) ? $action['settings'] : array();
+			$conditions = isset( $settings['conditions'] ) && is_array( $settings['conditions'] ) ? $settings['conditions'] : array();
+			$whens      = isset( $conditions['when'] ) && is_array( $conditions['when'] ) ? $conditions['when'] : array();
+			$changed    = false;
+
+			foreach ( $whens as $number => $when ) {
+				if ( ! is_array( $when ) || ! isset( $when['key'], $when['comparator'] ) || ! is_scalar( $when['key'] ) ) {
+					continue;
+				}
+
+				$is_empty = ! isset( $when['value'] ) || '' === $when['value'];
+				$is_field = ! isset( $when['type'] ) || 'field' === $when['type'];
+
+				if ( $is_empty && $is_field && in_array( $when['comparator'], array( 'equal', 'notequal' ), true ) && in_array( (string) $when['key'], $keys, true ) ) {
+					$when['value']    = ' ';
+					$whens[ $number ] = $when;
+					$changed          = true;
+				}
+			}
+
+			if ( $changed ) {
+				$conditions['when']     = $whens;
+				$settings['conditions'] = $conditions;
+				$action['settings']     = $settings;
+				$actions[ $index ]      = $action;
+			}
+		}
+
+		return $actions;
 	}
 
 	/**
