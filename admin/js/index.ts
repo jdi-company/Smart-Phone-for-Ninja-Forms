@@ -1,9 +1,8 @@
 /**
  * Smart Phone field of Ninja Forms: the settings in the form builder.
  *
- * Runs the settings with a list of countries ("Only Countries", "Exclude
- * Countries", "Country Order") and keeps them and "Default Country"
- * consistent: a choice in one of them disables what is pointless in the
+ * Runs the settings with countries ("Only Countries", "Exclude Countries",
+ * "Country Order", "Default Country") and keeps them consistent: a choice in one of them disables what is pointless in the
  * others and removes the choices that stopped making sense. Also moves the
  * settings of the older versions to the ones that replaced them.
  */
@@ -44,7 +43,7 @@ interface SettingView {
 }
 
 /** What the settings with a list of countries show: the chosen countries and what can't be added. */
-const PICKERS: Partial<Record<string, (settings: CountrySettings) => PickerState>> = {
+const PICKERS: Partial<Record<string, (settings: CountrySettings, field: FieldModel) => PickerState>> = {
   [ONLY]: settings => ({
     codes: settings.only,
     blocked: code => blocked.only(settings, code),
@@ -52,7 +51,9 @@ const PICKERS: Partial<Record<string, (settings: CountrySettings) => PickerState
     permanent: [ALL]
   }),
   [EXCLUDE]: settings => ({ codes: settings.exclude, blocked: code => blocked.exclude(settings, code) }),
-  [ORDER]: settings => ({ codes: settings.preferred, blocked: code => blocked.preferred(settings, code) })
+  [ORDER]: settings => ({ codes: settings.preferred, blocked: code => blocked.preferred(settings, code) }),
+  // One country, which keeps its place: only new conflicts are prevented.
+  [DEFAULT]: (settings, field) => ({ codes: toList(field.get(DEFAULT)).slice(0, 1), blocked: code => blocked.default(settings, code) })
 }
 
 function read (field: FieldModel): CountrySettings {
@@ -119,23 +120,12 @@ function paintPicker (name: string, field: FieldModel, element: ParentNode | nul
   const state = PICKERS[name]
 
   if (state && element) {
-    showPicker(element, state(read(field)))
+    showPicker(element, state(read(field), field))
   }
 }
 
 function sameList (a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((item, index) => item === b[index])
-}
-
-/**
- * Show in "Default Country" which countries can't be selected now.
- */
-function paintDefault (select: HTMLSelectElement, field: FieldModel): void {
-  const settings = read(field)
-
-  for (const option of select.options) {
-    option.disabled = blocked.default(settings, option.value) !== null
-  }
 }
 
 /** What a setting offers: the countries and, in "Only Countries", the groups of them. */
@@ -165,12 +155,6 @@ function paintAll (field: FieldModel): void {
   // A field can be changed while the drawer shows another one (undo).
   if (field !== shown) {
     return
-  }
-
-  const select = document.getElementById(DEFAULT)
-
-  if (select instanceof HTMLSelectElement) {
-    paintDefault(select, field)
   }
 
   for (const name of Object.keys(PICKERS)) {
@@ -238,14 +222,6 @@ function onRender (setting: SettingModel, field: FieldModel, view: SettingView):
   if (typeof name === 'string' && PICKERS[name]) {
     bindPicker(view.el, choicesOf(setting))
     paintPicker(name, field, view.el)
-
-    return
-  }
-
-  const select = view.el.querySelector('select')
-
-  if (select) {
-    paintDefault(select, field)
   }
 }
 
@@ -257,6 +233,11 @@ function onRender (setting: SettingModel, field: FieldModel, view: SettingView):
  */
 function valueToSave (event: Event, _field: FieldModel, _name: string, setting: SettingModel): string | string[] {
   const value = event.target instanceof HTMLInputElement ? event.target.value : ''
+
+  // "Default Country": the code of the country, as the select it was before saved it.
+  if (setting.get('spn_single')) {
+    return toList(value)[0] ?? ''
+  }
 
   return setting.get('spn_ordered') ? toList(value).join(',') : toList(value)
 }
@@ -284,9 +265,12 @@ function start (): void {
   radio.channel(SETTING_TYPE).reply('before:updateSetting', valueToSave)
   radio.channel(CHOICES_TYPE).reply('before:updateSetting', choicesToSave)
 
-  for (const name of [...Object.keys(PICKERS), DEFAULT]) {
+  for (const name of Object.keys(PICKERS)) {
     radio.channel(`setting-${name}`).on('render:setting', onRender)
   }
+
+  // Nothing depends on "Default Country": it is only shown again (undo).
+  radio.channel(`fieldSetting-${DEFAULT}`).on('update:setting', paintAll)
 
   for (const name of [ONLY, EXCLUDE, ORDER]) {
     radio.channel(`fieldSetting-${name}`).on('update:setting', onChange)

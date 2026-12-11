@@ -104,7 +104,7 @@ async function closeDrawer (page) {
  * @param {string|null} restrictions The name of the group of our settings. Null: the builder is not in English.
  */
 async function openFieldSettings (page, index = 0, restrictions = 'Restrictions') {
-  const setting = page.locator('#nf-drawer #default_country')
+  const setting = page.locator('#nf-drawer #default_country-search')
 
   await page.locator('.nf-field-wrap.spn').nth(index).click()
   await expect.poll(() => drawerIsOpen(page)).toBe(true)
@@ -255,7 +255,13 @@ test('the field settings are in the builder', async ({ page }) => {
 
   // The builder offers the countries the phone library knows: the list is
   // kept in PHP and has to follow the library.
-  const offered = await page.locator('#nf-drawer #default_country option').evaluateAll(options => options.map(option => option.value))
+  const byDefault = countries(page, 'default_country')
+
+  await byDefault.search.click()
+
+  const offered = await byDefault.found()
+
+  await byDefault.search.press('Escape')
 
   expect([...offered].sort()).toEqual([...ALL_COUNTRIES].sort())
 
@@ -316,17 +322,12 @@ function choices (page, name) {
   }
 }
 
-/** Is the option of a select disabled? */
-function isDisabled (select, value) {
-  return select.locator(`option[value="${value}"]`).evaluate(option => option.disabled)
-}
-
 test('the country settings keep each other consistent', async ({ page }) => {
   const errors = await openBuilder(page)
   const only = countries(page, 'only_countries')
   const exclude = countries(page, 'exclude_countries')
   const order = countries(page, 'country_order')
-  const byDefault = page.locator('#nf-drawer #default_country')
+  const byDefault = countries(page, 'default_country')
 
   // Start from a known state: the form keeps what the previous run has saved.
   await only.set(['all'])
@@ -359,8 +360,8 @@ test('the country settings keep each other consistent', async ({ page }) => {
     expect(await setting.canAdd('ua')).toBe(true)
   }
 
-  expect(await isDisabled(byDefault, 'us')).toBe(true)
-  expect(await isDisabled(byDefault, 'ua')).toBe(false)
+  expect(await byDefault.blocked('us')).toBe('Not in “Only Countries”')
+  expect(await byDefault.canAdd('ua')).toBe(true)
 
   // An excluded country can't be in the order or the default one.
   await order.set(['de', 'ua'])
@@ -368,7 +369,7 @@ test('the country settings keep each other consistent', async ({ page }) => {
   await expect.poll(() => order.codes()).toEqual(['ua'])
   expect(await order.shown()).toEqual(['ua'])
   expect(await order.blocked('de')).toBe('Already in “Exclude Countries”')
-  expect(await isDisabled(byDefault, 'de')).toBe(true)
+  expect(await byDefault.blocked('de')).toBe('Already in “Exclude Countries”')
   expect(await order.canAdd('pl')).toBe(true)
   // A country that is in a setting already can't be added again.
   expect(await order.blocked('ua')).toBe('Already added')
@@ -512,7 +513,7 @@ test('a country is found by its name, its code or its dial code and added from t
   // The list goes away when the search is left.
   await exclude.search.fill('fr')
   await expect(exclude.option('fr')).toBeVisible()
-  await page.locator('#nf-drawer #default_country').focus()
+  await countries(page, 'default_country').search.focus()
   await expect(exclude.option('fr')).toHaveCount(0)
 
   // Every chosen country has its own button to remove it; the keyboard
@@ -532,20 +533,102 @@ test('a country is found by its name, its code or its dial code and added from t
   expect(errors).toEqual([])
 })
 
+test('"Default Country" shows its country and is changed by a search', async ({ page }) => {
+  const errors = await openBuilder(page)
+  const only = countries(page, 'only_countries')
+  const byDefault = countries(page, 'default_country')
+  const box = byDefault.search
+
+  await only.set(['all'])
+  await countries(page, 'exclude_countries').set([])
+  await byDefault.add('gb')
+
+  // One country and nothing to add or to remove: the box names it.
+  await expect(page.getByRole('combobox', { name: /^Default Country/ })).toHaveId('default_country-search')
+  await expect(box).toHaveValue(/^United Kingdom/)
+  await expect(byDefault.confirm).toHaveCount(0)
+  await expect(byDefault.root.locator('.spn-countries__item')).toHaveCount(0)
+
+  // A click offers every country, with the current one highlighted.
+  await box.click()
+  expect((await byDefault.found()).length).toBe(ALL_COUNTRIES.length)
+  await expect(byDefault.option('gb')).toHaveAttribute('aria-selected', 'true')
+  await expect(byDefault.option('gb')).toBeInViewport()
+
+  // What is typed replaces the name and is searched for: by the dial code,
+  await page.keyboard.type('+380')
+  await expect(box).toHaveValue('+380')
+  expect(await byDefault.found()).toEqual(['ua'])
+  // and Escape brings the country back without closing the settings.
+  await page.keyboard.press('Escape')
+  await expect(box).toHaveValue(/^United Kingdom/)
+  expect(await drawerIsOpen(page)).toBe(true)
+  expect(await saved(page, 'default_country')).toBe('gb')
+
+  // by a part of the name, chosen with Enter.
+  await page.keyboard.type('ukr')
+  await expect(byDefault.option('ua')).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Enter')
+  await expect(box).toHaveValue(/^Ukraine/)
+  await expect(box).toBeFocused()
+  await expect(page.locator('#a11y-speak-polite')).toContainText(/^Ukraine/)
+  await expect(byDefault.option('ua')).toHaveCount(0)
+  // The code of the country is saved, as the select this setting was before saved it.
+  expect(await saved(page, 'default_country')).toBe('ua')
+  expect(await byDefault.codes()).toEqual(['ua'])
+
+  // A text that was typed and left is not a choice.
+  await box.fill('zzz')
+  await expect(byDefault.root.locator('.spn-countries__empty')).toBeVisible()
+  await box.press('Enter')
+  await only.search.focus()
+  await expect(box).toHaveValue(/^Ukraine/)
+  await box.fill('')
+  await only.search.focus()
+  await expect(box).toHaveValue(/^Ukraine/)
+  expect(await saved(page, 'default_country')).toBe('ua')
+
+  // The country is the same when the field is opened again, and after undo.
+  await closeDrawer(page)
+  await openFieldSettings(page)
+  await expect(box).toHaveValue(/^Ukraine/)
+
+  // A country the field does not offer can't become the default one; the
+  // current one stays as it is.
+  await only.set(['pl', 'de'])
+  await expect(box).toHaveValue(/^Ukraine/)
+  expect(await byDefault.blocked('fr')).toBe('Not in “Only Countries”')
+  await box.fill('fr')
+  await box.press('Enter')
+  expect(await saved(page, 'default_country')).toBe('ua')
+  await box.press('Escape')
+  await byDefault.add('pl')
+  await expect(box).toHaveValue(/^Poland/)
+
+  // Leave the form as the other tests expect it.
+  await only.set(['all'])
+  await publish(page)
+  await openPage(page, 'spn-builder')
+  await expect.poll(() => phoneField(page).country()).toBe('pl')
+
+  expect(errors).toEqual([])
+})
+
 test('settings saved in the builder work on the front end', async ({ page }) => {
   await openBuilder(page)
 
-  const select = page.locator('#nf-drawer #default_country')
+  const byDefault = countries(page, 'default_country')
   const only = countries(page, 'only_countries')
   const exclude = countries(page, 'exclude_countries')
   // Always change something: the form keeps what the previous run has saved.
-  const country = await select.inputValue() === 'ua' ? 'pl' : 'ua'
+  const country = (await byDefault.codes())[0] === 'ua' ? 'pl' : 'ua'
 
   await exclude.set([])
   // The number typed below is a mobile one: another test changes the kinds.
   await choices(page, 'valid_number_types').set(['mobile', 'fixed_line'])
   await only.set([country, 'de', 'fr'])
-  await select.selectOption(country)
+  await byDefault.add(country)
+  expect(await saved(page, 'default_country')).toBe(country)
   await countries(page, 'country_order').set(['de'])
   await exclude.set(['fr'])
 
@@ -730,7 +813,7 @@ test('the list of the forms works with the plugin', async ({ page }) => {
 test('the settings of the field are in the language of the site', async ({ page }) => {
   const errors = await openBuilder(page, 'spn-builder', 0, '&spn_site_locale=uk', null)
 
-  await expect(page.locator('#nf-drawer label[for="default_country"]')).toContainText(translation('uk', 'Default Country'))
+  await expect(page.locator('#nf-drawer label[for="default_country-search"]')).toContainText(translation('uk', 'Default Country'))
   const order = countries(page, 'country_order')
 
   await expect(order.root.locator('label')).toContainText(translation('uk', 'Country Order'))

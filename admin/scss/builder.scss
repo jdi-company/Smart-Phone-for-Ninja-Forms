@@ -227,3 +227,25 @@
         margin: 2px 0 0;
     }
 }
+
+// A setting with one country ("Default Country"): the search box shows the
+// country and is marked as a list to choose from.
+.spn-countries--single {
+    .spn-countries__search::after {
+        border-bottom: 2px solid #646970;
+        border-inline-end: 2px solid #646970;
+        content: "";
+        height: 7px;
+        inset-inline-end: 16px;
+        pointer-events: none;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-75%) rotate(45deg);
+        width: 7px;
+    }
+
+    .spn-countries__input {
+        padding-inline-end: 36px;
+        text-overflow: ellipsis;
+    }
+}

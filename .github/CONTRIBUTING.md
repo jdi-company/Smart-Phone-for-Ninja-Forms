@@ -74,7 +74,7 @@ The deploy copies the whole folder to the `assets` folder of the plugin on WordP
 | `admin/ninja-forms-fields/class-ninja-forms-spn-addon-field.php` | The field and its settings in the builder. `SPN_Field`, the name of the class before 2.0.0, stays as an alias |
 | `public/ninja-forms-fields/templates/fields-spn.html` | Template of the field on the front end |
 | `admin/ninja-forms-builder-templates/templates/choices.html.php` | Template of a setting with a group of checkboxes in the builder ("Valid Number Types") |
-| `admin/ninja-forms-builder-templates/templates/countries.html.php` | Template of a setting with a list of countries in the builder: "Only Countries", "Exclude Countries" and "Country Order" |
+| `admin/ninja-forms-builder-templates/templates/countries.html.php` | Template of a setting with a list of countries in the builder: "Only Countries", "Exclude Countries" and "Country Order", and of the one country of "Default Country" |
 
 The type of the field (`spn`) and the keys of its settings are saved in the forms of the users: they are not renamed without a migration, typos included (`preffered_countries`). A setting that is replaced keeps its old key readable: `Ninja_Forms_Spn_Addon_Field::with_current_settings()` reads `preffered_countries` and `exclude_country_code_from_submission` of the fields saved by 1.x, and the builder script moves their values to `country_order` and `number_format`. A new setting gets a default that keeps the saved fields working as before.
 
@@ -117,7 +117,7 @@ The script of the form builder is in [`admin/js`](../admin/js). It is loaded onl
 | File | What it does |
 | --- | --- |
 | `index.ts` | Listens to the builder: a setting is rendered or changed. Disables the options that are pointless now, removes the choices that stopped making sense, tells Ninja Forms how to save a list of countries and moves the settings of the fields saved by 1.x to the new ones |
-| `country-picker.ts` | A setting with a list of countries ("Only Countries", "Exclude Countries", "Country Order"): the chosen countries with a button to remove each of them, a search box that adds a country and, in "Country Order", the buttons to move them |
+| `country-picker.ts` | A setting with a list of countries ("Only Countries", "Exclude Countries", "Country Order"): the chosen countries with a button to remove each of them, a search box that adds a country and, in "Country Order", the buttons to move them. With one country ("Default Country") it is the search box alone |
 | `country-search.ts` | Which countries a text typed in the search box finds: by a part of the name, by the two-letter code or by the dial code |
 | `country-rules.ts` | The rules themselves: only the countries of "Only Countries" can be excluded, ordered or set as the default one; an excluded country can't be in the order; "All" and a list of countries replace each other |
 

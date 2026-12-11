@@ -8,6 +8,9 @@
  * "Add" button. The value is the country codes separated by commas; Ninja
  * Forms saves it when the hidden input reports a change. A setting that
  * keeps the order of its countries also has the buttons to move them.
+ *
+ * A setting with one country ("Default Country") is the search box alone:
+ * it shows the country, and a found country replaces it.
  */
 
 import { searchCountries } from './country-search'
@@ -30,13 +33,15 @@ export interface PickerState {
 interface Parts {
   root: HTMLElement
   value: HTMLInputElement
-  list: HTMLElement
+  /** The chosen countries. A setting with one country has no list of them. */
+  list: HTMLElement | null
   search: HTMLElement
   input: HTMLInputElement
   dropdown: HTMLElement
   options: HTMLElement
   empty: HTMLElement
-  add: HTMLButtonElement
+  /** The "Add" button. A setting with one country has none. */
+  add: HTMLButtonElement | null
 }
 
 /** A rendered setting: what it offers, what it shows and what the search has found. */
@@ -44,6 +49,10 @@ interface Picker extends PickerState {
   parts: Parts
   choices: CountryOption[]
   ordered: boolean
+  /** One country, which the search box shows, and not a list of them. */
+  single: boolean
+  /** Something is typed in the box of a setting with one country: it is searched for. */
+  typed: boolean
   /** The found choices, as the list under the search box shows them. */
   found: CountryOption[]
   /** The highlighted one of them, -1 for none. */
@@ -93,9 +102,16 @@ function partsOf (element: ParentNode): Parts | null {
   const empty = root?.querySelector<HTMLElement>('.spn-countries__empty')
   const add = root?.querySelector<HTMLButtonElement>('.spn-countries__add')
 
-  return root && value && list && search && input && dropdown && options && empty && add
-    ? { root, value, list, search, input, dropdown, options, empty, add }
-    : null
+  if (!root || !value || !search || !input || !dropdown || !options || !empty) {
+    return null
+  }
+
+  // Only a setting with one country goes without the list and the button.
+  if ((!list || !add) && !root.classList.contains('spn-countries--single')) {
+    return null
+  }
+
+  return { root, value, list: list ?? null, search, input, dropdown, options, empty, add: add ?? null }
 }
 
 function span (className: string, text: string): HTMLSpanElement {
@@ -128,7 +144,12 @@ function titleOf (picker: Picker, code: string): string {
 
 /** Why a choice can't be added now, or null. */
 function reasonOf (picker: Picker, code: string): Reason | null {
-  return picker.codes.includes(code) ? 'chosen' : picker.blocked(code)
+  if (picker.codes.includes(code)) {
+    // The one country of a setting can be chosen again: nothing changes.
+    return picker.single ? null : 'chosen'
+  }
+
+  return picker.blocked(code)
 }
 
 const REASON_TEXTS: Record<Reason, [keyof DOMStringMap, string]> = {
@@ -179,7 +200,9 @@ function highlight (picker: Picker, index: number): void {
     input.removeAttribute('aria-activedescendant')
   }
 
-  add.disabled = activeChoice(picker) === null
+  if (add) {
+    add.disabled = activeChoice(picker) === null
+  }
 }
 
 function close (picker: Picker): void {
@@ -191,6 +214,12 @@ function close (picker: Picker): void {
   picker.found = []
   input.setAttribute('aria-expanded', 'false')
   highlight(picker, -1)
+
+  // The box of a setting with one country shows the country again.
+  if (picker.single) {
+    picker.typed = false
+    input.value = picker.codes.map(code => titleOf(picker, code)).join(', ')
+  }
 }
 
 /**
@@ -220,7 +249,9 @@ function reveal (dropdown: HTMLElement): void {
 function open (picker: Picker, keep?: string): void {
   const { root, input, dropdown, options, empty } = picker.parts
 
-  const matches = searchCountries(picker.choices, input.value)
+  // The box of a setting with one country has the name of the country until
+  // something is typed: every country is offered then.
+  const matches = searchCountries(picker.choices, picker.single && !picker.typed ? '' : input.value)
   const addable = (choice: CountryOption): boolean => reasonOf(picker, choice.value) === null
 
   // What can be added comes first, the best match at the top.
@@ -256,6 +287,11 @@ function open (picker: Picker, keep?: string): void {
   input.setAttribute('aria-expanded', String(!options.hidden))
   reveal(dropdown)
 
+  // Nothing is searched for: the list starts at the country of the setting.
+  if (picker.single && !picker.typed) {
+    keep ??= picker.codes[0]
+  }
+
   const kept = keep === undefined ? -1 : picker.found.findIndex(choice => choice.value === keep)
 
   highlight(picker, kept !== -1 ? kept : picker.found.findIndex(choice => reasonOf(picker, choice.value) === null))
@@ -285,6 +321,19 @@ function showList (picker: Picker): void {
   const labels = root.dataset
 
   value.value = codes.join(',')
+
+  if (!list) {
+    // The typed text stays while the list of the found countries is open.
+    const title = codes.map(code => titleOf(picker, code)).join(', ')
+
+    // Not the same text again: that would drop its selection.
+    if (!isOpen(picker) && picker.parts.input.value !== title) {
+      picker.parts.input.value = title
+    }
+
+    return
+  }
+
   list.replaceChildren(...codes.map((code, index) => {
     const item = document.createElement('li')
     const title = titleOf(picker, code)
@@ -353,6 +402,25 @@ function addActive (picker: Picker): void {
   }
 
   const { root, input } = picker.parts
+
+  if (picker.single) {
+    const changed = picker.codes[0] !== choice.value
+
+    // The box shows the new country at once, and all of its name is
+    // selected: what is typed next searches for another one.
+    picker.codes = [choice.value]
+    close(picker)
+    input.select()
+
+    if (changed) {
+      save(picker, picker.codes)
+      // The box keeps the focus, so its new text is not read by itself.
+      announce('%1$s', choice.label)
+    }
+
+    return
+  }
+
   const codes = [...picker.codes, choice.value]
 
   input.value = ''
@@ -417,6 +485,10 @@ function onKey (picker: Picker, event: KeyboardEvent): boolean {
       event.preventDefault()
       close(picker)
 
+      if (picker.single) {
+        picker.parts.input.select()
+      }
+
       return true
     default:
       return false
@@ -426,6 +498,10 @@ function onKey (picker: Picker, event: KeyboardEvent): boolean {
 /** A button of a chosen country was pressed: move or remove the country. */
 function onListClick (picker: Picker, event: MouseEvent): void {
   const { root, list, input } = picker.parts
+  if (!list) {
+    return
+  }
+
   const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-action]') : null
   const code = target?.closest<HTMLElement>('li')?.dataset.code
   const codes = [...picker.codes]
@@ -490,6 +566,8 @@ export function bindPicker (element: ParentNode, choices: readonly CountryOption
     parts,
     choices: [...choices],
     ordered: parts.root.classList.contains('spn-countries--ordered'),
+    single: parts.root.classList.contains('spn-countries--single'),
+    typed: false,
     codes: [],
     blocked: () => null,
     found: [],
@@ -499,6 +577,7 @@ export function bindPicker (element: ParentNode, choices: readonly CountryOption
   pickers.set(parts.root, picker)
 
   parts.input.addEventListener('input', () => {
+    picker.typed = true
     open(picker)
     announceFound(picker)
   })
@@ -525,7 +604,31 @@ export function bindPicker (element: ParentNode, choices: readonly CountryOption
     if (!isOpen(picker)) {
       open(picker)
     }
+
+    // The name of the country is replaced by what is typed.
+    if (picker.single && !picker.typed) {
+      parts.input.select()
+    }
   })
+
+  if (picker.single) {
+    // A click on the name that is selected already would put the cursor in
+    // it instead (the browser waits for the text to be dragged), and what
+    // is typed would be added to the name.
+    parts.input.addEventListener('mousedown', event => {
+      const { input } = parts
+
+      if (!picker.typed && document.activeElement === input && input.value !== '' && input.selectionStart === 0 && input.selectionEnd === input.value.length) {
+        event.preventDefault()
+      }
+    })
+    // Reached with the keyboard: the same.
+    parts.input.addEventListener('focus', () => {
+      if (!picker.typed) {
+        parts.input.select()
+      }
+    })
+  }
 
   // The search box keeps the focus while a found country is clicked.
   parts.dropdown.addEventListener('mousedown', event => { event.preventDefault() })
@@ -542,8 +645,8 @@ export function bindPicker (element: ParentNode, choices: readonly CountryOption
   // Safari, and Firefox on macOS, do not move the focus to a clicked button:
   // the box would lose it to nothing and the list would be closed before
   // the click.
-  parts.add.addEventListener('mousedown', event => { event.preventDefault() })
-  parts.add.addEventListener('click', () => { addActive(picker) })
+  parts.add?.addEventListener('mousedown', event => { event.preventDefault() })
+  parts.add?.addEventListener('click', () => { addActive(picker) })
 
   // The list stays while the focus goes from the box to the "Add" button.
   parts.search.addEventListener('focusout', event => {
@@ -552,5 +655,5 @@ export function bindPicker (element: ParentNode, choices: readonly CountryOption
     }
   })
 
-  parts.list.addEventListener('click', event => { onListClick(picker, event) })
+  parts.list?.addEventListener('click', event => { onListClick(picker, event) })
 }

@@ -53,7 +53,7 @@ In the **Restrictions** section:
 | **Placeholder** | An example number of the selected country (default), only the "Placeholder" text of the field, or nothing |
 | **Valid Number Types** | Which kinds of numbers the validation accepts: mobile and fixed line by default; toll free, premium rate, VoIP and others can be added. With nothing selected a number of any kind is accepted. The kinds are told apart by the **Precise** validation: the practical one checks only the length |
 
-**Country Order**, **Only Countries** and **Exclude Countries** are lists of countries. To add a country, type a part of its name, its two-letter code (`ua`) or its dial code (`+380`) in the search box of the setting and press Enter, or click the country in the list of the found ones. Every country of a setting has a button that removes it. A country that makes no sense in a setting is shown with the reason and can't be added: one that **Only Countries** does not have, or an excluded one in **Country Order**.
+**Country Order**, **Only Countries** and **Exclude Countries** are lists of countries. To add a country, type a part of its name, its two-letter code (`ua`) or its dial code (`+380`) in the search box of the setting and press Enter, or click the country in the list of the found ones. Every country of a setting has a button that removes it. A country that makes no sense in a setting is shown with the reason and can't be added: one that **Only Countries** does not have, or an excluded one in **Country Order**. **Default Country** is searched for in the same way: click the country or start typing, and the chosen country replaces the current one.
 
 In the **Advanced** section:
 

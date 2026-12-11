@@ -426,19 +426,22 @@ class Ninja_Forms_Spn_Addon_Field extends NF_Fields_Phone {
 		);
 
 		/**
-		 * Add select Default Country
+		 * Add Default Country: one country, which is searched for as the
+		 * countries of the lists below are. Its value is saved as the select
+		 * of the versions before 2.0.0 saved it: the code of the country.
 		 *
 		 * @since    1.0.0
 		 */
 		$this->_settings['default_country'] = array(
-			'name'    => 'default_country',
-			'type'    => 'select',
-			'label'   => esc_html__( 'Default Country', 'smart-phone-addon-for-ninja-forms' ),
-			'width'   => 'full',
-			'group'   => 'restrictions',
-			'options' => $country_selection_options,
-			'help'    => esc_html__( 'Set the initial country selection by specifying its country code.', 'smart-phone-addon-for-ninja-forms' ),
-			'value'   => 'gb',
+			'name'       => 'default_country',
+			'type'       => 'spn-countries',
+			'label'      => esc_html__( 'Default Country', 'smart-phone-addon-for-ninja-forms' ),
+			'width'      => 'full',
+			'group'      => 'restrictions',
+			'options'    => $country_selection_options,
+			'spn_single' => true,
+			'help'       => esc_html__( 'Set the initial country selection by specifying its country code.', 'smart-phone-addon-for-ninja-forms' ),
+			'value'      => 'gb',
 		);
 
 		/**

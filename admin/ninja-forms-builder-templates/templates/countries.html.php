@@ -2,7 +2,8 @@
 /**
  * Template of the "spn-countries" setting in the form builder of Ninja Forms:
  * a list of countries with a search box to add them ("Only Countries",
- * "Exclude Countries", "Country Order").
+ * "Exclude Countries", "Country Order"). A setting with one country ("Default
+ * Country", "spn_single") is the search box alone, which shows the country.
  *
  * The value is the hidden input: the country codes separated by commas. The
  * list of the chosen countries, the found ones and the buttons are filled in
@@ -23,7 +24,7 @@ $ninja_forms_spn_addon_not_in = __( 'Not in “%s”', 'smart-phone-addon-for-ni
 $ninja_forms_spn_addon_in = __( 'Already in “%s”', 'smart-phone-addon-for-ninja-forms' );
 ?>
 <script id="tmpl-nf-edit-setting-spn-countries" type="text/template">
-	<div class="spn-countries{{{ data.spn_ordered ? ' spn-countries--ordered' : '' }}}"
+	<div class="spn-countries{{{ data.spn_ordered ? ' spn-countries--ordered' : '' }}}{{{ data.spn_single ? ' spn-countries--single' : '' }}}"
 		data-label-up="<?php esc_attr_e( 'Move up', 'smart-phone-addon-for-ninja-forms' ); ?>"
 		data-label-down="<?php esc_attr_e( 'Move down', 'smart-phone-addon-for-ninja-forms' ); ?>"
 		data-label-remove="<?php esc_attr_e( 'Remove', 'smart-phone-addon-for-ninja-forms' ); ?>"
@@ -44,20 +45,23 @@ $ninja_forms_spn_addon_in = __( 'Already in “%s”', 'smart-phone-addon-for-ni
 	>
 		<label id="{{{ data.name }}}-label" for="{{{ data.name }}}-search">{{{ data.label }}} {{{ data.renderTooltip() }}}</label>
 		<input type="hidden" id="{{{ data.name }}}" class="setting" value="{{{ _.escape( _.isArray( data.value ) ? data.value.join( ',' ) : ( data.value || '' ) ) }}}">
-		<# if ( data.spn_ordered ) { #>
+		<# if ( data.spn_single ) { #>
+		<# } else if ( data.spn_ordered ) { #>
 			<ol class="spn-countries__list" role="list" aria-labelledby="{{{ data.name }}}-label"></ol>
 		<# } else { #>
 			<ul class="spn-countries__list" role="list" aria-labelledby="{{{ data.name }}}-label"></ul>
 		<# } #>
 		<div class="spn-countries__new">
 			<div class="spn-countries__search">
-				<input type="text" id="{{{ data.name }}}-search" class="spn-countries__input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{{ data.name }}}-options" aria-describedby="{{{ data.name }}}-hint" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="<?php esc_attr_e( 'Add a country…', 'smart-phone-addon-for-ninja-forms' ); ?>">
+				<input type="text" id="{{{ data.name }}}-search" class="spn-countries__input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{{ data.name }}}-options" aria-describedby="{{{ data.name }}}-hint" autocomplete="off" autocapitalize="off" spellcheck="false" <# if ( ! data.spn_single ) { #>placeholder="<?php esc_attr_e( 'Add a country…', 'smart-phone-addon-for-ninja-forms' ); ?>"<# } #>>
 				<div class="spn-countries__dropdown" hidden>
 					<ul id="{{{ data.name }}}-options" class="spn-countries__options" role="listbox" aria-labelledby="{{{ data.name }}}-label"></ul>
 					<p class="spn-countries__empty" hidden><?php esc_html_e( 'No countries found', 'smart-phone-addon-for-ninja-forms' ); ?></p>
 				</div>
 			</div>
-			<button type="button" class="button spn-countries__add" disabled><?php esc_html_e( 'Add', 'smart-phone-addon-for-ninja-forms' ); ?></button>
+			<# if ( ! data.spn_single ) { #>
+				<button type="button" class="button spn-countries__add" disabled><?php esc_html_e( 'Add', 'smart-phone-addon-for-ninja-forms' ); ?></button>
+			<# } #>
 		</div>
 		<p id="{{{ data.name }}}-hint" class="screen-reader-text"><?php esc_html_e( 'Type a part of the name of a country, its two-letter code or its dial code, then choose the country from the list.', 'smart-phone-addon-for-ninja-forms' ); ?></p>
 	</div>
