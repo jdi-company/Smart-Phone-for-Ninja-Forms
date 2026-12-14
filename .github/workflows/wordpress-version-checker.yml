@@ -9,13 +9,27 @@ on:
     - cron: '0 0 * * 0'
 
 permissions:
+  contents: read
   issues: write
+
+concurrency:
+  group: wordpress-version-checker
+  cancel-in-progress: false
 
 jobs:
   wordpress-version-checker:
     runs-on: ubuntu-latest
     steps:
-      - name: WordPress version checker
-        uses: skaut/wordpress-version-checker@9d247334f5b30202cb9c1f4aee74c52f37399f69 # v2.2.3
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          sparse-checkout: |
+            README.txt
+            .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Compare "Tested up to" with the latest WordPress
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: .github/scripts/check-tested-up-to.sh
