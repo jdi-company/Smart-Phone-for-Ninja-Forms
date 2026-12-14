@@ -164,10 +164,13 @@ for (const [slug, form] of Object.entries(forms)) {
       const field = phoneField(page)
 
       await pickCountry(field, settings)
-      await field.type('12')
+      // The button is pressed right from the field: the form itself checks the number.
+      await field.type('12', { leave: false })
+      await expect(field.error).toHaveCount(0)
       await submitInvalid(page, submits)
 
       await expect(field.error).toHaveText('The number is too short')
+      await expect(page.locator('.nf-form-errors .nf-error-msg')).toBeVisible()
     })
 
     test('handles an empty field as the "required" setting says', async ({ page }) => {

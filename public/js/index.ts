@@ -43,6 +43,9 @@ const live = new Set<PhoneField>()
  */
 const rendered = new WeakMap<FieldModel, HTMLInputElement>()
 
+/** Stops waiting for the visitor to correct the number of a field with an error. */
+const corrections = new WeakMap<FieldModel, AbortController>()
+
 function destroyGone (): void {
   for (const field of live) {
     if (field.isGone()) {
@@ -107,7 +110,15 @@ function create (model: FieldModel, element: ParentNode): void {
 
   const hidden = element.querySelector<HTMLInputElement>('input[type="hidden"]')
   // The number can be built only when the phone utilities are loaded.
-  const field: PhoneField = new PhoneField(model, input, hidden, stateOf(model), () => { remember(model, field) })
+  const field: PhoneField = new PhoneField(
+    model,
+    input,
+    hidden,
+    stateOf(model),
+    () => { remember(model, field) },
+    // The visitor sees what is wrong with the number before the form is submitted.
+    () => { showValidity(model, field) }
+  )
 
   fields.set(model, field)
   live.add(field)
@@ -239,33 +250,53 @@ function onBeforeSubmit (model: FieldModel): void {
   }
 }
 
-/** Ninja Forms validates the fields before the submission. */
-function onValidate (model: FieldModel): void {
-  if (model.get('type') !== FIELD_TYPE) {
-    return
-  }
-
-  const field = fieldOf(model)
+/**
+ * Show the error of an invalid number under the field, or remove it.
+ *
+ * A field that is not on the page (hidden by Conditional Logic, another
+ * part of the form) or was not initialized has no error: it does not block
+ * the submission.
+ */
+function showValidity (model: FieldModel, field: PhoneField | undefined): void {
   const id = model.get('id')
   const removeError = (): void => {
+    corrections.get(model)?.abort()
+    corrections.delete(model)
     nfRadio.channel('fields').request('remove:error', id, ERROR_ID)
   }
 
-  // A field that is not on the page (hidden by Conditional Logic, another
-  // part of the form) or was not initialized does not block the submission.
-  if (field?.validity() === 'invalid') {
-    // Ninja Forms keeps the text of an error it already shows, and what is
-    // wrong with the number can be another thing now.
-    removeError()
-    nfRadio.channel('fields').request('add:error', id, ERROR_ID, escapeHtml(field.errorMessage()))
+  // Ninja Forms keeps the text of an error it already shows, and what is
+  // wrong with the number can be another thing now. Also an error of the
+  // field that was hidden after it was shown.
+  removeError()
 
-    // The number is changed by another country too.
-    for (const event of ['change', 'countrychange']) {
-      field.input.addEventListener(event, removeError, { once: true })
-    }
-  } else {
-    // Also an error of the field that was hidden after it was shown.
-    removeError()
+  if (field?.validity() !== 'invalid') {
+    return
+  }
+
+  nfRadio.channel('fields').request('add:error', id, ERROR_ID, escapeHtml(field.errorMessage()))
+
+  const correction = new AbortController()
+
+  corrections.set(model, correction)
+
+  // Another country changes the number too: it is checked when the field is left.
+  field.input.addEventListener('countrychange', removeError, { signal: correction.signal })
+
+  // While the visitor types, the error stays until the number is right.
+  for (const event of ['input', 'change']) {
+    field.input.addEventListener(event, () => {
+      if (field.validity() !== 'invalid') {
+        removeError()
+      }
+    }, { signal: correction.signal })
+  }
+}
+
+/** Ninja Forms validates the fields before the submission. */
+function onValidate (model: FieldModel): void {
+  if (model.get('type') === FIELD_TYPE) {
+    showValidity(model, fieldOf(model))
   }
 }
 

@@ -48,7 +48,7 @@ In the **Restrictions** section:
 | **Allow Dropdown** | Without it the country can't be changed: the flag is only a mark of the country |
 | **National Mode** | Visitors type a national number and don't have to think about the dial code |
 | **Format On Display** | Shows a number that is already in the field (a default value) with spaces |
-| **Validation Type** | Practical checks the length of the number, Precise checks it against the rules of every country and area code. These rules change every month, so keep the plugin up to date with Precise |
+| **Validation Type** | Practical checks the length of the number, Precise checks it against the rules of every country and area code. These rules change every month, so keep the plugin up to date with Precise. The number is checked when the visitor leaves the field and again when the form is submitted: the error is shown under the field and goes away as soon as the number is right |
 | **Strict Mode** | Only digits and a plus at the start can be typed, and not more digits than the longest number of the country has. On by default |
 | **Placeholder** | An example number of the selected country (default), only the "Placeholder" text of the field, or nothing |
 | **Valid Number Types** | Which kinds of numbers the validation accepts: mobile and fixed line by default; toll free, premium rate, VoIP and others can be added. With nothing selected a number of any kind is accepted. The kinds are told apart by the **Precise** validation: the practical one checks only the length |

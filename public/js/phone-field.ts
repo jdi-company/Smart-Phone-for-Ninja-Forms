@@ -106,8 +106,57 @@ function markDirection (input: HTMLInputElement): void {
   }
 }
 
+/** Is a mouse button or a finger pressed now? */
+let pointerDown = false
+/** What waits for the release. */
+const afterRelease = new Set<() => void>()
+
+function released (): void {
+  const callbacks = [...afterRelease]
+
+  pointerDown = false
+  afterRelease.clear()
+
+  if (callbacks.length > 0) {
+    // The click comes right after the release.
+    setTimeout(() => {
+      for (const callback of callbacks) {
+        callback()
+      }
+    }, 0)
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { pointerDown = true }, true)
+
+  // A menu or another window can take the release away from the page.
+  for (const event of ['pointerup', 'pointercancel', 'contextmenu', 'dragend']) {
+    document.addEventListener(event, released, true)
+  }
+
+  window.addEventListener('blur', released)
+}
+
+/**
+ * Call `callback` when nothing is pressed any more. An error that appears
+ * under the field moves what is below it: a button that the visitor has
+ * pressed would slip from under the pointer and would not be clicked.
+ */
+function afterPointer (callback: () => void): void {
+  if (pointerDown) {
+    afterRelease.add(callback)
+  } else {
+    callback()
+  }
+}
+
 export class PhoneField {
   private iti: Iti | null = null
+  /** Stops watching the visitor leave the field. */
+  private stopWatching: (() => void) | null = null
+  /** The visitor has left the field and has not come back to it. */
+  private left = false
   /** Stops waiting for the moment the phone utilities are needed. */
   private stopWaiting: (() => void) | null = null
   /** Forgets to note the input before the phone utilities are used. */
@@ -132,7 +181,9 @@ export class PhoneField {
     readonly hidden: HTMLInputElement | null,
     private readonly state: FieldState,
     /** Called when the phone utilities are loaded: the number can be built now. */
-    private readonly onReady: () => void = () => {}
+    private readonly onReady: () => void = () => {},
+    /** Called when the visitor has left the field: the number can be checked now. */
+    private readonly onLeave: () => void = () => {}
   ) {}
 
   /**
@@ -195,6 +246,7 @@ export class PhoneField {
       this.touched = true
     })
 
+    this.watchLeaving()
     this.useUtils()
 
     if (isOn(data.allowIpLookup) && !this.state.country && this.input.value.trim() === '') {
@@ -425,6 +477,8 @@ export class PhoneField {
     this.stopWaiting = null
     this.stopNoting?.()
     this.stopNoting = null
+    this.stopWatching?.()
+    this.stopWatching = null
 
     try {
       this.iti?.destroy()
@@ -433,6 +487,54 @@ export class PhoneField {
     }
 
     this.iti = null
+  }
+
+  /**
+   * Tell when the visitor leaves the field: the input and the list of
+   * countries together. Going from the input to the list is not leaving.
+   */
+  private watchLeaving (): void {
+    const wrapper = this.input.closest<HTMLElement>('.iti')
+
+    if (!wrapper) {
+      return
+    }
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    const inside = (node: unknown): boolean => node instanceof Node && wrapper.contains(node)
+    // On a phone the list is a popup out of the field.
+    const listOpen = (): boolean => wrapper.querySelector('.iti__selected-country[aria-expanded="true"]') !== null
+    // A press on the flag takes the focus from the input before it opens the
+    // list, and not every browser gives the focus to what is pressed: where
+    // the visitor is, is known when the press is over. The focus that stays
+    // in the field means that the window has lost it, the field has not.
+    const leave = (): void => {
+      afterPointer(() => {
+        if (signal.aborted || inside(document.activeElement) || listOpen()) {
+          return
+        }
+
+        this.left = true
+        this.onLeave()
+      })
+    }
+
+    wrapper.addEventListener('focusin', () => {
+      this.left = false
+    }, { signal })
+    wrapper.addEventListener('focusout', event => {
+      if (!inside(event.relatedTarget)) {
+        leave()
+      }
+    }, { signal })
+    // The list was closed without a country selected: by a click out of it.
+    this.input.addEventListener('close:countryselector', () => {
+      setTimeout(leave, 0)
+    }, { signal })
+
+    this.stopWatching = () => { controller.abort() }
   }
 
   /**
@@ -448,6 +550,11 @@ export class PhoneField {
       this.keepTypedNumber()
       this.restoreDefaultValue()
       this.onReady()
+
+      // The field was left before its number could be checked.
+      if (this.left) {
+        this.onLeave()
+      }
     }
     const load = (): void => {
       void loadUtils().then(loaded => {
