@@ -18,6 +18,7 @@ const {
   phoneField,
   submitForm,
   submitInvalid,
+  utilsLoaded,
   withUtils
 } = require('./helpers.js')
 
@@ -996,7 +997,8 @@ test.describe('when the visitor leaves the field', () => {
 
     const field = phoneField(page, FIELDS.notStrict)
 
-    await withUtils(page, () => typeAndStay(field, '0501'))
+    await typeAndStay(field, '0501')
+    await utilsLoaded(page)
     await expect(field.input).toBeFocused()
     await expect(field.error).toHaveCount(0)
 
@@ -1018,7 +1020,8 @@ test.describe('when the visitor leaves the field', () => {
 
     const field = phoneField(page, FIELDS.notStrict)
 
-    await withUtils(page, () => field.input.click())
+    await field.input.click()
+    await utilsLoaded(page)
     await field.input.blur()
     await field.type('12')
     await expect(field.error).toHaveCount(1)
@@ -1032,7 +1035,8 @@ test.describe('when the visitor leaves the field', () => {
     const field = phoneField(page, FIELDS.notStrict)
     const list = field.container.locator('.iti__country-list')
 
-    await withUtils(page, () => typeAndStay(field, '0501'))
+    await typeAndStay(field, '0501')
+    await utilsLoaded(page)
 
     // From the input to the list and back with a country: the field is not left.
     await field.selected.click()
@@ -1056,7 +1060,8 @@ test.describe('when the visitor leaves the field', () => {
 
     const field = phoneField(page)
 
-    await withUtils(page, () => typeAndStay(field, '12'))
+    await typeAndStay(field, '12')
+    await utilsLoaded(page)
     await expect(field.error).toHaveCount(0)
     await field.selected.click({ force: true })
     await expect(field.input).not.toBeFocused()
@@ -1091,7 +1096,8 @@ test.describe('when the visitor leaves the field', () => {
     const { submits } = await openPage(page, 'spn-options')
     const field = phoneField(page, FIELDS.notStrict)
 
-    await withUtils(page, () => typeAndStay(field, '12'))
+    await typeAndStay(field, '12')
+    await utilsLoaded(page)
     // The error moves the button down: it appears when the button is released.
     await page.locator('.submit-container .nf-element').hover()
     await page.mouse.down()

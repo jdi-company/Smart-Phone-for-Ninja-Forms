@@ -381,6 +381,19 @@ async function withUtils (page, action) {
 }
 
 /**
+ * Wait until the fields have the phone utilities, whenever the page has
+ * loaded them: before the visitor touched a field or because of it.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function utilsLoaded (page) {
+  await page.waitForFunction(() => window.performance.getEntriesByType('resource')
+    .some(entry => /\/dist\/utils\.js/.test(entry.name) && entry.responseEnd > 0))
+  // The fields are told right after the file has run.
+  await page.waitForTimeout(200)
+}
+
+/**
  * Log in as the default administrator of wp-env, if the browser is not logged in yet.
  *
  * @param {import('@playwright/test').Page} page
@@ -408,6 +421,7 @@ async function signIn (page) {
 }
 
 module.exports = {
+  utilsLoaded,
   withUtils,
   signIn,
   ALL_COUNTRIES,
