@@ -3,7 +3,7 @@ Contributors: yaroslavborodii, max10110
 Tags: Smart Phone Addon, Ninja Forms, SPN, intlTelInput, International Telephone Input
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.4.0
+Stable tag: 2.0.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -67,6 +67,25 @@ Active together with the plugin while its automated tests ran, neither breaks th
 8. The "Plugins" page: links to the documentation, the issues on GitHub and the reviews.
 
 == Changelog ==
+= 2.0.0 =
+#### What's Changed
+A form made with 1.x keeps working after the update without being saved again.
+
+- feat: "Number Format": the number is submitted and saved as E.164, international, national or as digits without the country code. It replaces "Exclude country code from the submission"
+- feat: "Country Order" replaces "Preferred Countries": the countries are listed in your order
+- feat: The country settings in the form builder ("Default Country", "Country Order", "Only Countries", "Exclude Countries") have a search with buttons to add and to remove a country
+- feat: The texts of the validation errors can be replaced in the settings of the field; an error tells when the country of the number is not accepted
+- feat: The number is validated on the server too. The `ninja_forms_spn_addon_is_valid_number` filter replaces that check
+- feat: Translations into 50 languages. The names of the countries, the search and the errors follow the language of the site, right-to-left languages included. The `ninja_forms_spn_addon_locale` filter changes the language
+- feat: "How to use?", "Support" and "Support us" links in the row of the plugin on the "Plugins" page
+- fix: Conditions of Ninja Forms Conditional Logic on an empty Smart Phone field ("equals" or "does not equal" nothing) are not ignored anymore
+- fix: The list of countries does not stick out of its box
+- perf: The script loaded with a form is 69 KB instead of 673 KB. The formatting and validation data is a separate file, loaded when a field comes into view or is touched
+- Bump intl-tel-input from 25.15.1 to 29.5.13. Precise validation accepts landline numbers too. The oldest supported browsers are Chrome and Edge 93, Firefox 92, Safari 15.4
+- The text domain is `smart-phone-addon-for-ninja-forms`: translations made for `ninja-forms-spn-addon` are not loaded anymore
+- The class of the field is `Ninja_Forms_Spn_Addon_Field`; `SPN_Field` is kept as an alias
+- Requires WordPress 6.5 and PHP 7.4
+
 = 1.4.0 =
 #### What's Changed
 - fix: The country code is not duplicated in the submitted number anymore (e.g. `+966+966...`), see [#123](https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms/issues/123)
@@ -156,6 +175,9 @@ Active together with the plugin while its automated tests ran, neither breaks th
 * Init Ninja Forms Smart Phone Addon
 
 == Upgrade Notice ==
+= 2.0.0 =
+Forms made with 1.x keep working without being saved again. Requires WordPress 6.5 and PHP 7.4. After a downgrade to 1.4.0, "Preferred Countries" and "Exclude country code from the submission" have to be set again.
+
 = 1.3.1 =
 - If you use a *separate dial code* in your forms, please save the form to update the form settings
 

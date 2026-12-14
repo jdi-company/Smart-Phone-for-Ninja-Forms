@@ -61,6 +61,20 @@ for (const [slug, form] of Object.entries(forms)) {
       test.fail(Boolean(bug), bug ? bug.reason : '')
     })
 
+    /**
+     * Open the page and wait for the phone utilities before a number is typed.
+     * When they load after the visitor has left the field, the library formats
+     * what was typed: next to a separate dial code "0501234567" becomes
+     * "50 123 4567", and the submitted digits depend on which came first.
+     */
+    const openWithUtils = (page, field) => withUtils(page, async () => {
+      const opened = await openPage(page, slug)
+
+      await field.input.scrollIntoViewIfNeeded()
+
+      return opened
+    })
+
     test('initializes without errors', async ({ page }) => {
       const { problems } = await openPage(page, slug)
       const field = phoneField(page)
@@ -129,9 +143,10 @@ for (const [slug, form] of Object.entries(forms)) {
     })
 
     test('submits a valid number', async ({ page }) => {
-      await openPage(page, slug)
-
       const field = phoneField(page)
+
+      await openWithUtils(page, field)
+
       const country = await pickCountry(field, settings)
       const typed = numberToType(settings, country)
 
@@ -187,8 +202,8 @@ for (const [slug, form] of Object.entries(forms)) {
     })
 
     test('validates a number that does not exist as the validation type says', async ({ page }) => {
-      const { submits } = await openPage(page, slug)
       const field = phoneField(page)
+      const { submits } = await openWithUtils(page, field)
       const country = await pickCountry(field, settings)
       const typed = numberToType(settings, country, 'possible')
 

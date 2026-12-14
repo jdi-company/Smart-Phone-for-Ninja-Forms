@@ -10,7 +10,7 @@
  * Plugin Name:       Smart Phone Addon for Ninja Forms
  * Plugin URI:        https://github.com/JDI-company/Smart-Phone-for-Ninja-Forms
  * Description:       Adds the Smart Phone field to Ninja Forms: a searchable list of countries with flags, an example number as the placeholder, formatting while typing and validation of international phone numbers.
- * Version:           1.4.0
+ * Version:           2.0.0
  * Author:            JAST DEVELOP InT OÜ
  * Author URI:        https://github.com/jdi-company/
  * License:           GPL-2.0+
@@ -44,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Version of the plugin. Use SemVer - https://semver.org
  */
-define( 'NINJA_FORMS_SPN_ADDON_VERSION', '1.4.0' );
+define( 'NINJA_FORMS_SPN_ADDON_VERSION', '2.0.0' );
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ninja-forms-spn-addon.php';
 
