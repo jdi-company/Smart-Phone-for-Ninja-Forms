@@ -14,7 +14,7 @@
  * "npm run env:destroy" first to get a clean site on another version.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const OVERRIDE_FILE = '.wp-env.override.json'
 const PLUGIN_DIR = 'wp-content/plugins/smart-phone-addon-for-ninja-forms'
@@ -70,6 +70,16 @@ function ninjaFormsSource (version) {
   fail(`Unknown Ninja Forms version "${version}". Examples: 3.8.0, latest.`)
 }
 
+// Read without asking first whether the file exists: it could be removed in between.
+function readOverride () {
+  try {
+    return readFileSync(OVERRIDE_FILE, 'utf8')
+  } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+}
+
 function run (command, commandArgs) {
   const result = spawnSync(command, commandArgs, { stdio: 'inherit', shell: process.platform === 'win32' })
   if (result.status !== 0) process.exit(result.status ?? 1)
@@ -91,11 +101,10 @@ if (php) override.phpVersion = php
 if (ninjaForms) override.plugins = [ninjaForms]
 
 const overrideContent = Object.keys(override).length ? JSON.stringify(override, null, 2) + '\n' : null
-const currentContent = existsSync(OVERRIDE_FILE) ? readFileSync(OVERRIDE_FILE, 'utf8') : null
-
-if (overrideContent === null && currentContent !== null) {
-  rmSync(OVERRIDE_FILE)
-} else if (overrideContent !== null && overrideContent !== currentContent) {
+if (overrideContent === null) {
+  // No error when there is no file.
+  rmSync(OVERRIDE_FILE, { force: true })
+} else if (overrideContent !== readOverride()) {
   writeFileSync(OVERRIDE_FILE, overrideContent)
 }
 

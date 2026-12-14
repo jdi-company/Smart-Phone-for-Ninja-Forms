@@ -128,7 +128,7 @@ async function openPage (page, slug, { ipCountry = IP_COUNTRY, ipDelay = 0, quer
     }
   })
 
-  await page.route(/^https?:\/\/ipinfo\.io/, async route => {
+  await page.route(/^https?:\/\/ipinfo\.io(?:\/|$)/, async route => {
     const url = new URL(route.request().url())
 
     lookups.push(url.search)
