@@ -9,6 +9,39 @@ import intlTelInput from 'intl-tel-input'
 
 let request: Promise<boolean> | null = null
 
+/** What the fields do right before the library gets the utilities. */
+const beforeUse = new Set<() => void>()
+
+/**
+ * Call `callback` once, right before the library gives the loaded utilities
+ * to the fields: it then formats a number that is already in an input, and
+ * this is the last moment the input holds what was typed.
+ *
+ * @returns Forgets the callback.
+ */
+export function beforeUtilsAreUsed (callback: () => void): () => void {
+  beforeUse.add(callback)
+
+  return () => { beforeUse.delete(callback) }
+}
+
+/** Nothing runs between this and the library using the module it waits for. */
+function announce<T> (module: T): T {
+  const callbacks = [...beforeUse]
+
+  beforeUse.clear()
+
+  for (const callback of callbacks) {
+    try {
+      callback()
+    } catch (error) {
+      console.warn('Smart Phone Addon for Ninja Forms: a field could not prepare for the phone number utilities.', error)
+    }
+  }
+
+  return module
+}
+
 /** Are the utilities loaded? Without them a number can't be formatted or validated. */
 export function utilsReady (): boolean {
   return intlTelInput.utils !== undefined
@@ -23,7 +56,7 @@ export function utilsReady (): boolean {
  */
 export function loadUtils (): Promise<boolean> {
   request ??= intlTelInput
-    .attachUtils(() => import(/* webpackChunkName: "utils" */ 'intl-tel-input/utils'))
+    .attachUtils(() => import(/* webpackChunkName: "utils" */ 'intl-tel-input/utils').then(announce))
     .then(() => utilsReady())
     .catch((error: unknown) => {
       console.warn('Smart Phone Addon for Ninja Forms: failed to load the phone number utilities.', error)

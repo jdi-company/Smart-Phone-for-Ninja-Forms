@@ -80,6 +80,7 @@ A form made with 1.x keeps working after the update without being saved again.
 - feat: "How to use?", "Support" and "Support us" links in the row of the plugin on the "Plugins" page
 - fix: Conditions of Ninja Forms Conditional Logic on an empty Smart Phone field ("equals" or "does not equal" nothing) are not ignored anymore
 - fix: The list of countries does not stick out of its box
+- fix: With "Show Selected Dial Code", a national number typed on a slow connection keeps its national prefix (`0501234567` was saved as `501234567` in the "digits" format)
 - perf: The script loaded with a form is 69 KB instead of 673 KB. The formatting and validation data is a separate file, loaded when a field comes into view or is touched
 - Bump intl-tel-input from 25.15.1 to 29.5.13. Precise validation accepts landline numbers too. The oldest supported browsers are Chrome and Edge 93, Firefox 92, Safari 15.4
 - The text domain is `smart-phone-addon-for-ninja-forms`: translations made for `ninja-forms-spn-addon` are not loaded anymore
