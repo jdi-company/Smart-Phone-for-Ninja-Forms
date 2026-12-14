@@ -11,10 +11,10 @@ import type { Iso2 } from 'intl-tel-input/data'
 import { allowedCountries, initialCountry, knownCountries, onlyKnown, parseList } from './countries'
 import { lookupCountry } from './ip-lookup'
 import { countryNameLocale, languageOf, textsOf } from './locale'
-import { buildNumber, refusedCountry, toNumberFormat } from './number'
+import { buildNumber, keepNationalPrefix, refusedCountry, toNumberFormat } from './number'
 import { orderByName } from './order'
 import type { NumberCountry, NumberFormat } from './number'
-import { loadUtils, utilsReady, whenNeeded } from './utils-loader'
+import { beforeUtilsAreUsed, loadUtils, utilsReady, whenNeeded } from './utils-loader'
 import type { FieldModel } from './types'
 
 /**
@@ -110,6 +110,10 @@ export class PhoneField {
   private iti: Iti | null = null
   /** Stops waiting for the moment the phone utilities are needed. */
   private stopWaiting: (() => void) | null = null
+  /** Forgets to note the input before the phone utilities are used. */
+  private stopNoting: (() => void) | null = null
+  /** What the input held right before the library got its utilities. */
+  private typedBeforeUtils: string | null = null
   /** The visitor has typed or selected a country: the IP lookup must not override it. */
   private touched = false
   private destroyed = false
@@ -419,6 +423,8 @@ export class PhoneField {
     this.destroyed = true
     this.stopWaiting?.()
     this.stopWaiting = null
+    this.stopNoting?.()
+    this.stopNoting = null
 
     try {
       this.iti?.destroy()
@@ -439,6 +445,7 @@ export class PhoneField {
         return
       }
 
+      this.keepTypedNumber()
       this.restoreDefaultValue()
       this.onReady()
     }
@@ -452,10 +459,49 @@ export class PhoneField {
 
     if (utilsReady()) {
       ready()
-    } else if (this.input.value.trim() !== '') {
+
+      return
+    }
+
+    this.stopNoting = beforeUtilsAreUsed(() => {
+      this.typedBeforeUtils = this.input.value
+    })
+
+    if (this.input.value.trim() !== '') {
       load()
     } else {
       this.stopWaiting = whenNeeded(this.input, this.input.closest<HTMLElement>('.iti') ?? this.input, load)
+    }
+  }
+
+  /**
+   * The library has just got its utilities and has formatted the number that
+   * was in the input. Put the national prefix back if that has removed it:
+   * see keepNationalPrefix().
+   */
+  private keepTypedNumber (): void {
+    const before = this.typedBeforeUtils
+    const utils = intlTelInput.utils
+
+    this.typedBeforeUtils = null
+    this.stopNoting = null
+
+    if (before === null || !utils || !this.iti || before === this.input.value) {
+      return
+    }
+
+    let national = before
+
+    try {
+      national = utils.formatNumber(before, this.country(), 'NATIONAL')
+    } catch {
+      // Not a number the library can format: it is put back as it was typed.
+    }
+
+    const kept = keepNationalPrefix(before, this.input.value, national)
+
+    if (kept !== null) {
+      this.input.value = kept
     }
   }
 

@@ -716,6 +716,40 @@ test.describe('phone utilities (formatting and validation)', () => {
     expect(problems).toEqual([])
   })
 
+  test('a number typed before they arrive stays as it was typed', async ({ page }) => {
+    let release
+    const held = new Promise(resolve => { release = resolve })
+
+    await page.route(UTILS, async route => {
+      await held
+      await route.continue()
+    })
+
+    // The dial code is next to the input, the number is saved as its digits.
+    await openPage(page, 'spn-matrix-10')
+
+    const field = phoneField(page)
+
+    await expect(field.dialCode).toHaveText('+380')
+    await field.type(SAMPLES.ua.national)
+
+    // The visitor has left the field when the utilities arrive. The library
+    // then formats the number as an international one without the shown dial
+    // code, "50 123 4567": the national prefix must not be lost with it.
+    const loaded = page.waitForResponse(UTILS)
+
+    release()
+    await (await loaded).finished()
+    await expect.poll(async () => (await field.input.inputValue()).replace(/\D/g, '')).toBe(SAMPLES.ua.national)
+    // Formatted as the number is while it is typed with the utilities.
+    await expect(field.input).toHaveValue(/\d \d/)
+
+    const { values, response } = await submitForm(page)
+
+    expect(values[await field.id()]).toBe(SAMPLES.ua.national)
+    expect(response.errors ?? []).toEqual([])
+  })
+
   test('a separate dial code is still submitted without them', async ({ page }) => {
     await page.route(UTILS, route => route.abort())
     await openPage(page, 'spn-display-settings')

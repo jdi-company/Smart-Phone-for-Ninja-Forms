@@ -1,7 +1,7 @@
 name: "CI"
 
 # The quality gate of every pull request (the ones of Dependabot too) and of
-# every push to main:
+# every push to main, and once a week on main:
 # - JavaScript and TypeScript: code style, ESLint with security rules, types,
 #   unit tests and the production build;
 # - PHP: WordPress Coding Standards with PHP compatibility (PHPCS) and
@@ -15,6 +15,10 @@ on:
   push:
     branches:
       - main
+  # Every Monday on main: a new version of WordPress or of Ninja Forms that
+  # breaks the plugin is noticed without a change of ours.
+  schedule:
+    - cron: '0 5 * * 1'
 
 permissions:
   contents: read

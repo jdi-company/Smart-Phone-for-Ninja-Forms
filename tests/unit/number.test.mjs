@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import intlTelInput from 'intl-tel-input'
-import { buildNumber, refusedCountry, toAsciiDigits, toNumberFormat } from '../../public/js/number.ts'
+import { buildNumber, keepNationalPrefix, refusedCountry, toAsciiDigits, toNumberFormat } from '../../public/js/number.ts'
 
 /** A Ukrainian number typed in the national format, formatted by the library. */
 const typed = {
@@ -322,5 +322,37 @@ describe('a number of a country the field does not accept', () => {
     assert.equal(excluding('+18005550123', ...nanp), true)
     assert.equal(excluding('+1', ...nanp), true)
     assert.equal(only('+18005550123', 'ua'), true)
+  })
+})
+
+describe('a number typed before the phone utilities are loaded', () => {
+  test('keeps the national prefix the library removes next to a separate dial code', () => {
+    assert.equal(keepNationalPrefix('0501234567', '50 123 4567', '050 123 4567'), '050 123 4567')
+    assert.equal(keepNationalPrefix('050 123 45 67', '50 123 4567', '050 123 4567'), '050 123 4567')
+  })
+
+  test('a number the library does not know is put back as it was typed', () => {
+    // The library has no national format for it: it gives the digits without the prefix.
+    assert.equal(keepNationalPrefix('0101234567', '101234567', '101234567'), '0101234567')
+  })
+
+  test('is left alone when no digit is lost', () => {
+    assert.equal(keepNationalPrefix('0501234567', '050 123 4567', '050 123 4567'), null)
+    assert.equal(keepNationalPrefix('2015550123', '(201) 555-0123', '(201) 555-0123'), null)
+    assert.equal(keepNationalPrefix('', '', ''), null)
+  })
+
+  test('is left alone when it was typed with the country code', () => {
+    assert.equal(keepNationalPrefix('+380501234567', '50 123 4567', '050 123 4567'), null)
+    assert.equal(keepNationalPrefix(' +380501234567', '501234567', '050 123 4567'), null)
+  })
+
+  test('is left alone when the library has cut its end or has emptied the input', () => {
+    assert.equal(keepNationalPrefix('050123456789', '050 123 4567', '050123456789'), null)
+    assert.equal(keepNationalPrefix('0501234567', '', '050 123 4567'), null)
+  })
+
+  test('reads the digits of the Arabic keyboard', () => {
+    assert.equal(keepNationalPrefix('٠٥٠١٢٣٤٥٦٧', '50 123 4567', '050 123 4567'), '050 123 4567')
   })
 })

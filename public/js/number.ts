@@ -42,6 +42,35 @@ export function toAsciiDigits (text: string): string {
   })
 }
 
+/**
+ * What to put back into the input after the phone library has formatted a
+ * number that was typed before its utilities were loaded.
+ *
+ * Next to a separate dial code the library shows a national number as an
+ * international one without that code: "0501234567" becomes "50 123 4567".
+ * A national number it does not know loses the prefix the same way. The
+ * visitor has typed the prefix, and the number with it is what is typed
+ * when the utilities are already there, so it is kept.
+ *
+ * @param before   The input before the library has formatted it.
+ * @param after    The input now.
+ * @param national `before` in the national format of the library.
+ * @returns The value for the input, or null when the library has lost nothing.
+ */
+export function keepNationalPrefix (before: string, after: string, national: string): string | null {
+  const digits = (text: string): string => toAsciiDigits(text).replace(/\D/g, '')
+  const typed = digits(before)
+  const left = digits(after)
+
+  // Only the beginning of the number is gone: a number cut to the longest
+  // one of the country ("Strict Mode") is not what this is about.
+  if (before.trim().startsWith('+') || left === '' || left === typed || !typed.endsWith(left)) {
+    return null
+  }
+
+  return digits(national) === typed ? national : before
+}
+
 /** What the number is built from. */
 export interface NumberParts {
   /** What is typed in the input. */
