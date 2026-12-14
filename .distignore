@@ -9,7 +9,6 @@
 /.distignore
 /.claude
 /.wordpress-org
-/.wordpress-version-checker.json
 /.wp-env.json
 /.wp-env.override.json
 /node_modules
