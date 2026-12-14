@@ -18,6 +18,7 @@ const {
   phoneField,
   submitForm,
   submitInvalid,
+  utilsLoaded,
   withUtils
 } = require('./helpers.js')
 
@@ -958,6 +959,158 @@ test.describe('validation on the server', () => {
   })
 })
 
+test.describe('when the visitor leaves the field', () => {
+  /** The fields of the "spn-options" form, by their order in dev/matrix.js. */
+  const FIELDS = { errors: 0, notStrict: 6 }
+  const UTILS = /smart-phone-addon-for-ninja-forms\/dist\/utils\.js/
+
+  /** Type into the field and stay in it. */
+  const typeAndStay = (field, number) => field.type(number, { leave: false })
+
+  test('the error of the number is shown without submitting the form', async ({ page }) => {
+    const { submits, problems } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.notStrict)
+    const custom = phoneField(page, FIELDS.errors)
+
+    await field.type('12')
+    await expect(field.error).toHaveText('The number is too short')
+
+    // Without "Strict Mode" more digits than a number has can be typed.
+    await field.type(SAMPLES.ua.national + '1234')
+    await expect(field.error).toHaveText('The number is too long')
+
+    // The texts of the form: a number that does not exist, an excluded country.
+    await custom.type(SAMPLES.ua.possibleNational)
+    await expect(custom.error).toHaveText('Such a number does not exist')
+    await custom.type(SAMPLES.de.e164)
+    await expect(custom.error).toHaveText('We call only <b>some</b> countries')
+
+    await field.type(SAMPLES.ua.national)
+    await expect(field.error).toHaveCount(0)
+
+    expect(submits).toEqual([])
+    expect(problems).toEqual([])
+  })
+
+  test('there is no error while the number is typed, and it goes when the number is right', async ({ page }) => {
+    await openPage(page, 'spn-options')
+
+    const field = phoneField(page, FIELDS.notStrict)
+
+    await typeAndStay(field, '0501')
+    await utilsLoaded(page)
+    await expect(field.input).toBeFocused()
+    await expect(field.error).toHaveCount(0)
+
+    await field.input.blur()
+    await expect(field.error).toHaveText('The number is too short')
+
+    // The visitor comes back and types the rest: the error stays until the number is right.
+    await field.input.click()
+    await field.input.press('End')
+    await field.input.pressSequentially('234')
+    await expect(field.error).toHaveText('The number is too short')
+    await field.input.pressSequentially('567')
+    await expect(field.input).toBeFocused()
+    await expect(field.error).toHaveCount(0)
+  })
+
+  test('an empty field that is not required has no error', async ({ page }) => {
+    await openPage(page, 'spn-options')
+
+    const field = phoneField(page, FIELDS.notStrict)
+
+    await field.input.click()
+    await utilsLoaded(page)
+    await field.input.blur()
+    await field.type('12')
+    await expect(field.error).toHaveCount(1)
+    await field.type('')
+    await expect(field.error).toHaveCount(0)
+  })
+
+  test('the list of countries is a part of the field', async ({ page }) => {
+    await openPage(page, 'spn-options')
+
+    const field = phoneField(page, FIELDS.notStrict)
+    const list = field.container.locator('.iti__country-list')
+
+    await typeAndStay(field, '0501')
+    await utilsLoaded(page)
+
+    // From the input to the list and back with a country: the field is not left.
+    await field.selected.click()
+    await expect(list).toBeVisible()
+    await expect(field.error).toHaveCount(0)
+    await field.container.locator('.iti__country[data-iso2="pl"]').click()
+    await expect(field.input).toBeFocused()
+    await expect(field.error).toHaveCount(0)
+
+    // The list is closed by a click out of the field: the field is left.
+    await field.selected.click()
+    await expect(list).toBeVisible()
+    await page.locator('body').click({ position: { x: 2, y: 2 } })
+    await expect(list).toBeHidden()
+    await expect(field.error).toHaveText('The number is too short')
+  })
+
+  test('a press on the flag of a field without the list of countries leaves the input', async ({ page }) => {
+    // The dial code is shown next to the input, the list is off.
+    await openPage(page, 'spn-matrix-10')
+
+    const field = phoneField(page)
+
+    await typeAndStay(field, '12')
+    await utilsLoaded(page)
+    await expect(field.error).toHaveCount(0)
+    await field.selected.click({ force: true })
+    await expect(field.input).not.toBeFocused()
+    await expect(field.error).toHaveText('The number is too short')
+  })
+
+  test('a number typed before the phone utilities arrive is checked when they do', async ({ page }) => {
+    let release
+    const held = new Promise(resolve => { release = resolve })
+
+    await page.route(UTILS, async route => {
+      await held
+      await route.continue()
+    })
+    await openPage(page, 'spn-options')
+
+    const field = phoneField(page, FIELDS.notStrict)
+    const other = phoneField(page, FIELDS.errors)
+
+    await field.type('12')
+    // The visitor is already in another field, with nothing wrong so far.
+    await typeAndStay(other, '12')
+    await expect(field.error).toHaveCount(0)
+
+    release()
+    await expect(field.error).toHaveText('The number is too short')
+    await expect(other.input).toBeFocused()
+    await expect(other.error).toHaveCount(0)
+  })
+
+  test('the button pressed right from the field is still clicked', async ({ page }) => {
+    const { submits } = await openPage(page, 'spn-options')
+    const field = phoneField(page, FIELDS.notStrict)
+
+    await typeAndStay(field, '12')
+    await utilsLoaded(page)
+    // The error moves the button down: it appears when the button is released.
+    await page.locator('.submit-container .nf-element').hover()
+    await page.mouse.down()
+    await expect(field.input).not.toBeFocused()
+    await page.waitForTimeout(300)
+    await expect(field.error).toHaveCount(0)
+    await page.mouse.up()
+    await expect(field.error).toHaveText('The number is too short')
+    await expect(page.locator('.nf-form-errors .nf-error-msg')).toBeVisible()
+    expect(submits).toEqual([])
+  })
+})
+
 test.describe('fields saved by 1.4.0', () => {
   test('"Preferred Countries" are at the top of the list, in their order', async ({ page }) => {
     const { problems } = await openPage(page, 'spn-legacy')
@@ -1084,7 +1237,6 @@ test.describe('options added in 2.0.0', () => {
     await excluded.type(SAMPLES.us.e164)
     await submitInvalid(page, submits)
     await expect(excluded.error).toHaveText('Numbers of this country are not accepted: United States')
-    await expect(only.error).toHaveText('Numbers of this country are not accepted: Ukraine')
 
     // Manitoba.
     await excluded.type('+12045550123')
@@ -1095,6 +1247,8 @@ test.describe('options added in 2.0.0', () => {
     await excluded.type('+18765550123')
     await submitInvalid(page, submits)
     await expect(excluded.error).toHaveCount(0)
+    // The field that was not touched is checked when the form is submitted.
+    await expect(only.error).toHaveText('Numbers of this country are not accepted: Ukraine')
 
     // A national number of the selected country.
     await excluded.selectCountry('jm')

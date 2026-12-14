@@ -213,12 +213,21 @@ class PhoneField {
     await expect.poll(() => this.country()).toBe(iso2)
   }
 
-  /** Type a number the way a visitor does: key by key, then leave the field. */
-  async type (number) {
+  /**
+   * Type a number the way a visitor does: key by key, then leave the field.
+   *
+   * @param {string} number
+   * @param {{leave?: boolean}} [options] `leave: false` keeps the focus in
+   *   the field: its number is checked when it is left.
+   */
+  async type (number, { leave = true } = {}) {
     await this.input.click()
     await this.input.fill('')
     await this.input.pressSequentially(number)
-    await this.input.blur()
+
+    if (leave) {
+      await this.input.blur()
+    }
   }
 }
 
@@ -266,7 +275,9 @@ async function submitForm (page, scope = page) {
 async function submitInvalid (page, submits, scope = page) {
   const before = submits.length
 
-  await scope.locator('.submit-container .nf-element').click()
+  // Ninja Forms disables the button while an error is shown: the one of a
+  // number appears when its field is left. The visitor can press it all the same.
+  await scope.locator('.submit-container .nf-element').click({ force: true })
   await expect(scope.locator('.nf-error-msg').first()).toBeVisible()
   // Give a wrongly allowed request time to leave.
   await page.waitForTimeout(500)
@@ -370,6 +381,19 @@ async function withUtils (page, action) {
 }
 
 /**
+ * Wait until the fields have the phone utilities, whenever the page has
+ * loaded them: before the visitor touched a field or because of it.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function utilsLoaded (page) {
+  await page.waitForFunction(() => window.performance.getEntriesByType('resource')
+    .some(entry => /\/dist\/utils\.js/.test(entry.name) && entry.responseEnd > 0))
+  // The fields are told right after the file has run.
+  await page.waitForTimeout(200)
+}
+
+/**
  * Log in as the default administrator of wp-env, if the browser is not logged in yet.
  *
  * @param {import('@playwright/test').Page} page
@@ -397,6 +421,7 @@ async function signIn (page) {
 }
 
 module.exports = {
+  utilsLoaded,
   withUtils,
   signIn,
   ALL_COUNTRIES,
