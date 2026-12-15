@@ -21,7 +21,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "@wordpress/env": "^12.3.0",
     "@wordpress/scripts": "^37.3.0",
     "eslint": "^8.57.1",
