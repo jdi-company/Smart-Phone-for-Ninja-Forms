@@ -19,7 +19,7 @@
     "env:subs": "wp-env run cli -- wp eval-file wp-content/plugins/smart-phone-addon-for-ninja-forms/dev/submissions.php"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.75.0",
     "@wordpress/env": "^12.3.0",
