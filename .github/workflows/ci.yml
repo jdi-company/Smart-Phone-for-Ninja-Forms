@@ -72,7 +72,7 @@ jobs:
       # The tools run on a current PHP. The oldest supported one is what they
       # check the code against: see phpcs.xml.dist and phpstan.neon.dist.
       - name: Setup PHP
-        # shivammathur/setup-php 2.40.0, pinned to its commit.
+        # Pinned to its commit.
         uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
