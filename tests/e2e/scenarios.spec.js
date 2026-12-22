@@ -257,7 +257,10 @@ test.describe('next to other field types', () => {
     await page.waitForTimeout(200)
     await input('phone_4').pressSequentially('2015550123', { delay: 40 })
     await phoneField(page).type(SAMPLES.ua.national)
-    await input('textbox_6').pressSequentially('12ab')
+    // The same mask script as in the phone field above.
+    await input('textbox_6').focus()
+    await page.waitForTimeout(200)
+    await input('textbox_6').pressSequentially('12ab', { delay: 40 })
     await input('number_7').fill('5')
     await input('listselect_9').selectOption('two')
     await input('textarea_12').fill('Hello')
